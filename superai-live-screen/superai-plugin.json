@@ -1,0 +1,34 @@
+{
+  "id": "superai-live-screen",
+  "slug": "superai-live-screen",
+  "name_en": "SuperAI Live Screen",
+  "name_zh": "SuperAI 实时视屏分析",
+  "version": "1.0.0",
+  "category": "vision-multimodal",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "live-screen",
+    "frame-delta",
+    "keyframe-gating",
+    "contact-sheet",
+    "deduplication",
+    "vision-tokens",
+    "实时屏幕",
+    "帧差检测",
+    "关键帧门控",
+    "拼图排布",
+    "去重",
+    "视觉省流"
+  ],
+  "summary_en": "Zero-dependency screen and camera frame-delta detector with HSV/SSIM/MAD scoring, dark-scene normalization, adaptive keyframe gating, deduplication, threshold tuning, and contact-sheet packing with an interactive dashboard UI.",
+  "summary_zh": "零依赖实时画面帧差检测与拼图引擎，支持 HSV/SSIM/MAD 差异评分、暗场亮度归一、自适应关键帧门控、去重、阈值调优与拼图排布，并内置可交互可视化面板。",
+  "homepage": "https://superai.fan/plugins/superai-live-screen",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-live-screen",
+  "zero_trust_verified": true
+}

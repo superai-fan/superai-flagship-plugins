@@ -1,0 +1,32 @@
+{
+  "id": "superai-win-computer-use",
+  "slug": "superai-win-computer-use",
+  "name_en": "SuperAI Windows Computer Use",
+  "name_zh": "SuperAI 桌面自动化桥接",
+  "version": "1.0.0",
+  "category": "wsl-windows-interop",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "computer-use",
+    "ui-automation",
+    "dpi-scaling",
+    "ocr-matching",
+    "desktop-safety",
+    "window-capture",
+    "桌面自动化",
+    "界面元素树",
+    "坐标缩放",
+    "安全门禁"
+  ],
+  "summary_en": "Safe Windows desktop automation planning bridge with UIA element tree querying, runtime ID TTL caching, multi-monitor DPI scaling, OCR bounding-box matching, capture region planning, and sensitive-window confirmation gates.",
+  "summary_zh": "安全的 Windows 桌面自动化规划桥接引擎，支持界面元素树查询、运行时 ID 时效缓存、多屏 DPI 坐标缩放、OCR 框匹配、截图区域规划与敏感窗口确认门禁。",
+  "homepage": "https://superai.fan/plugins/superai-win-computer-use",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-win-computer-use",
+  "zero_trust_verified": true
+}

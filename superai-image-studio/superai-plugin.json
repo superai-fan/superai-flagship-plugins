@@ -1,0 +1,32 @@
+{
+  "id": "superai-image-studio",
+  "slug": "superai-image-studio",
+  "name_en": "SuperAI Image Studio",
+  "name_zh": "SuperAI 多渠道图像工作台",
+  "version": "1.0.0",
+  "category": "vision-multimodal",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "image-generation",
+    "图像生成",
+    "node-canvas",
+    "节点画布",
+    "prompt-templates",
+    "提示词模板",
+    "ecommerce-set",
+    "电商套图",
+    "layer-pipeline",
+    "图层流水线"
+  ],
+  "summary_en": "Multi-channel image studio engine with pluggable request-shaping adapters, infinite node-graph canvas, annotation cards, prompt templates, ecommerce product-set planner, and canvas skill pipeline.",
+  "summary_zh": "多渠道图像工作台引擎，内置可插拔请求塑形适配器、无限节点画布、批注提示词卡片、模板库、电商套图规划器与画布技能流水线。",
+  "homepage": "https://superai.fan/plugins/superai-image-studio",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-image-studio",
+  "zero_trust_verified": true
+}

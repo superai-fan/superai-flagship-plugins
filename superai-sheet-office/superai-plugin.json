@@ -1,0 +1,32 @@
+{
+  "id": "superai-sheet-office",
+  "slug": "superai-sheet-office",
+  "name_en": "SuperAI Sheet Office",
+  "name_zh": "SuperAI 协同表格办公",
+  "version": "1.0.0",
+  "category": "docs-rendering",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "spreadsheet",
+    "电子表格",
+    "formula engine",
+    "公式计算",
+    "cell diff",
+    "单元格差异",
+    "worktree review",
+    "审阅工作流",
+    "document export",
+    "csv markdown"
+  ],
+  "summary_en": "Collaborative spreadsheet and document workbook engine with safe recursive-descent A1 formula evaluation, isolated worktree snapshots, cell-level diffs, review comments, and CSV/JSON/Markdown exports.",
+  "summary_zh": "协同电子表格与文档工作簿引擎，内置零风险 A1 公式递归下降求值器、隔离草稿工作树快照、单元格级语义差异对比、审阅批注流与 CSV/JSON/Markdown 导出。",
+  "homepage": "https://superai.fan/plugins/superai-sheet-office",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-sheet-office",
+  "zero_trust_verified": true
+}

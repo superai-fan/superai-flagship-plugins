@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SuperAI Agent Teams · Collaboration Console</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #16A34A;
+    --danger: #B91C1C;
+    --radius: 10px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 24px 20px 48px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+  h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .badge { display: inline-block; padding: 3px 9px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 11px; font-weight: 600; font-family: var(--mono); color: var(--ink); }
+  .badge.ok { color: var(--accent); border-color: #BBF7D0; background: #F0FDF4; }
+  .badge.err { color: var(--danger); border-color: #FECACA; background: #FEF2F2; }
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+  .metric { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .metric .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .metric .value { margin-top: 4px; font-size: 22px; font-weight: 700; font-family: var(--mono); }
+  .metric .value.accent { color: var(--accent); }
+  .progress-track { width: 100%; height: 8px; border-radius: 999px; background: #E5E7EB; overflow: hidden; margin-bottom: 16px; }
+  .progress-fill { height: 100%; background: var(--accent); transition: width 0.2s ease; }
+  .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+  .tab { appearance: none; background: transparent; border: none; border-bottom: 2px solid transparent; padding: 10px 14px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .card-white { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .card h2 { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .meta { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  label.field { display: block; font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
+  input[type="text"], select, textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--ink); padding: 8px 10px; font-size: 13px; font-family: var(--sans); }
+  textarea { min-height: 68px; resize: vertical; }
+  .btn { appearance: none; border: 1px solid var(--ink); background: var(--ink); color: #FFFFFF; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn.secondary { background: var(--bg); color: var(--ink); border-color: var(--border); }
+  .btn.small { padding: 5px 10px; font-size: 12px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .dag-box { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 10px; overflow-x: auto; }
+  .timeline-item { border-left: 2px solid var(--border); padding: 4px 0 4px 12px; }
+  .timeline-item.ok { border-left-color: var(--accent); }
+  footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>SuperAI Agent Teams <span style="font-weight:400;color:#64748B;">· 智能体团队协作</span></h1>
+      <p class="subtitle">Captain &amp; Members Roster · DAG Dependency Monitor · Message Bus &amp; Status Timeline (Zero-Dependency Local Demo)</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="badge" id="phase-badge">PHASE: STAGED</span>
+      <span class="badge ok">ZERO-TRUST READY</span>
+    </div>
+  </header>
+
+  <section class="metrics">
+    <div class="metric"><div class="label">Members</div><div class="value" id="m-members">0</div></div>
+    <div class="metric"><div class="label">Completed Tasks</div><div class="value accent" id="m-done">0 / 0</div></div>
+    <div class="metric"><div class="label">Progress</div><div class="value accent" id="m-pct">0%</div></div>
+    <div class="metric"><div class="label">Messages</div><div class="value" id="m-msgs">0</div></div>
+  </section>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%;"></div></div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="dag">Roster &amp; DAG Monitor</button>
+    <button class="tab" data-tab="bus">Message Bus</button>
+    <button class="tab" data-tab="timeline">Status Timeline</button>
+  </nav>
+
+  <section id="panel-dag" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="row-between">
+          <h2 style="margin:0;">Captain &amp; Roster</h2>
+          <button class="btn small" id="btn-approve">Approve &amp; Run</button>
+        </div>
+        <div class="stack" id="roster-list" style="margin-top:10px;"></div>
+
+        <label class="field" for="new-member-name">Add Member</label>
+        <input id="new-member-name" type="text" placeholder="e.g. security" />
+        <label class="field" for="new-member-role">Role</label>
+        <input id="new-member-role" type="text" placeholder="Security &amp; compliance audit" />
+        <label class="field" for="new-member-policy">Tool Policy</label>
+        <select id="new-member-policy">
+          <option value="researcher">researcher (allow read/search)</option>
+          <option value="implementer">implementer (deny deploy/delete)</option>
+          <option value="reviewer">reviewer (allow read/diff)</option>
+          <option value="verifier">verifier (allow tests/audit)</option>
+        </select>
+        <div class="actions">
+          <button class="btn secondary small" id="btn-add-member">Add to Roster</button>
+          <button class="btn secondary small" id="btn-kick">Schedule Ready</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h2 style="margin:0;">Interactive Task DAG</h2>
+          <span class="meta">Click any node to inspect or transition</span>
+        </div>
+        <div class="dag-box" style="margin-top:10px;">
+          <svg id="dag-svg" viewBox="0 0 700 230" width="100%" height="220"></svg>
+        </div>
+        <div class="card-white" id="task-detail" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-bus" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Direct Mailbox Composer</h2>
+        <label class="field" for="msg-from">From</label>
+        <select id="msg-from"></select>
+        <label class="field" for="msg-to">To</label>
+        <select id="msg-to"></select>
+        <label class="field" for="msg-body">Message</label>
+        <textarea id="msg-body" placeholder="Send handoff guidance or status report..."></textarea>
+        <div class="actions">
+          <button class="btn" id="btn-send-msg">Send Message</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Mailbox Stream</h2>
+        <div class="stack" id="msg-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-timeline" class="panel">
+    <div class="card">
+      <h2>Chronological Event Timeline</h2>
+      <div class="stack" id="timeline-list"></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>SuperAI Agent Teams · MIT License (Copyright 2026 SuperAI Open-Source Community)</span>
+    <span>Pure local client-side demo · Zero external requests</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var state = {
+    seq: 4,
+    phase: "staged",
+    captain: "captain",
+    selectedTaskId: "t1",
+    members: [
+      { name: "architect", role: "Requirements & contract design", route: "reasoning-tier", policy: "researcher", status: "idle", activeTask: null },
+      { name: "builder", role: "Feature implementation", route: "coding-tier", policy: "implementer", status: "idle", activeTask: null },
+      { name: "reviewer", role: "Independent review & gate", route: "balanced-tier", policy: "reviewer", status: "idle", activeTask: null }
+    ],
+    tasks: [
+      { id: "t1", subject: "Requirements & Spec", kind: "requirements", assignee: "architect", deps: [], status: "pending", attempt: 0, attemptId: null, x: 40, y: 78 },
+      { id: "t2", subject: "Core Implementation", kind: "implementation", assignee: "builder", deps: ["t1"], status: "pending", attempt: 0, attemptId: null, x: 260, y: 30 },
+      { id: "t3", subject: "Unit Test Suite", kind: "verification", assignee: "reviewer", deps: ["t1"], status: "pending", attempt: 0, attemptId: null, x: 260, y: 126 },
+      { id: "t4", subject: "Gate Review & Ship", kind: "review", assignee: "reviewer", deps: ["t2", "t3"], status: "pending", attempt: 0, attemptId: null, x: 490, y: 78 }
+    ],
+    messages: [
+      { id: "msg-0001", from: "captain", to: "architect", content: "Stage contract checklist for v1 review before scheduling.", ts: "T+00:01" }
+    ],
+    timeline: [
+      { type: "team_created", actor: "captain", summary: "Staged team created with 3 members and 4 DAG tasks.", ok: false }
+    ]
+  };
+
+  function el(tag, attrs, text) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (k === "className") { node.className = attrs[k]; }
+        else { node.setAttribute(k, attrs[k]); }
+      });
+    }
+    if (typeof text === "string") { node.textContent = text; }
+    return node;
+  }
+
+  function svgEl(tag, attrs) {
+    var node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    return node;
+  }
+
+  function clearNode(n) { while (n.firstChild) { n.removeChild(n.firstChild); } }
+
+  function depsReady(task) {
+    return task.deps.every(function (did) {
+      var found = state.tasks.find(function (t) { return t.id === did; });
+      return found && found.status === "completed";
+    });
+  }
+
+  function logEvent(type, actor, summary, ok) {
+    state.timeline.unshift({ type: type, actor: actor, summary: summary, ok: Boolean(ok) });
+  }
+
+  function kickScheduler() {
+    if (state.phase !== "running") { return 0; }
+    var count = 0;
+    state.members.forEach(function (m) {
+      if (m.status !== "idle") { return; }
+      var candidate = state.tasks.find(function (t) {
+        return t.status === "pending" && depsReady(t) && (t.assignee === m.name || !t.assignee);
+      });
+      if (!candidate) { return; }
+      candidate.attempt += 1;
+      candidate.attemptId = "att-" + candidate.id + "-a" + candidate.attempt;
+      candidate.status = "claimed";
+      candidate.assignee = m.name;
+      m.status = "working";
+      m.activeTask = candidate.id;
+      count += 1;
+      logEvent("task_claimed", m.name, m.name + " claimed " + candidate.id + " (" + candidate.attemptId + ").", false);
+    });
+    return count;
+  }
+
+  function renderMetrics() {
+    var done = state.tasks.filter(function (t) { return t.status === "completed"; }).length;
+    var pct = state.tasks.length ? Math.round((done / state.tasks.length) * 100) : 0;
+    document.getElementById("m-members").textContent = String(state.members.length + 1);
+    document.getElementById("m-done").textContent = done + " / " + state.tasks.length;
+    document.getElementById("m-pct").textContent = pct + "%";
+    document.getElementById("m-msgs").textContent = String(state.messages.length);
+    document.getElementById("progress-fill").style.width = pct + "%";
+    var badge = document.getElementById("phase-badge");
+    badge.textContent = "PHASE: " + state.phase.toUpperCase();
+    badge.className = state.phase === "running" ? "badge ok" : "badge";
+    document.getElementById("btn-approve").disabled = state.phase === "running";
+  }
+
+  function renderRoster() {
+    var box = document.getElementById("roster-list");
+    clearNode(box);
+
+    var cap = el("div", { className: "card-white" });
+    var ch = el("div", { className: "row-between" });
+    ch.appendChild(el("strong", { style: "font-size:13px;" }, state.captain + " (Captain)"));
+    ch.appendChild(el("span", { className: "badge ok" }, "owner"));
+    cap.appendChild(ch);
+    cap.appendChild(el("div", { className: "meta" }, "Coordinates DAG, approvals & verdicts"));
+    box.appendChild(cap);
+
+    state.members.forEach(function (m) {
+      var card = el("div", { className: "card-white" });
+      var top = el("div", { className: "row-between" });
+      top.appendChild(el("strong", { style: "font-size:13px;" }, m.name));
+      top.appendChild(el("span", { className: m.status === "working" ? "badge ok" : "badge" }, m.status));
+      card.appendChild(top);
+      card.appendChild(el("div", { style: "font-size:12px;margin:2px 0;" }, m.role));
+      card.appendChild(el("div", { className: "meta" }, "policy:" + m.policy + "  |  task:" + (m.activeTask || "none")));
+      box.appendChild(card);
+    });
+  }
+
+  function renderDag() {
+    var svg = document.getElementById("dag-svg");
+    clearNode(svg);
+
+    state.tasks.forEach(function (t) {
+      t.deps.forEach(function (did) {
+        var src = state.tasks.find(function (x) { return x.id === did; });
+        if (!src) { return; }
+        var color = src.status === "completed" ? "#16A34A" : "#CBD5E1";
+        svg.appendChild(svgEl("line", {
+          x1: String(src.x + 170), y1: String(src.y + 32),
+          x2: String(t.x), y2: String(t.y + 32),
+          stroke: color, "stroke-width": "2"
+        }));
+      });
+    });
+
+    state.tasks.forEach(function (t) {
+      var g = svgEl("g", { style: "cursor:pointer;" });
+      var selected = t.id === state.selectedTaskId;
+      var fill = t.status === "completed" ? "#F0FDF4" : (t.status === "claimed" ? "#F8FAFC" : "#FFFFFF");
+      var stroke = selected ? "#0F172A" : (t.status === "completed" ? "#16A34A" : (t.status === "failed" ? "#B91C1C" : "#CBD5E1"));
+      g.appendChild(svgEl("rect", {
+        x: String(t.x), y: String(t.y), width: "170", height: "64", rx: "8",
+        fill: fill, stroke: stroke, "stroke-width": selected ? "2.5" : "1.5"
+      }));
+      var title = svgEl("text", { x: String(t.x + 10), y: String(t.y + 24), fill: "#0F172A", "font-size": "12", "font-weight": "700" });
+      title.textContent = t.id + " · " + t.subject;
+      g.appendChild(title);
+      var sub = svgEl("text", {
+        x: String(t.x + 10), y: String(t.y + 44),
+        fill: t.status === "completed" ? "#16A34A" : "#64748B",
+        "font-size": "11", "font-family": "ui-monospace, monospace"
+      });
+      sub.textContent = t.status + " · " + (t.assignee || "unassigned");
+      g.appendChild(sub);
+      g.addEventListener("click", function () { state.selectedTaskId = t.id; renderDag(); renderTaskDetail(); });
+      svg.appendChild(g);
+    });
+  }
+
+  function renderTaskDetail() {
+    var box = document.getElementById("task-detail");
+    clearNode(box);
+    var t = state.tasks.find(function (x) { return x.id === state.selectedTaskId; }) || state.tasks[0];
+    var top = el("div", { className: "row-between" });
+    top.appendChild(el("strong", { style: "font-size:14px;" }, t.id + " · " + t.subject));
+    var bcls = t.status === "completed" ? "badge ok" : (t.status === "failed" ? "badge err" : "badge");
+    top.appendChild(el("span", { className: bcls }, t.status));
+    box.appendChild(top);
+    box.appendChild(el("div", { className: "meta", style: "margin:6px 0;" },
+      "kind:" + t.kind + "  |  assignee:" + (t.assignee || "none") + "  |  deps:" + (t.deps.join(",") || "none") +
+      "  |  attempt_id:" + (t.attemptId || "none")
+    ));
+    var acts = el("div", { className: "actions" });
+    var doneBtn = el("button", { className: "btn small" }, t.kind === "review" || t.kind === "requirements" ? "Pass Gate & Complete" : "Mark Completed");
+    doneBtn.disabled = t.status !== "claimed" && t.status !== "in_progress";
+    doneBtn.addEventListener("click", function () {
+      t.status = "completed";
+      var mem = state.members.find(function (m) { return m.name === t.assignee; });
+      if (mem && mem.activeTask === t.id) { mem.status = "idle"; mem.activeTask = null; }
+      logEvent("task_completed", t.assignee || state.captain, "Completed " + t.id + " (" + t.kind + ").", true);
+      kickScheduler();
+      renderAll();
+    });
+    var failBtn = el("button", { className: "btn secondary small" }, "Fail / Reject");
+    failBtn.disabled = t.status !== "claimed" && t.status !== "in_progress";
+    failBtn.addEventListener("click", function () {
+      t.status = "failed";
+      var mem = state.members.find(function (m) { return m.name === t.assignee; });
+      if (mem && mem.activeTask === t.id) { mem.status = "idle"; mem.activeTask = null; }
+      logEvent("task_failed", t.assignee || state.captain, "Task " + t.id + " failed; downstream blocked.", false);
+      renderAll();
+    });
+    acts.appendChild(doneBtn);
+    acts.appendChild(failBtn);
+    box.appendChild(acts);
+  }
+
+  function renderMailbox() {
+    var participants = [state.captain].concat(state.members.map(function (m) { return m.name; }));
+    ["msg-from", "msg-to"].forEach(function (id, idx) {
+      var sel = document.getElementById(id);
+      var prev = sel.value;
+      clearNode(sel);
+      participants.forEach(function (p) { sel.appendChild(el("option", { value: p }, p)); });
+      sel.value = participants.indexOf(prev) >= 0 ? prev : participants[Math.min(idx, participants.length - 1)];
+    });
+    var list = document.getElementById("msg-list");
+    clearNode(list);
+    state.messages.forEach(function (m) {
+      var card = el("div", { className: "card-white" });
+      var head = el("div", { className: "row-between" });
+      head.appendChild(el("strong", { style: "font-size:12px;" }, m.from + " -> " + m.to));
+      head.appendChild(el("span", { className: "meta" }, m.id + " · " + m.ts));
+      card.appendChild(head);
+      card.appendChild(el("p", { style: "margin:4px 0 0;font-size:13px;" }, m.content));
+      list.appendChild(card);
+    });
+  }
+
+  function renderTimeline() {
+    var box = document.getElementById("timeline-list");
+    clearNode(box);
+    state.timeline.forEach(function (ev) {
+      var item = el("div", { className: "timeline-item" + (ev.ok ? " ok" : "") });
+      item.appendChild(el("div", { className: "meta" }, ev.type + "  ·  " + ev.actor));
+      item.appendChild(el("div", { style: "font-size:13px;" }, ev.summary));
+      box.appendChild(item);
+    });
+  }
+
+  function renderAll() {
+    renderMetrics();
+    renderRoster();
+    renderDag();
+    renderTaskDetail();
+    renderMailbox();
+    renderTimeline();
+  }
+
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+      document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
+      tab.classList.add("active");
+      document.getElementById("panel-" + tab.getAttribute("data-tab")).classList.add("active");
+    });
+  });
+
+  document.getElementById("btn-approve").addEventListener("click", function () {
+    state.phase = "running";
+    logEvent("plan_approved", state.captain, "Staged plan approved; scheduling enabled.", true);
+    kickScheduler();
+    renderAll();
+  });
+
+  document.getElementById("btn-kick").addEventListener("click", function () {
+    if (state.phase !== "running") {
+      logEvent("schedule_blocked", state.captain, "Approve staged plan before scheduling.", false);
+    } else {
+      kickScheduler();
+    }
+    renderAll();
+  });
+
+  document.getElementById("btn-add-member").addEventListener("click", function () {
+    var name = document.getElementById("new-member-name").value.trim();
+    var role = document.getElementById("new-member-role").value.trim() || "Specialist";
+    var policy = document.getElementById("new-member-policy").value;
+    if (!name || state.members.some(function (m) { return m.name === name; })) { return; }
+    state.members.push({ name: name, role: role, route: "balanced-tier", policy: policy, status: "idle", activeTask: null });
+    document.getElementById("new-member-name").value = "";
+    document.getElementById("new-member-role").value = "";
+    logEvent("member_added", state.captain, "Added member '" + name + "' (" + policy + ").", false);
+    renderAll();
+  });
+
+  document.getElementById("btn-send-msg").addEventListener("click", function () {
+    var from = document.getElementById("msg-from").value;
+    var to = document.getElementById("msg-to").value;
+    var body = document.getElementById("msg-body").value.trim();
+    if (!body) { return; }
+    state.seq += 1;
+    state.messages.unshift({ id: "msg-" + String(state.seq).padStart(4, "0"), from: from, to: to, content: body, ts: "now" });
+    document.getElementById("msg-body").value = "";
+    logEvent("message_sent", from, from + " -> " + to + ": " + body.slice(0, 72), false);
+    renderAll();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

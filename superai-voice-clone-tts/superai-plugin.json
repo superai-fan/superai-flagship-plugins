@@ -1,0 +1,32 @@
+{
+  "id": "superai-voice-clone-tts",
+  "slug": "superai-voice-clone-tts",
+  "name_en": "SuperAI Voice Clone TTS Studio",
+  "name_zh": "SuperAI 音色克隆与朗读工坊",
+  "version": "1.0.0",
+  "category": "voice-audio",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "tts",
+    "voice-cloning",
+    "read-aloud",
+    "prosody",
+    "audio-cache",
+    "speech-synthesis",
+    "语音合成",
+    "音色克隆",
+    "自动朗读",
+    "分段播放"
+  ],
+  "summary_en": "Dual-mode voice-cloning and cloud-compatible read-aloud TTS planner with markdown cleaning, abbreviation-safe segmentation, reference-clip QA, prosody markup, LRU audio cache index, and B&W studio UI.",
+  "summary_zh": "双模式音色克隆与云端兼容朗读规划器，内置 Markdown 清洗、缩写保护分句、参考音频质检、情感韵律标记、LRU 音频缓存索引及极简黑白工坊界面。",
+  "homepage": "https://superai.fan/plugins/superai-voice-clone-tts",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-voice-clone-tts",
+  "zero_trust_verified": true
+}

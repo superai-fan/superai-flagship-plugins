@@ -1,0 +1,32 @@
+{
+  "id": "superai-cognitive-memory",
+  "slug": "superai-cognitive-memory",
+  "name_en": "SuperAI Cognitive Memory",
+  "name_zh": "SuperAI 认知记忆图谱",
+  "version": "1.0.0",
+  "category": "memory",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "cognitive-memory",
+    "knowledge-graph",
+    "long-term-memory",
+    "knowledge-flywheel",
+    "recursive-reflection",
+    "self-cognition",
+    "认知记忆",
+    "知识图谱",
+    "知识飞轮",
+    "递归反思"
+  ],
+  "summary_en": "Deterministic long-term cognitive memory graph with layered write gates, six-element knowledge cards, verification state propagation, knowledge flywheel consolidation, recursive reflection, and budget-packed recall.",
+  "summary_zh": "基于确定性规则的长期认知记忆图谱引擎，支持分层写入闸门、六要素知识卡片、验证态流转与依赖传播、知识飞轮固化、递归反思与预算装包召回。",
+  "homepage": "https://superai.fan/plugins/superai-cognitive-memory",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-cognitive-memory",
+  "zero_trust_verified": true
+}

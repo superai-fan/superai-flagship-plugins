@@ -1,0 +1,32 @@
+{
+  "id": "superai-qq-pro-bot",
+  "slug": "superai-qq-pro-bot",
+  "name_en": "SuperAI Pro Companion Bot",
+  "name_zh": "SuperAI 模块化增强伴聊引擎",
+  "version": "1.0.0",
+  "category": "identity-comms",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "onebot-v11",
+    "伴聊机器人",
+    "extension-hooks",
+    "扩展钩子",
+    "multi-persona",
+    "多人格融合",
+    "rate-limit",
+    "频率控制",
+    "proactive-scheduler",
+    "主动调度"
+  ],
+  "summary_en": "Modular OneBot v11 companion engine with sandboxed extension hook registry, weighted multi-persona blender, group/private rate-limit and moderation guards, proactive scheduler, and audit console.",
+  "summary_zh": "模块化 OneBot v11 伴聊引擎，内置沙盒权限扩展钩子注册表、多人格加权融合器、群私聊限频与合规防护、主动调度器与审计控制台。",
+  "homepage": "https://superai.fan/plugins/superai-qq-pro-bot",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-qq-pro-bot",
+  "zero_trust_verified": true
+}

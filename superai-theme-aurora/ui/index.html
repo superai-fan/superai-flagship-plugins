@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aurora-emerald">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SuperAI Aurora Theme Preview</title>
+<style>
+  :root {
+    --sa-bg-canvas: #090D16;
+    --sa-bg-surface: #0F172A;
+    --sa-bg-elevated: #162133;
+    --sa-border-subtle: #1E3A34;
+    --sa-text-primary: #F0FDF4;
+    --sa-text-muted: #94A3B8;
+    --sa-accent-primary: #34D399;
+    --sa-accent-secondary: #10B981;
+    --sa-accent-ink: #090D16;
+    --sa-aurora-secondary: #38BDF8;
+    --sa-panel-opacity: 0.84;
+    --sa-backdrop-blur: 14px;
+    --sa-radius: 12px;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--sa-bg-canvas);
+    color: var(--sa-text-primary);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.5;
+    position: relative;
+    overflow-x: hidden;
+  }
+  .aura-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 45% at 15% 15%, rgba(16, 185, 129, 0.22), transparent 70%),
+      radial-gradient(50% 40% at 85% 20%, rgba(56, 189, 248, 0.16), transparent 70%),
+      radial-gradient(45% 40% at 50% 90%, rgba(52, 211, 153, 0.14), transparent 70%),
+      var(--sa-bg-canvas);
+  }
+  .aura-wave {
+    animation: drift 16s ease-in-out infinite alternate;
+    transform-origin: center;
+  }
+  .aura-orb {
+    animation: pulse 6s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    0% { transform: translateY(0px) scaleX(1); }
+    100% { transform: translateY(-18px) scaleX(1.04); }
+  }
+  @keyframes pulse {
+    0% { opacity: 0.2; transform: translateY(0); }
+    100% { opacity: 0.85; transform: translateY(-14px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aura-wave, .aura-orb, .splash-ring { animation: none !important; }
+  }
+  .shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    border-radius: var(--sa-radius);
+    border: 1px solid var(--sa-border-subtle);
+    background: rgba(15, 23, 42, var(--sa-panel-opacity));
+    backdrop-filter: blur(var(--sa-backdrop-blur));
+    margin-bottom: 16px;
+  }
+  html[data-theme="glacier-dawn"] header,
+  html[data-theme="glacier-dawn"] .card {
+    background: rgba(255, 255, 255, var(--sa-panel-opacity));
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+  }
+  .glow-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--sa-accent-primary);
+    box-shadow: 0 0 12px var(--sa-accent-primary);
+  }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button, select, input {
+    font-family: inherit;
+    font-size: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--sa-border-subtle);
+    background: var(--sa-bg-surface);
+    color: var(--sa-text-primary);
+    padding: 6px 11px;
+  }
+  button { cursor: pointer; font-weight: 500; }
+  button.primary {
+    background: var(--sa-accent-primary);
+    color: var(--sa-accent-ink);
+    border-color: var(--sa-accent-primary);
+    font-weight: 600;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .card {
+    border-radius: var(--sa-radius);
+    border: 1px solid var(--sa-border-subtle);
+    background: rgba(15, 23, 42, var(--sa-panel-opacity));
+    backdrop-filter: blur(var(--sa-backdrop-blur));
+    padding: 16px;
+  }
+  h2 {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sa-accent-primary);
+  }
+  .field {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+    gap: 10px;
+  }
+  .field label { color: var(--sa-text-muted); font-size: 12px; }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--sa-accent-primary);
+    color: var(--sa-accent-primary);
+  }
+  .badge.fail { border-color: #F87171; color: #F87171; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td {
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--sa-border-subtle);
+    text-align: left;
+  }
+  th { color: var(--sa-text-muted); font-weight: 600; }
+  pre {
+    margin: 0;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--sa-border-subtle);
+    background: var(--sa-bg-canvas);
+    color: var(--sa-text-primary);
+    font-family: var(--mono);
+    font-size: 11px;
+    overflow: auto;
+    max-height: 210px;
+  }
+  .splash-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 14px;
+    background: rgba(9, 13, 22, 0.92);
+    backdrop-filter: blur(18px);
+    cursor: pointer;
+  }
+  .splash-overlay.active { display: flex; }
+  .splash-ring {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 2px solid var(--sa-accent-primary);
+    box-shadow: 0 0 36px rgba(52, 211, 153, 0.55), inset 0 0 24px rgba(16, 185, 129, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: splashPop 1.4s ease-in-out forwards;
+  }
+  @keyframes splashPop {
+    0% { opacity: 0; transform: scale(0.82); }
+    35% { opacity: 1; transform: scale(1.02); }
+    80% { opacity: 1; transform: scale(1.0); }
+    100% { opacity: 0; transform: scale(1.06); }
+  }
+</style>
+</head>
+<body>
+<div class="aura-backdrop" aria-hidden="true">
+  <svg viewBox="0 0 1440 900" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="auroraRibbonA" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#10B981" stop-opacity="0.0" />
+        <stop offset="35%" stop-color="#34D399" stop-opacity="0.32" />
+        <stop offset="70%" stop-color="#38BDF8" stop-opacity="0.22" />
+        <stop offset="100%" stop-color="#10B981" stop-opacity="0.0" />
+      </linearGradient>
+      <linearGradient id="auroraRibbonB" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.0" />
+        <stop offset="45%" stop-color="#10B981" stop-opacity="0.26" />
+        <stop offset="85%" stop-color="#34D399" stop-opacity="0.08" />
+        <stop offset="100%" stop-color="#10B981" stop-opacity="0.0" />
+      </linearGradient>
+    </defs>
+    <path class="aura-wave" d="M-80,260 C240,120 560,360 920,210 C1180,100 1340,260 1520,180 L1520,380 C1240,420 960,290 660,390 C360,480 120,320 -80,410 Z" fill="url(#auroraRibbonA)" />
+    <path class="aura-wave" d="M-60,520 C260,390 620,610 980,460 C1200,370 1360,500 1520,440 L1520,620 C1220,660 920,540 600,640 C300,720 100,590 -60,660 Z" fill="url(#auroraRibbonB)" />
+    <g id="orbLayer"></g>
+  </svg>
+</div>
+
+<div class="shell">
+  <header>
+    <div class="brand"><span class="glow-dot"></span> SuperAI Aurora Theme <span class="badge">Emerald Neon</span></div>
+    <div class="controls">
+      <select id="presetSelect">
+        <option value="aurora-emerald">Aurora Emerald (Dark)</option>
+        <option value="midnight-mint">Midnight Mint (Dark)</option>
+        <option value="glacier-dawn">Glacier Dawn (Light)</option>
+      </select>
+      <button class="primary" id="splashBtn">Preview Launch Splash</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Token Customizer</h2>
+      <div class="field">
+        <label for="accentPicker">Accent Primary</label>
+        <input id="accentPicker" type="color" value="#34D399" />
+      </div>
+      <div class="field">
+        <label for="opacityRange">Panel Opacity (<span id="opacityVal">0.84</span>)</label>
+        <input id="opacityRange" type="range" min="0.55" max="0.98" step="0.02" value="0.84" />
+      </div>
+      <div class="field">
+        <label for="blurRange">Backdrop Blur (<span id="blurVal">14px</span>)</label>
+        <input id="blurRange" type="range" min="0" max="24" step="2" value="14" />
+      </div>
+      <div class="field">
+        <label for="particleSelect">Ambient Orbs</label>
+        <select id="particleSelect">
+          <option value="0">Off (0)</option>
+          <option value="12">Sparse (12)</option>
+          <option value="28" selected>Drift (28)</option>
+          <option value="64">Luminous (64)</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>WCAG 2.1 Contrast Auditor</h2>
+      <table>
+        <thead>
+          <tr><th>Pair</th><th>Ratio</th><th>Grade</th></tr>
+        </thead>
+        <tbody id="contrastRows"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Generated CSS Custom Properties</h2>
+    <pre id="cssPreview"></pre>
+  </section>
+</div>
+
+<div class="splash-overlay" id="splashOverlay">
+  <div class="splash-ring"><span class="glow-dot" style="width:18px;height:18px;"></span></div>
+  <div style="font-weight:700;letter-spacing:0.16em;color:#F0FDF4;">SUPERAI // AURORA</div>
+  <div style="font-size:11px;color:#94A3B8;">Click anywhere or press Esc to skip</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const PRESETS = {
+    "aurora-emerald": {
+      bg_canvas: "#090D16", bg_surface: "#0F172A", bg_elevated: "#162133",
+      border_subtle: "#1E3A34", text_primary: "#F0FDF4", text_muted: "#94A3B8",
+      accent_primary: "#34D399", accent_secondary: "#10B981", accent_ink: "#090D16",
+      opacity: 0.84, blur: 14
+    },
+    "midnight-mint": {
+      bg_canvas: "#071117", bg_surface: "#0C1C24", bg_elevated: "#122832",
+      border_subtle: "#1B4047", text_primary: "#ECFEFF", text_muted: "#93B1BE",
+      accent_primary: "#2DD4BF", accent_secondary: "#14B8A6", accent_ink: "#071117",
+      opacity: 0.86, blur: 16
+    },
+    "glacier-dawn": {
+      bg_canvas: "#F4FAF8", bg_surface: "#FFFFFF", bg_elevated: "#EBF5F2",
+      border_subtle: "#CBDCD6", text_primary: "#0F172A", text_muted: "#475569",
+      accent_primary: "#047857", accent_secondary: "#059669", accent_ink: "#FFFFFF",
+      opacity: 0.94, blur: 10
+    }
+  };
+
+  let currentPreset = "aurora-emerald";
+  let tokens = Object.assign({}, PRESETS[currentPreset]);
+  let particleCount = 28;
+
+  function hexToRgb(hex) {
+    const clean = hex.replace("#", "");
+    return [
+      parseInt(clean.slice(0, 2), 16),
+      parseInt(clean.slice(2, 4), 16),
+      parseInt(clean.slice(4, 6), 16)
+    ];
+  }
+
+  function luminance(hex) {
+    const rgb = hexToRgb(hex).map(function (v) {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  }
+
+  function ratio(fg, bg) {
+    const l1 = luminance(fg), l2 = luminance(bg);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+
+  function grade(r) {
+    if (r >= 7.0) return "AAA";
+    if (r >= 4.5) return "AA";
+    if (r >= 3.0) return "AA-lg";
+    return "FAIL";
+  }
+
+  function pickInk(bg) {
+    return ratio("#090D16", bg) >= ratio("#FFFFFF", bg) ? "#090D16" : "#FFFFFF";
+  }
+
+  function drawOrbs(count) {
+    const layer = document.getElementById("orbLayer");
+    layer.textContent = "";
+    let seed = 2026;
+    function next() {
+      seed = (1103515245 * seed + 12345) & 0x7fffffff;
+      return seed / 0x7fffffff;
+    }
+    for (let i = 0; i < count; i++) {
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("class", "aura-orb");
+      c.setAttribute("cx", String(Math.round(next() * 1440)));
+      c.setAttribute("cy", String(Math.round(next() * 900)));
+      c.setAttribute("r", String((1.8 + next() * 3.6).toFixed(1)));
+      c.setAttribute("fill", i % 3 === 0 ? "#38BDF8" : tokens.accent_primary);
+      c.style.animationDelay = (next() * 5).toFixed(2) + "s";
+      layer.appendChild(c);
+    }
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", currentPreset);
+    const root = document.documentElement.style;
+    tokens.accent_ink = pickInk(tokens.accent_primary);
+    Object.keys(tokens).forEach(function (k) {
+      if (k === "opacity") root.setProperty("--sa-panel-opacity", String(tokens.opacity));
+      else if (k === "blur") root.setProperty("--sa-backdrop-blur", tokens.blur + "px");
+      else root.setProperty("--sa-" + k.replace(/_/g, "-"), tokens[k]);
+    });
+
+    const tbody = document.getElementById("contrastRows");
+    tbody.textContent = "";
+    const pairs = [
+      ["Text / Canvas", tokens.text_primary, tokens.bg_canvas],
+      ["Text / Surface", tokens.text_primary, tokens.bg_surface],
+      ["Muted / Canvas", tokens.text_muted, tokens.bg_canvas],
+      ["Ink / Accent", tokens.accent_ink, tokens.accent_primary],
+      ["Accent / Canvas", tokens.accent_primary, tokens.bg_canvas]
+    ];
+    pairs.forEach(function (p) {
+      const r = ratio(p[1], p[2]);
+      const g = grade(r);
+      const tr = document.createElement("tr");
+      const td1 = document.createElement("td"); td1.textContent = p[0];
+      const td2 = document.createElement("td"); td2.textContent = r.toFixed(2) + ":1";
+      const td3 = document.createElement("td");
+      const b = document.createElement("span");
+      b.className = "badge" + (g === "FAIL" ? " fail" : "");
+      b.textContent = g;
+      td3.appendChild(b);
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+      tbody.appendChild(tr);
+    });
+
+    const lines = [':root[data-theme="' + currentPreset + '"] {'];
+    Object.keys(tokens).forEach(function (k) {
+      if (k === "opacity") lines.push("  --sa-panel-opacity: " + tokens.opacity + ";");
+      else if (k === "blur") lines.push("  --sa-backdrop-blur: " + tokens.blur + "px;");
+      else lines.push("  --sa-" + k.replace(/_/g, "-") + ": " + tokens[k] + ";");
+    });
+    lines.push("  --sa-particle-count: " + particleCount + ";");
+    lines.push("}");
+    document.getElementById("cssPreview").textContent = lines.join("\n");
+    drawOrbs(particleCount);
+  }
+
+  let splashTimer = null;
+  function hideSplash() {
+    document.getElementById("splashOverlay").classList.remove("active");
+    if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
+  }
+  function showSplash() {
+    const ov = document.getElementById("splashOverlay");
+    ov.classList.add("active");
+    if (splashTimer) clearTimeout(splashTimer);
+    splashTimer = setTimeout(hideSplash, 1450);
+  }
+
+  document.getElementById("presetSelect").addEventListener("change", function (e) {
+    currentPreset = e.target.value;
+    tokens = Object.assign({}, PRESETS[currentPreset]);
+    document.getElementById("accentPicker").value = tokens.accent_primary;
+    document.getElementById("opacityRange").value = String(tokens.opacity);
+    document.getElementById("opacityVal").textContent = String(tokens.opacity);
+    document.getElementById("blurRange").value = String(tokens.blur);
+    document.getElementById("blurVal").textContent = tokens.blur + "px";
+    applyTheme();
+  });
+
+  document.getElementById("accentPicker").addEventListener("input", function (e) {
+    tokens.accent_primary = e.target.value.toUpperCase();
+    tokens.accent_secondary = e.target.value.toUpperCase();
+    applyTheme();
+  });
+
+  document.getElementById("opacityRange").addEventListener("input", function (e) {
+    tokens.opacity = Number(e.target.value);
+    document.getElementById("opacityVal").textContent = tokens.opacity.toFixed(2);
+    applyTheme();
+  });
+
+  document.getElementById("blurRange").addEventListener("input", function (e) {
+    tokens.blur = Number(e.target.value);
+    document.getElementById("blurVal").textContent = tokens.blur + "px";
+    applyTheme();
+  });
+
+  document.getElementById("particleSelect").addEventListener("change", function (e) {
+    particleCount = Number(e.target.value);
+    applyTheme();
+  });
+
+  document.getElementById("splashBtn").addEventListener("click", showSplash);
+  document.getElementById("splashOverlay").addEventListener("click", hideSplash);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") hideSplash(); });
+
+  applyTheme();
+})();
+</script>
+</body>
+</html>

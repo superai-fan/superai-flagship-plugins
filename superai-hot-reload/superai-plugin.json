@@ -1,0 +1,34 @@
+{
+  "id": "superai-hot-reload",
+  "slug": "superai-hot-reload",
+  "name_en": "SuperAI Hot Reload",
+  "name_zh": "SuperAI 无损热重载",
+  "version": "1.0.0",
+  "category": "dev-runtime",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "hot-reload",
+    "hmr",
+    "session-guard",
+    "reload-dag",
+    "rollback",
+    "health-probe",
+    "无损热重载",
+    "会话保护",
+    "依赖拓扑",
+    "快照回滚",
+    "健康探测",
+    "卡顿恢复"
+  ],
+  "summary_en": "Lossless desktop hot-reload planner and guard with active-session preservation fencing, topological module reload DAG, trusted-origin validation, point-in-time snapshot rollback, health probes, and latency telemetry UI.",
+  "summary_zh": "零依赖无损热重载规划与保护引擎，提供活跃会话保护围栏、插件模块依赖拓扑排序、受信任来源校验、快照回滚、健康与延迟探测及可交互控制面板。",
+  "homepage": "https://superai.fan/plugins/superai-hot-reload",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-hot-reload",
+  "zero_trust_verified": true
+}

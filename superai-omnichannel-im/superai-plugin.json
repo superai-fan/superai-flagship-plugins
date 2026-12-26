@@ -1,0 +1,34 @@
+{
+  "id": "superai-omnichannel-im",
+  "slug": "superai-omnichannel-im",
+  "name_en": "SuperAI Omnichannel IM",
+  "name_zh": "SuperAI 全渠道消息网关",
+  "version": "1.0.0",
+  "category": "notifications-integrations",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "omnichannel-im",
+    "message-gateway",
+    "proactive-push",
+    "routing-rules",
+    "allowlist-policy",
+    "delivery-monitor",
+    "全渠道消息",
+    "消息网关",
+    "主动推送",
+    "路由规则",
+    "访问策略",
+    "投递监控"
+  ],
+  "summary_en": "10-platform omnichannel IM gateway engine covering WeChat, Feishu, WeCom, DingTalk, QQ, Telegram, WhatsApp, Slack, Discord, and Matrix with envelope normalization, chunking, retry/backoff, dedup, allowlists, routing rules, proactive push, and delivery monitor UI.",
+  "summary_zh": "支持微信、飞书、企微、钉钉、QQ、Telegram、WhatsApp、Slack、Discord 与 Matrix 十平台的零依赖全渠道消息网关，提供统一信封转换、分片重试、去重、访问白名单、路由规则、主动推送与投递监控面板。",
+  "homepage": "https://superai.fan/plugins/superai-omnichannel-im",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-omnichannel-im",
+  "zero_trust_verified": true
+}

@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SuperAI Code Review</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F9FAFB;
+      --border: #E5E7EB;
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --accent: #16A34A;
+      --accent-soft: #F0FDF4;
+      --p0: #B91C1C;
+      --p0-soft: #FEF2F2;
+      --p1: #C2410C;
+      --p1-soft: #FFF7ED;
+      --p2: #B45309;
+      --p2-soft: #FFFBEB;
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--surface); }
+
+    .btn-primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover { opacity: 0.92; background: var(--ink); }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    @media (max-width: 720px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--subtle);
+    }
+
+    .kpi-value {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .kpi-value.metric-accent { color: var(--accent); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .select, .input {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .input { flex: 1 1 220px; min-width: 180px; }
+
+    .lens-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .diff-box {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      overflow-x: auto;
+    }
+
+    .diff-file-header {
+      padding: 8px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .diff-row {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      border-bottom: 1px solid #F1F5F9;
+      padding: 2px 10px;
+      white-space: pre;
+    }
+
+    .diff-row.add { background: var(--accent-soft); }
+    .diff-row.del { background: var(--p0-soft); }
+    .diff-lno { color: var(--subtle); user-select: none; }
+
+    .inline-callout {
+      padding: 6px 12px;
+      background: var(--surface);
+      border-left: 3px solid var(--ink);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .finding-list {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .finding-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: var(--bg);
+    }
+
+    .finding-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .badge-P0 { background: var(--p0-soft); color: var(--p0); border: 1px solid #FECACA; }
+    .badge-P1 { background: var(--p1-soft); color: var(--p1); border: 1px solid #FED7AA; }
+    .badge-P2 { background: var(--p2-soft); color: var(--p2); border: 1px solid #FDE68A; }
+    .badge-P3 { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+
+    .finding-title { font-weight: 600; font-size: 13px; }
+    .finding-meta { font-size: 11px; font-family: var(--font-mono); color: var(--subtle); margin-bottom: 6px; }
+    .finding-body { font-size: 12px; color: var(--muted); }
+
+    .empty {
+      padding: 28px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--subtle);
+    }
+
+    .file-input { display: none; }
+    .footer-note { margin-top: 14px; font-size: 12px; color: var(--subtle); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 id="pageTitle">SuperAI Code Review</h1>
+        <p id="pageSubtitle" class="subtitle">Independent Multi-Lens Review Panel · Severity Triage &amp; Bilingual Report Export</p>
+      </div>
+      <div class="actions">
+        <button id="langBtn" class="btn" type="button">中文 / EN</button>
+        <input id="importFile" class="file-input" type="file" accept=".json,application/json">
+        <button id="importBtn" class="btn" type="button">Import Review JSON</button>
+        <button id="exportBtn" class="btn btn-primary" type="button">Export Markdown Report</button>
+      </div>
+    </header>
+
+    <section class="kpis" aria-label="Review Summary">
+      <div class="kpi-card">
+        <div id="lblTotal" class="kpi-label">Total Findings</div>
+        <div id="kpiTotal" class="kpi-value">0</div>
+      </div>
+      <div class="kpi-card">
+        <div id="lblCritical" class="kpi-label">P0 / P1 Critical</div>
+        <div id="kpiCritical" class="kpi-value">0</div>
+      </div>
+      <div class="kpi-card">
+        <div id="lblFiles" class="kpi-label">Files Changed</div>
+        <div id="kpiFiles" class="kpi-value metric-accent">0</div>
+      </div>
+      <div class="kpi-card">
+        <div id="lblVerdict" class="kpi-label">Verdict</div>
+        <div id="kpiVerdict" class="kpi-value metric-accent" style="font-size:16px;padding-top:6px;">patch is correct</div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Scope and Filters">
+      <select id="scopeSelect" class="select" aria-label="Review scope">
+        <option value="worktree">Scope: Worktree</option>
+        <option value="staged">Scope: Staged</option>
+        <option value="branch">Scope: Branch Diff</option>
+        <option value="pr">Scope: Pull Request</option>
+        <option value="commit">Scope: Commit</option>
+        <option value="custom">Scope: Custom</option>
+      </select>
+      <select id="severityFilter" class="select" aria-label="Filter severity">
+        <option value="all">All Severities</option>
+        <option value="P0">P0 Blocker</option>
+        <option value="P1">P1 High</option>
+        <option value="P2">P2 Medium</option>
+        <option value="P3">P3 Low</option>
+      </select>
+      <input id="searchInput" class="input" type="search" placeholder="Filter by file path, rule, or message...">
+    </section>
+
+    <div id="lensBar" class="lens-bar" aria-label="Review Lenses"></div>
+
+    <div class="layout">
+      <section class="panel">
+        <div id="diffHead" class="panel-head">Inline Diff Preview</div>
+        <div id="diffBox" class="diff-box"></div>
+      </section>
+      <section class="panel">
+        <div id="findingsHead" class="panel-head">Findings Triage</div>
+        <div id="findingsList" class="finding-list"></div>
+      </section>
+    </div>
+
+    <p id="statusNote" class="footer-note">Ready. Load output from review_run_lenses JSON or inspect the sample review below.</p>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var LENSES = ["security", "logic", "perf", "style", "tests"];
+      var activeLenses = { security: true, logic: true, perf: true, style: true, tests: true };
+      var locale = "en";
+
+      var state = {
+        file_count: 2,
+        verdict: "block merge",
+        files: [
+          {
+            path: "src/payment_guard.py",
+            hunks: [
+              {
+                lines: [
+                  { kind: "ctx", new_line: 10, content: "def fetch_status(client, url):" },
+                  { kind: "add", new_line: 11, content: "    resp = client.get(url, verify=False)" },
+                  { kind: "add", new_line: 12, content: "    if resp == None:" },
+                  { kind: "add", new_line: 13, content: "        return {}" },
+                  { kind: "ctx", new_line: 14, content: "    return resp.json()" }
+                ]
+              }
+            ]
+          },
+          {
+            path: "src/cache.py",
+            hunks: [
+              {
+                lines: [
+                  { kind: "add", new_line: 4, content: "def store(item, bucket=[]):" },
+                  { kind: "add", new_line: 5, content: "    bucket.append(item)" },
+                  { kind: "add", new_line: 6, content: "    print('stored')" },
+                  { kind: "add", new_line: 7, content: "    return bucket" }
+                ]
+              }
+            ]
+          }
+        ],
+        findings: [
+          {
+            lens: "security",
+            rule_id: "sec_tls_verify_disabled",
+            priority: "P0",
+            path: "src/payment_guard.py",
+            start: 11,
+            title_en: "TLS certificate verification disabled",
+            title_zh: "TLS 证书校验被禁用",
+            body_en: "Disabling certificate verification exposes traffic to interception.",
+            body_zh: "关闭证书校验会使连接暴露于中间人劫持风险。",
+            evidence: "resp = client.get(url, verify=False)"
+          },
+          {
+            lens: "logic",
+            rule_id: "logic_mutable_default",
+            priority: "P1",
+            path: "src/cache.py",
+            start: 4,
+            title_en: "Mutable default argument",
+            title_zh: "存在可变默认参数",
+            body_en: "Default list instances are shared across calls; default to None.",
+            body_zh: "可变默认参数会在多次调用间共享状态，建议默认值改为 None。",
+            evidence: "def store(item, bucket=[]):"
+          },
+          {
+            lens: "logic",
+            rule_id: "logic_none_equality",
+            priority: "P2",
+            path: "src/payment_guard.py",
+            start: 12,
+            title_en: "Equality comparison against None",
+            title_zh: "使用 ==/!= 与 None 比较",
+            body_en: "Use 'is None' for identity comparison.",
+            body_zh: "建议使用 'is None' 进行身份比较。",
+            evidence: "if resp == None:"
+          },
+          {
+            lens: "tests",
+            rule_id: "tests_missing_coverage",
+            priority: "P2",
+            path: "src/payment_guard.py",
+            start: 1,
+            title_en: "Production code changed without test updates",
+            title_zh: "生产代码发生变更但未同步更新测试",
+            body_en: "2 source files changed with no matching test file updates.",
+            body_zh: "共变更 2 个源码文件，但未检测到对应测试文件变更。",
+            evidence: "src/payment_guard.py, src/cache.py"
+          },
+          {
+            lens: "style",
+            rule_id: "style_debug_print",
+            priority: "P3",
+            path: "src/cache.py",
+            start: 6,
+            title_en: "Debug output left in diff",
+            title_zh: "残留调试输出语句",
+            body_en: "Replace ad-hoc debug prints with structured logging.",
+            body_zh: "建议移除临时调试输出或改用结构化日志。",
+            evidence: "print('stored')"
+          }
+        ]
+      };
+
+      function clearEl(el) {
+        while (el.firstChild) el.removeChild(el.firstChild);
+      }
+
+      function makeEl(tag, cls, text) {
+        var el = document.createElement(tag);
+        if (cls) el.className = cls;
+        if (text !== undefined && text !== null) el.textContent = String(text);
+        return el;
+      }
+
+      function titleOf(f) {
+        if (locale === "zh" && f.title_zh) return f.title_zh;
+        if (locale === "en" && f.title_en) return f.title_en;
+        return f.title || f.rule_id || "Finding";
+      }
+
+      function bodyOf(f) {
+        if (locale === "zh" && f.body_zh) return f.body_zh;
+        if (locale === "en" && f.body_en) return f.body_en;
+        return f.body || "";
+      }
+
+      function filteredFindings() {
+        var sev = document.getElementById("severityFilter").value;
+        var q = document.getElementById("searchInput").value.trim().toLowerCase();
+        return state.findings.filter(function (f) {
+          if (f.lens && !activeLenses[f.lens]) return false;
+          if (sev !== "all" && f.priority !== sev) return false;
+          if (q) {
+            var hay = (f.path + " " + (f.rule_id || "") + " " + titleOf(f) + " " + bodyOf(f)).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function computeVerdict(list) {
+        if (list.some(function (f) { return f.priority === "P0"; })) return "block merge";
+        if (list.some(function (f) { return f.priority === "P1" || f.priority === "P2"; })) return "needs attention";
+        return "patch is correct";
+      }
+
+      function renderLenses() {
+        var bar = document.getElementById("lensBar");
+        clearEl(bar);
+        LENSES.forEach(function (lens) {
+          var btn = makeEl("button", activeLenses[lens] ? "chip active" : "chip", lens);
+          btn.type = "button";
+          btn.addEventListener("click", function () {
+            activeLenses[lens] = !activeLenses[lens];
+            renderLenses();
+            render();
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      function render() {
+        var zh = locale === "zh";
+        document.getElementById("pageSubtitle").textContent = zh
+          ? "独立多视角代码评审面板 · 缺陷分级与双语报告导出"
+          : "Independent Multi-Lens Review Panel · Severity Triage & Bilingual Report Export";
+        document.getElementById("lblTotal").textContent = zh ? "发现总数" : "Total Findings";
+        document.getElementById("lblCritical").textContent = zh ? "P0 / P1 高危" : "P0 / P1 Critical";
+        document.getElementById("lblFiles").textContent = zh ? "变更文件" : "Files Changed";
+        document.getElementById("lblVerdict").textContent = zh ? "评审结论" : "Verdict";
+        document.getElementById("diffHead").textContent = zh ? "内联 Diff 视图" : "Inline Diff Preview";
+        document.getElementById("findingsHead").textContent = zh ? "问题分级列表" : "Findings Triage";
+
+        var visible = filteredFindings();
+        var critical = visible.filter(function (f) { return f.priority === "P0" || f.priority === "P1"; }).length;
+        document.getElementById("kpiTotal").textContent = String(visible.length);
+        document.getElementById("kpiCritical").textContent = String(critical);
+        document.getElementById("kpiFiles").textContent = String(state.file_count || (state.files || []).length);
+        document.getElementById("kpiVerdict").textContent = computeVerdict(visible);
+
+        var byLoc = {};
+        visible.forEach(function (f) {
+          var key = f.path + ":" + String(f.start || 0);
+          if (!byLoc[key]) byLoc[key] = [];
+          byLoc[key].push(f);
+        });
+
+        var diffBox = document.getElementById("diffBox");
+        clearEl(diffBox);
+        (state.files || []).forEach(function (file) {
+          diffBox.appendChild(makeEl("div", "diff-file-header", file.path));
+          (file.hunks || []).forEach(function (hunk) {
+            (hunk.lines || []).forEach(function (line) {
+              var cls = line.kind === "add" ? "diff-row add" : (line.kind === "del" ? "diff-row del" : "diff-row");
+              var row = makeEl("div", cls);
+              var lno = line.new_line !== null && line.new_line !== undefined ? String(line.new_line) : "";
+              row.appendChild(makeEl("span", "diff-lno", lno));
+              var prefix = line.kind === "add" ? "+ " : (line.kind === "del" ? "- " : "  ");
+              row.appendChild(makeEl("span", "", prefix + (line.content || "")));
+              diffBox.appendChild(row);
+
+              var hits = byLoc[file.path + ":" + lno];
+              if (hits) {
+                hits.forEach(function (h) {
+                  diffBox.appendChild(makeEl("div", "inline-callout", "[" + h.priority + "] " + titleOf(h)));
+                });
+              }
+            });
+          });
+        });
+
+        var list = document.getElementById("findingsList");
+        clearEl(list);
+        if (!visible.length) {
+          list.appendChild(makeEl("div", "empty", zh ? "当前筛选条件下无发现项。" : "No findings match the active filters."));
+          return;
+        }
+        visible.forEach(function (f) {
+          var card = makeEl("article", "finding-card");
+          var top = makeEl("div", "finding-top");
+          top.appendChild(makeEl("span", "badge badge-" + f.priority, f.priority));
+          if (f.lens) top.appendChild(makeEl("span", "badge badge-P3", f.lens));
+          top.appendChild(makeEl("span", "finding-title", titleOf(f)));
+          card.appendChild(top);
+          card.appendChild(makeEl("div", "finding-meta", f.path + ":" + String(f.start || 0)));
+          card.appendChild(makeEl("div", "finding-body", bodyOf(f)));
+          list.appendChild(card);
+        });
+      }
+
+      document.getElementById("langBtn").addEventListener("click", function () {
+        locale = locale === "en" ? "zh" : "en";
+        render();
+      });
+      document.getElementById("severityFilter").addEventListener("change", render);
+      document.getElementById("searchInput").addEventListener("input", render);
+      document.getElementById("scopeSelect").addEventListener("change", function (ev) {
+        document.getElementById("statusNote").textContent = "Scope set to: " + ev.target.value;
+      });
+      document.getElementById("importBtn").addEventListener("click", function () {
+        document.getElementById("importFile").click();
+      });
+      document.getElementById("importFile").addEventListener("change", function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(String(reader.result || "{}"));
+            if (!Array.isArray(parsed.findings)) throw new Error("Missing findings");
+            state = parsed;
+            document.getElementById("statusNote").textContent = "Loaded " + parsed.findings.length + " finding(s).";
+            render();
+          } catch (_err) {
+            document.getElementById("statusNote").textContent = "Invalid review JSON file.";
+          }
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById("exportBtn").addEventListener("click", function () {
+        var visible = filteredFindings();
+        var zh = locale === "zh";
+        var lines = [zh ? "## 代码评审报告" : "## Code Review Report", "", (zh ? "**结论**: `" : "**Verdict**: `") + computeVerdict(visible) + "`"];
+        visible.forEach(function (f) {
+          lines.push("", "### [" + f.priority + "] " + titleOf(f), f.path + ":" + String(f.start || 0), bodyOf(f));
+        });
+        var blob = new Blob([lines.join("\n") + "\n"], { type: "text/markdown" });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = "code-review-report-" + locale + ".md";
+        link.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("statusNote").textContent = "Exported code-review-report-" + locale + ".md.";
+      });
+
+      renderLenses();
+      render();
+    })();
+  </script>
+</body>
+</html>

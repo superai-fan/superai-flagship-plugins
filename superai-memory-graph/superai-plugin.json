@@ -1,0 +1,32 @@
+{
+  "id": "superai-memory-graph",
+  "slug": "superai-memory-graph",
+  "name_en": "SuperAI Memory Graph",
+  "name_zh": "SuperAI 记忆星图",
+  "version": "1.0.0",
+  "category": "memory",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "memory-graph",
+    "constellation",
+    "timeline-ribbon",
+    "knowledge-map",
+    "markdown-archive",
+    "记忆星图",
+    "时间线",
+    "记忆档案",
+    "关联检索",
+    "知识聚类"
+  ],
+  "summary_en": "Transforms structured Markdown memory archives and daily journals into an interactive constellation graph and chronological timeline ribbon with typed links, rare-term bridges, search, and read-only excerpt inspection.",
+  "summary_zh": "将结构化 Markdown 记忆档案与日志转化为可交互的星图与时间线星带，支持章内连线、跨日引用、稀有词桥接、全文检索与只读原文回溯。",
+  "homepage": "https://superai.fan/plugins/superai-memory-graph",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-memory-graph",
+  "zero_trust_verified": true
+}

@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SuperAI Forge Orchestrator — Multi-Agent Console</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F9FAFB;
+      --border: #E5E7EB;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --accent: #16A34A;
+      --warn: #B45309;
+      --danger: #B91C1C;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); font-size: 13px; line-height: 1.5;
+    }
+    .shell { max-width: 1360px; margin: 0 auto; padding: 20px 24px 36px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--ink); color: #FFFFFF;
+      display: grid; place-items: center;
+      font-family: var(--font-mono); font-weight: 700; font-size: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+    .brand p { margin: 1px 0 0; font-size: 12px; color: var(--muted); }
+    .actions, .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 11px; font-family: var(--font-mono);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    button {
+      font-family: var(--font-sans); font-size: 12px; font-weight: 500;
+      padding: 6px 12px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+      cursor: pointer;
+    }
+    button:hover { background: var(--surface); }
+    button.primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    button.accent { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    button.sm { padding: 3px 8px; font-size: 11px; }
+    .kpis {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px; margin: 18px 0 12px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 11px 14px;
+    }
+    .kpi .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .v { font-size: 20px; font-weight: 600; font-family: var(--font-mono); margin-top: 3px; }
+    .kpi .v.accent { color: var(--accent); }
+    .strip {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 9px 14px; margin-bottom: 16px;
+      border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface); font-family: var(--font-mono); font-size: 12px;
+    }
+    .workspace {
+      display: grid; grid-template-columns: minmax(340px, 0.92fr) minmax(0, 1.38fr);
+      gap: 16px; align-items: start;
+    }
+    .card {
+      border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg); overflow: hidden; margin-bottom: 16px;
+    }
+    .card-head {
+      padding: 11px 14px; background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-weight: 600; font-size: 12.5px;
+    }
+    .card-body { padding: 14px; }
+    .slot-grid {
+      display: grid; grid-template-columns: repeat(10, 1fr);
+      gap: 6px; margin-top: 10px;
+    }
+    .slot {
+      height: 22px; border-radius: 4px;
+      border: 1px solid var(--border); background: var(--surface);
+      display: grid; place-items: center;
+      font-size: 9.5px; font-family: var(--font-mono); color: var(--muted);
+    }
+    .slot.disabled { border-style: dashed; background: #FFFFFF; opacity: 0.45; }
+    .slot.lead { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+    .slot.member { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+    .meter-wrap { margin-bottom: 12px; }
+    .meter-track {
+      position: relative; height: 12px; border-radius: 999px;
+      background: var(--border); overflow: visible; margin-top: 5px;
+    }
+    .meter-fill { height: 100%; border-radius: 999px; background: var(--ink); transition: width 0.2s ease; }
+    .meter-fill.ok { background: var(--accent); }
+    .meter-fill.warn { background: var(--warn); }
+    .meter-fill.danger { background: var(--danger); }
+    .tick {
+      position: absolute; top: -3px; bottom: -3px; width: 2px; background: #0F172A; opacity: 0.55;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border); background: var(--surface);
+    }
+    .tab-btn {
+      border: none; border-radius: 0; border-bottom: 2px solid transparent;
+      background: transparent; padding: 10px 8px; font-weight: 500; color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--bg); color: var(--ink); border-bottom-color: var(--ink); font-weight: 600;
+    }
+    .tab-pane { display: none; padding: 14px; }
+    .tab-pane.active { display: block; }
+    .item {
+      border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface); padding: 10px 12px; margin-bottom: 8px;
+    }
+    .item-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-weight: 600; margin-bottom: 4px;
+    }
+    .badge {
+      font-size: 10.5px; font-family: var(--font-mono);
+      padding: 1px 6px; border-radius: 4px;
+      border: 1px solid var(--border); background: var(--bg);
+    }
+    .badge.ok { color: var(--accent); border-color: #86EFAC; background: #F0FDF4; }
+    .badge.warn { color: var(--warn); border-color: #FCD34D; background: #FFFBEB; }
+    .badge.err { color: var(--danger); border-color: #FCA5A5; background: #FEF2F2; }
+    .badge.dark { color: #FFFFFF; background: var(--ink); border-color: var(--ink); }
+    input[type="text"], input[type="range"] {
+      border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px;
+      font-family: var(--font-sans); font-size: 12px; color: var(--ink); background: var(--bg);
+    }
+    input[type="range"] { padding: 0; border: none; width: 140px; }
+    .mono { font-family: var(--font-mono); }
+    .muted { color: var(--muted); }
+    @media (max-width: 980px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="mark">FG</div>
+        <div>
+          <h1 id="uiTitle">SuperAI Forge Orchestrator</h1>
+          <p id="uiSubtitle">Lead/Member Concurrency Limiter (&lt;=30), Watermark Meter &amp; Auto-Compaction</p>
+        </div>
+      </div>
+      <div class="actions">
+        <span class="pill"><span class="dot"></span>Zero-Trust Local</span>
+        <span class="pill">v1.0.0</span>
+        <button id="btnPause" type="button">Pause</button>
+        <button id="langToggle" type="button">中文</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi"><div class="k" data-i18n="kpi_slots">Active Slots</div><div class="v" id="kpiSlots">0/6</div></div>
+      <div class="kpi"><div class="k" data-i18n="kpi_epoch">Relay Epoch</div><div class="v" id="kpiEpoch">#1</div></div>
+      <div class="kpi"><div class="k" data-i18n="kpi_done">Completed</div><div class="v accent" id="kpiDone">0/0</div></div>
+      <div class="kpi"><div class="k" data-i18n="kpi_wm">Lead Watermark</div><div class="v" id="kpiWm">0%</div></div>
+      <div class="kpi"><div class="k" data-i18n="kpi_inc">Open Incidents</div><div class="v" id="kpiInc">0</div></div>
+    </section>
+
+    <div class="strip">
+      <span id="statusStrip">Team 0/6 | Tasks 0/0 | Lead 0% | Incidents 0</span>
+      <div class="row">
+        <button type="button" class="sm" id="btnStripCompact">Compact Lead</button>
+        <button type="button" class="sm" id="btnStripReap">Reap Stalled</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div>
+        <section class="card">
+          <div class="card-head">
+            <span data-i18n="pool_title">Concurrency Pool (Default 6 / Cap 30)</span>
+            <span class="mono" id="limitLabel">limit=6</span>
+          </div>
+          <div class="card-body">
+            <div class="row" style="justify-content:space-between;">
+              <label for="limitSlider" class="muted" data-i18n="lbl_limit">Max concurrent sessions:</label>
+              <input type="range" id="limitSlider" min="1" max="30" value="6">
+            </div>
+            <div class="slot-grid" id="slotGrid"></div>
+            <div class="row" style="margin-top:10px;font-size:11px;color:var(--muted);">
+              <span>L = Lead</span><span>M = Member</span><span>-- = Above cap</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <span data-i18n="wm_title">Context Watermark &amp; Auto-Compaction</span>
+            <span class="badge" id="wmBadge">ok</span>
+          </div>
+          <div class="card-body">
+            <div id="metersBox"></div>
+            <div class="row">
+              <button type="button" id="btnAddPressure">+18% Lead Pressure</button>
+              <button type="button" class="primary" id="btnAutoCompact">Run Auto-Compact</button>
+            </div>
+            <div class="muted mono" id="compactMsg" style="margin-top:8px;font-size:11px;">Policy: &gt;=65% compact (5m cooldown) | &gt;=85% rotate Lead</div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="work" data-i18n="tab_work">Workboard</button>
+          <button type="button" class="tab-btn" data-tab="relay" data-i18n="tab_relay">Relay &amp; GC</button>
+          <button type="button" class="tab-btn" data-tab="inc" data-i18n="tab_inc">Incidents &amp; Lessons</button>
+        </div>
+
+        <div class="tab-pane active" id="pane-work">
+          <div class="row" style="margin-bottom:10px;">
+            <input type="text" id="newTaskInput" placeholder="New task subject..." style="flex:1;">
+            <button type="button" class="primary" id="btnAddTask">+ Add Task</button>
+          </div>
+          <div id="workList"></div>
+        </div>
+
+        <div class="tab-pane" id="pane-relay">
+          <div class="row" style="margin-bottom:10px;">
+            <input type="text" id="relayMsgInput" placeholder="Enqueue instruction for next Lead epoch..." style="flex:1;">
+            <button type="button" class="primary" id="btnEnqueueRelay">Enqueue</button>
+          </div>
+          <div class="row" style="margin-bottom:12px;">
+            <button type="button" id="btnNextEpoch">Advance Epoch (Commit Handoff)</button>
+            <button type="button" class="accent" id="btnRunGc">Force GC Sweep</button>
+          </div>
+          <div id="relayBox"></div>
+        </div>
+
+        <div class="tab-pane" id="pane-inc">
+          <div class="row" style="margin-bottom:10px;">
+            <button type="button" id="btnSimIncident">Simulate Recurring Timeout</button>
+            <button type="button" class="primary" id="btnAddLesson">+ Capture Lesson</button>
+          </div>
+          <div id="incidentList"></div>
+          <div class="muted" style="font-size:11px;font-weight:600;margin:12px 0 6px;text-transform:uppercase;">Lessons Library (Top 3 Injected)</div>
+          <div id="lessonList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      let lang = "en";
+      let paused = false;
+      let limit = 6;
+      let epoch = 1;
+      let leadUsed = 42;
+      let leadCompactions = 0;
+      let lastCompactNote = "Policy: >=65% compact (5m cooldown) | >=85% rotate Lead";
+      let inbox = [{ id: 1, text: "Verify concurrency cap under burst dispatch" }];
+      let nextMsgId = 2;
+      let terminalHistory = 24;
+      let reclaimedCount = 0;
+
+      const tasks = [
+        { id: "T1", subject: "Design ActivationPool slot limiter", scope: "pool", status: "completed", worker: "w-1" },
+        { id: "T2", subject: "Implement RelayJournal handoff fencing", scope: "relay", status: "review", worker: "w-2" },
+        { id: "T3", subject: "Add watermark auto-compaction guard", scope: "compact", status: "running", worker: "w-3" },
+        { id: "T4", subject: "Build pure GC grace planner", scope: "gc", status: "pending", worker: null }
+      ];
+
+      const incidents = [
+        { id: "i1-timeout", fp: "timeout:task <n> timed out", msg: "Task 12 timed out waiting for worker report", count: 2, status: "open" }
+      ];
+
+      const lessons = [
+        { id: "l1", cause: "Stale controller overwrote newer handoff", fix: "Reject commit when epoch != active relay epoch", hits: 3 },
+        { id: "l2", cause: "Worker idle treated as task success", fix: "Require explicit review approval before completed", hits: 2 }
+      ];
+
+      function el(tag, attrs, text) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+        }
+        if (text !== undefined) { node.textContent = text; }
+        return node;
+      }
+
+      function activeMembers() {
+        return tasks.filter(function (t) { return t.status === "running"; });
+      }
+
+      function renderSlots() {
+        const grid = document.getElementById("slotGrid");
+        grid.textContent = "";
+        const running = activeMembers();
+        for (let i = 1; i <= 30; i += 1) {
+          let cls = "slot";
+          let label = String(i);
+          if (i > limit) {
+            cls += " disabled";
+            label = "--";
+          } else if (i === 1) {
+            cls += " lead";
+            label = "L";
+          } else if (i - 1 <= running.length) {
+            cls += " member";
+            label = "M" + (i - 1);
+          }
+          grid.appendChild(el("div", { class: cls }, label));
+        }
+        document.getElementById("limitLabel").textContent = "limit=" + limit;
+      }
+
+      function renderMeters() {
+        const box = document.getElementById("metersBox");
+        box.textContent = "";
+        const rows = [
+          { name: "Lead Controller (epoch #" + epoch + ")", pct: leadUsed, extra: leadCompactions + " compactions" },
+          { name: "Worker Pool Utilization", pct: Math.min(100, Math.round(((1 + activeMembers().length) / limit) * 100)), extra: (1 + activeMembers().length) + "/" + limit + " slots" }
+        ];
+        rows.forEach(function (r) {
+          const wrap = el("div", { class: "meter-wrap" });
+          const top = el("div", { class: "row", style: "justify-content:space-between;font-size:12px;" });
+          top.appendChild(el("span", null, r.name));
+          top.appendChild(el("span", { class: "mono muted" }, r.pct + "% · " + r.extra));
+          wrap.appendChild(top);
+          const track = el("div", { class: "meter-track" });
+          let cls = "meter-fill ok";
+          if (r.pct >= 85) { cls = "meter-fill danger"; }
+          else if (r.pct >= 65) { cls = "meter-fill warn"; }
+          track.appendChild(el("div", { class: cls, style: "width:" + r.pct + "%;" }));
+          track.appendChild(el("div", { class: "tick", style: "left:65%;" }));
+          track.appendChild(el("div", { class: "tick", style: "left:85%;" }));
+          wrap.appendChild(track);
+          box.appendChild(wrap);
+        });
+
+        const badge = document.getElementById("wmBadge");
+        if (leadUsed >= 85) { badge.textContent = "handoff_required"; badge.className = "badge err"; }
+        else if (leadUsed >= 65) { badge.textContent = "compact_now"; badge.className = "badge warn"; }
+        else { badge.textContent = "ok"; badge.className = "badge ok"; }
+        document.getElementById("compactMsg").textContent = lastCompactNote;
+      }
+
+      function renderWork() {
+        const box = document.getElementById("workList");
+        box.textContent = "";
+        tasks.forEach(function (t) {
+          const card = el("div", { class: "item" });
+          const head = el("div", { class: "item-head" });
+          head.appendChild(el("span", null, t.id + " · " + t.subject));
+          const bCls = t.status === "completed" ? "ok" : (t.status === "failed" ? "err" : (t.status === "review" ? "warn" : (t.status === "running" ? "dark" : "")));
+          head.appendChild(el("span", { class: "badge " + bCls }, t.status));
+          card.appendChild(head);
+          const row = el("div", { class: "row", style: "justify-content:space-between;" });
+          row.appendChild(el("span", { class: "mono muted", style: "font-size:11px;" }, "scope=" + t.scope + (t.worker ? " · " + t.worker : "")));
+          const btns = el("div", { class: "row" });
+          if (t.status === "pending") {
+            const b = el("button", { type: "button", class: "sm primary" }, "Dispatch");
+            b.addEventListener("click", function () {
+              if (paused) { lastCompactNote = "Dispatch paused."; renderMeters(); return; }
+              if (1 + activeMembers().length >= limit) { lastCompactNote = "Capacity full (" + limit + "). Raise slider or finish a worker."; renderMeters(); return; }
+              t.status = "running";
+              t.worker = "w-" + Math.floor(Math.random() * 90 + 10);
+              renderAll();
+            });
+            btns.appendChild(b);
+          } else if (t.status === "running") {
+            const b = el("button", { type: "button", class: "sm" }, "Report -> Review");
+            b.addEventListener("click", function () { t.status = "review"; renderAll(); });
+            btns.appendChild(b);
+          } else if (t.status === "review") {
+            const okB = el("button", { type: "button", class: "sm accent" }, "Approve");
+            okB.addEventListener("click", function () { t.status = "completed"; terminalHistory += 1; renderAll(); });
+            const rejB = el("button", { type: "button", class: "sm" }, "Reject");
+            rejB.addEventListener("click", function () { t.status = "failed"; terminalHistory += 1; renderAll(); });
+            btns.appendChild(okB);
+            btns.appendChild(rejB);
+          }
+          row.appendChild(btns);
+          card.appendChild(row);
+          box.appendChild(card);
+        });
+      }
+
+      function renderRelay() {
+        const box = document.getElementById("relayBox");
+        box.textContent = "";
+        const info = el("div", { class: "item" });
+        info.appendChild(el("div", { class: "item-head" }, "Epoch #" + epoch + " · Terminal History: " + terminalHistory + " (keep 20)"));
+        info.appendChild(el("div", { class: "mono muted", style: "font-size:11px;" }, "Reclaimable now: " + Math.max(0, terminalHistory - 20) + " | Total reclaimed: " + reclaimedCount));
+        box.appendChild(info);
+        inbox.forEach(function (m) {
+          const item = el("div", { class: "item" });
+          item.appendChild(el("div", { class: "mono", style: "font-size:11.5px;" }, "#" + m.id + "  " + m.text));
+          box.appendChild(item);
+        });
+      }
+
+      function renderIncidents() {
+        const ib = document.getElementById("incidentList");
+        ib.textContent = "";
+        incidents.forEach(function (inc) {
+          const card = el("div", { class: "item" });
+          const head = el("div", { class: "item-head" });
+          head.appendChild(el("span", { class: "mono", style: "font-size:11.5px;" }, inc.id + " (x" + inc.count + ")"));
+          head.appendChild(el("span", { class: "badge " + (inc.status === "fixed" ? "ok" : "warn") }, inc.status));
+          card.appendChild(head);
+          card.appendChild(el("div", { class: "muted", style: "font-size:11.5px;" }, inc.msg));
+          if (inc.status !== "fixed") {
+            const b = el("button", { type: "button", class: "sm accent", style: "margin-top:6px;" }, "Mark Fixed");
+            b.addEventListener("click", function () { inc.status = "fixed"; renderAll(); });
+            card.appendChild(b);
+          }
+          ib.appendChild(card);
+        });
+
+        const lb = document.getElementById("lessonList");
+        lb.textContent = "";
+        lessons.slice(0, 3).forEach(function (l) {
+          const card = el("div", { class: "item" });
+          card.appendChild(el("div", { style: "font-size:12px;" }, l.cause + " -> " + l.fix));
+          card.appendChild(el("div", { class: "mono muted", style: "font-size:10.5px;" }, "hits=" + l.hits));
+          lb.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        const used = 1 + activeMembers().length;
+        const done = tasks.filter(function (t) { return t.status === "completed"; }).length;
+        const openInc = incidents.filter(function (i) { return i.status === "open"; }).length;
+        document.getElementById("kpiSlots").textContent = used + "/" + limit;
+        document.getElementById("kpiEpoch").textContent = "#" + epoch;
+        document.getElementById("kpiDone").textContent = done + "/" + tasks.length;
+        document.getElementById("kpiWm").textContent = leadUsed + "%";
+        document.getElementById("kpiInc").textContent = String(openInc);
+        document.getElementById("statusStrip").textContent = "Team " + used + "/" + limit + " | Tasks " + done + "/" + tasks.length + " | Lead " + leadUsed + "% | Incidents " + openInc;
+        document.getElementById("btnPause").textContent = paused ? (lang === "zh" ? "继续" : "Resume") : (lang === "zh" ? "暂停" : "Pause");
+
+        renderSlots();
+        renderMeters();
+        renderWork();
+        renderRelay();
+        renderIncidents();
+      }
+
+      function runCompact() {
+        if (leadUsed < 65) {
+          lastCompactNote = "Watermark " + leadUsed + "% < 65% threshold; compaction skipped.";
+        } else {
+          leadUsed = Math.max(22, Math.round(leadUsed * 0.35));
+          leadCompactions += 1;
+          lastCompactNote = "Compacted Lead working set -> " + leadUsed + "% (cooldown 5m started).";
+        }
+        renderAll();
+      }
+
+      document.getElementById("limitSlider").addEventListener("input", function (e) {
+        limit = Number(e.target.value || 6);
+        renderAll();
+      });
+
+      document.getElementById("btnPause").addEventListener("click", function () {
+        paused = !paused;
+        renderAll();
+      });
+
+      document.getElementById("btnAddPressure").addEventListener("click", function () {
+        leadUsed = Math.min(96, leadUsed + 18);
+        if (leadUsed >= 85) { lastCompactNote = "WARNING >=85%: Rotate Lead controller session."; }
+        renderAll();
+      });
+
+      document.getElementById("btnAutoCompact").addEventListener("click", runCompact);
+      document.getElementById("btnStripCompact").addEventListener("click", runCompact);
+      document.getElementById("btnStripReap").addEventListener("click", function () {
+        let reaped = 0;
+        tasks.forEach(function (t) {
+          if (t.status === "running") { t.status = "failed"; reaped += 1; terminalHistory += 1; }
+        });
+        lastCompactNote = "Reaped " + reaped + " running worker slot(s).";
+        renderAll();
+      });
+
+      document.getElementById("btnAddTask").addEventListener("click", function () {
+        const input = document.getElementById("newTaskInput");
+        const subj = (input.value || "").trim() || "Queued subtask " + (tasks.length + 1);
+        tasks.push({ id: "T" + (tasks.length + 1), subject: subj, scope: "module", status: "pending", worker: null });
+        input.value = "";
+        renderAll();
+      });
+
+      document.getElementById("btnEnqueueRelay").addEventListener("click", function () {
+        const input = document.getElementById("relayMsgInput");
+        const text = (input.value || "").trim();
+        if (!text) { return; }
+        inbox.push({ id: nextMsgId++, text: text });
+        input.value = "";
+        renderAll();
+      });
+
+      document.getElementById("btnNextEpoch").addEventListener("click", function () {
+        epoch += 1;
+        inbox = [];
+        leadUsed = 28;
+        terminalHistory += 1;
+        lastCompactNote = "Committed handoff & rotated Lead to epoch #" + epoch + ".";
+        renderAll();
+      });
+
+      document.getElementById("btnRunGc").addEventListener("click", function () {
+        const drop = Math.max(0, terminalHistory - 20);
+        reclaimedCount += drop;
+        terminalHistory -= drop;
+        lastCompactNote = "GC reclaimed " + drop + " terminal session(s); newest 20 retained.";
+        renderAll();
+      });
+
+      document.getElementById("btnSimIncident").addEventListener("click", function () {
+        const existing = incidents[0];
+        existing.count += 1;
+        if (existing.status === "fixed") { existing.status = "open"; }
+        renderAll();
+      });
+
+      document.getElementById("btnAddLesson").addEventListener("click", function () {
+        lessons.unshift({ id: "l" + (lessons.length + 1), cause: "Burst dispatch exceeded cap", fix: "Enforce ActivationPool limit before spawn", hits: 1 });
+        renderAll();
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+          document.querySelectorAll(".tab-pane").forEach(function (p) { p.classList.remove("active"); });
+          btn.classList.add("active");
+          document.getElementById("pane-" + target).classList.add("active");
+        });
+      });
+
+      document.getElementById("langToggle").addEventListener("click", function () {
+        lang = lang === "en" ? "zh" : "en";
+        document.getElementById("langToggle").textContent = lang === "en" ? "中文" : "EN";
+        document.getElementById("uiTitle").textContent = lang === "en" ? "SuperAI Forge Orchestrator" : "SuperAI 编队调度器";
+        document.getElementById("uiSubtitle").textContent = lang === "en"
+          ? "Lead/Member Concurrency Limiter (<=30), Watermark Meter & Auto-Compaction"
+          : "主控/执行器并发限流（≤30）、上下文水位仪表盘与自动压缩";
+        renderAll();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuperAI SSH Workspace — Multi-Host Remote IDE Console</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #16A34A;
+    --accent-soft: #DCFCE7;
+    --warn-bg: #FEF9C3;
+    --warn-ink: #854D0E;
+    --del-bg: #FEE2E2;
+    --del-ink: #991B1B;
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 26px 24px 44px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+
+  .host-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .host-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .host-card.active {
+    background: var(--bg);
+    border-color: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+
+  .host-title { font-weight: 600; font-size: 14px; font-family: var(--font-mono); display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .dot.on { background: var(--accent); }
+  .host-meta { font-size: 12px; color: var(--muted); font-family: var(--font-mono); margin-top: 2px; }
+
+  button, input, textarea { font-family: inherit; font-size: 13px; }
+
+  button {
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 500; }
+
+  .workbench {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .panel {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .panel-title { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+
+  .tree-list { display: flex; flex-direction: column; gap: 4px; }
+
+  .tree-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .tree-item:hover { background: var(--surface); }
+  .tree-item.selected { background: var(--surface); border-color: var(--ink); font-weight: 600; }
+
+  .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+  .tabs {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .tabs button {
+    border: 0;
+    border-radius: 0;
+    height: 30px;
+    padding: 0 12px;
+    font-size: 12px;
+    background: transparent;
+    color: var(--muted);
+  }
+  .tabs button.active { background: var(--ink); color: var(--bg); }
+
+  .editor-area {
+    width: 100%;
+    min-height: 230px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  .diff-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    min-height: 230px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    overflow-x: auto;
+  }
+
+  .diff-line { padding: 1px 6px; white-space: pre-wrap; border-radius: 3px; }
+  .diff-add { background: var(--accent-soft); color: #14532D; }
+  .diff-del { background: var(--del-bg); color: var(--del-ink); }
+  .diff-ctx { color: var(--muted); }
+
+  .search-row { display: flex; gap: 6px; }
+  .search-row input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 0 9px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+  }
+
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
+  td { font-family: var(--font-mono); }
+  th { color: var(--muted); font-weight: 500; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .badge-ok { background: var(--accent-soft); color: var(--accent); }
+  .badge-queued { background: var(--warn-bg); color: var(--warn-ink); }
+  .badge-low { background: var(--border); color: var(--ink); }
+  .badge-high { background: var(--del-bg); color: var(--del-ink); }
+
+  pre.envelope {
+    margin: 0;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    overflow-x: auto;
+    color: var(--ink);
+  }
+
+  footer {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  @media (max-width: 860px) {
+    .host-strip, .workbench, .bottom-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>SuperAI SSH Workspace</h1>
+      <p>Multi-Host Remote Workspace — File Tree, Editor, Recursive Search, Diff Viewer &amp; Agent Tool Console</p>
+    </div>
+    <span class="badge badge-ok" id="scope-badge">Bound: dev-linux</span>
+  </header>
+
+  <section class="host-strip" id="host-strip"></section>
+
+  <section class="workbench">
+    <aside class="panel">
+      <h2 class="panel-title">Remote File Tree</h2>
+      <div class="search-row">
+        <input id="search-input" type="text" placeholder="Search files or text...">
+        <button id="search-btn" type="button">Go</button>
+      </div>
+      <div class="tree-list" id="tree-list"></div>
+      <div id="search-results" style="font-size:11px;color:var(--muted);font-family:var(--font-mono);"></div>
+    </aside>
+
+    <main class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div class="tabs" role="tablist">
+          <button id="tab-editor" class="active" type="button">Editor</button>
+          <button id="tab-diff" type="button">Git Diff</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="active-file-lbl" style="font-family:var(--font-mono);font-size:12px;color:var(--muted);">src/main.py</span>
+          <button id="save-btn" class="btn-primary" type="button">Save Buffer</button>
+        </div>
+      </div>
+
+      <textarea id="editor-area" class="editor-area" spellcheck="false"></textarea>
+      <div id="diff-box" class="diff-box" style="display:none;"></div>
+    </main>
+  </section>
+
+  <section class="bottom-grid">
+    <div class="panel">
+      <h2 class="panel-title">Terminal Session Queue</h2>
+      <div class="search-row">
+        <input id="cmd-input" type="text" placeholder="python -m pytest -q">
+        <button id="enqueue-btn" class="btn-primary" type="button">Enqueue</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Job</th><th>Command</th><th>Status</th></tr>
+        </thead>
+        <tbody id="term-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h2 class="panel-title">Workspace-Bound Agent Console</h2>
+        <span class="badge badge-low" id="risk-badge">risk: low</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" data-op="read">read</button>
+        <button type="button" data-op="search">search</button>
+        <button type="button" data-op="write">write</button>
+        <button type="button" data-op="exec">exec</button>
+      </div>
+      <pre class="envelope" id="envelope-pre"></pre>
+    </div>
+  </section>
+
+  <footer>
+    <span>SuperAI SSH Workspace v1.0.0 — Zero-dependency local console</span>
+    <span>MIT License · SuperAI Open-Source Community</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const state = {
+    activeHost: "dev-linux",
+    activeFile: "src/main.py",
+    tab: "editor",
+    agentOp: "read",
+    hosts: [
+      { alias: "dev-linux", hostname: "dev.example.com", port: 22, user: "engineer", keyRef: "key-profile-primary", root: "/srv/projects/api-service", status: "connected" },
+      { alias: "staging-node", hostname: "staging.example.com", port: 2222, user: "deploy", keyRef: "key-profile-staging", root: "/srv/projects/web-console", status: "standby" }
+    ],
+    baselines: {
+      "dev-linux": {
+        "README.md": "# API Service\n\nRemote build and test workspace.\n",
+        "src/main.py": "def start_server(port: int = 8080) -> str:\n    return f'listening:{port}'\n",
+        "src/router.py": "def route(path: str) -> str:\n    if path == '/health':\n        return 'ok'\n    return 'not_found'\n",
+        "tests/test_router.py": "from src.router import route\n\ndef test_health():\n    assert route('/health') == 'ok'\n"
+      },
+      "staging-node": {
+        "README.md": "# Web Console\n\nStaging environment workspace.\n",
+        "config/app.json": "{\n  \"env\": \"staging\",\n  \"log_level\": \"info\"\n}\n"
+      }
+    },
+    files: {
+      "dev-linux": {
+        "README.md": "# API Service\n\nRemote build and test workspace.\n",
+        "src/main.py": "def start_server(port: int = 8080) -> str:\n    return f'listening:{port}'\n",
+        "src/router.py": "def route(path: str) -> str:\n    if path == '/health':\n        return 'ok'\n    return 'not_found'\n",
+        "tests/test_router.py": "from src.router import route\n\ndef test_health():\n    assert route('/health') == 'ok'\n"
+      },
+      "staging-node": {
+        "README.md": "# Web Console\n\nStaging environment workspace.\n",
+        "config/app.json": "{\n  \"env\": \"staging\",\n  \"log_level\": \"info\"\n}\n"
+      }
+    },
+    terminals: {
+      "dev-linux": [{ id: "term_0001", cmd: "python -m pytest -q", status: "completed" }],
+      "staging-node": [{ id: "term_0001", cmd: "python -m unittest discover", status: "completed" }]
+    }
+  };
+
+  function currentHostObj() {
+    return state.hosts.find(function (h) { return h.alias === state.activeHost; }) || state.hosts[0];
+  }
+
+  function renderHosts() {
+    const strip = document.getElementById("host-strip");
+    strip.replaceChildren();
+    state.hosts.forEach(function (h) {
+      const card = document.createElement("div");
+      card.className = "host-card" + (h.alias === state.activeHost ? " active" : "");
+
+      const left = document.createElement("div");
+      const title = document.createElement("div");
+      title.className = "host-title";
+      const dot = document.createElement("span");
+      dot.className = "dot" + (h.status === "connected" ? " on" : "");
+      const txt = document.createElement("span");
+      txt.textContent = h.alias;
+      title.appendChild(dot);
+      title.appendChild(txt);
+
+      const meta = document.createElement("div");
+      meta.className = "host-meta";
+      meta.textContent = h.user + "@" + h.hostname + ":" + h.port + " · " + h.root;
+      left.appendChild(title);
+      left.appendChild(meta);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = h.status === "connected" ? "Connected" : "Connect";
+      btn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        h.status = h.status === "connected" ? "standby" : "connected";
+        render();
+      });
+
+      card.appendChild(left);
+      card.appendChild(btn);
+      card.addEventListener("click", function () {
+        state.activeHost = h.alias;
+        const keys = Object.keys(state.files[h.alias]);
+        state.activeFile = keys[0] || "";
+        document.getElementById("search-results").textContent = "";
+        render();
+      });
+      strip.appendChild(card);
+    });
+    document.getElementById("scope-badge").textContent = "Bound: " + state.activeHost;
+  }
+
+  function renderTree() {
+    const list = document.getElementById("tree-list");
+    list.replaceChildren();
+    const fmap = state.files[state.activeHost];
+    const bmap = state.baselines[state.activeHost];
+    Object.keys(fmap).sort().forEach(function (path) {
+      const row = document.createElement("div");
+      row.className = "tree-item" + (path === state.activeFile ? " selected" : "");
+      const name = document.createElement("span");
+      name.textContent = path;
+      row.appendChild(name);
+      if (fmap[path] !== bmap[path]) {
+        const d = document.createElement("span");
+        d.className = "dirty-dot";
+        d.title = "Modified vs baseline";
+        row.appendChild(d);
+      }
+      row.addEventListener("click", function () {
+        state.activeFile = path;
+        renderEditor();
+        renderTree();
+        renderEnvelope();
+      });
+      list.appendChild(row);
+    });
+  }
+
+  function renderEditor() {
+    const fmap = state.files[state.activeHost];
+    const bmap = state.baselines[state.activeHost];
+    document.getElementById("active-file-lbl").textContent = state.activeFile || "(no file)";
+    const editor = document.getElementById("editor-area");
+    const diffBox = document.getElementById("diff-box");
+
+    if (state.tab === "editor") {
+      editor.style.display = "block";
+      diffBox.style.display = "none";
+      editor.value = fmap[state.activeFile] || "";
+    } else {
+      editor.style.display = "none";
+      diffBox.style.display = "block";
+      diffBox.replaceChildren();
+      const oldLines = (bmap[state.activeFile] || "").split("\n");
+      const newLines = (fmap[state.activeFile] || "").split("\n");
+      const maxLen = Math.max(oldLines.length, newLines.length);
+      let anyDiff = false;
+      for (let i = 0; i < maxLen; i += 1) {
+        const ol = oldLines[i];
+        const nl = newLines[i];
+        if (ol === nl) {
+          const d = document.createElement("div");
+          d.className = "diff-line diff-ctx";
+          d.textContent = "  " + (nl === undefined ? "" : nl);
+          diffBox.appendChild(d);
+        } else {
+          anyDiff = true;
+          if (ol !== undefined) {
+            const d1 = document.createElement("div");
+            d1.className = "diff-line diff-del";
+            d1.textContent = "- " + ol;
+            diffBox.appendChild(d1);
+          }
+          if (nl !== undefined) {
+            const d2 = document.createElement("div");
+            d2.className = "diff-line diff-add";
+            d2.textContent = "+ " + nl;
+            diffBox.appendChild(d2);
+          }
+        }
+      }
+      if (!anyDiff) {
+        const clean = document.createElement("div");
+        clean.className = "diff-line diff-ctx";
+        clean.textContent = "Clean — no changes relative to baseline.";
+        diffBox.appendChild(clean);
+      }
+    }
+  }
+
+  function renderTerminals() {
+    const tbody = document.getElementById("term-tbody");
+    tbody.replaceChildren();
+    state.terminals[state.activeHost].slice().reverse().forEach(function (job) {
+      const tr = document.createElement("tr");
+      const td1 = document.createElement("td"); td1.textContent = job.id;
+      const td2 = document.createElement("td"); td2.textContent = job.cmd;
+      const td3 = document.createElement("td");
+      const b = document.createElement("span");
+      b.className = "badge " + (job.status === "completed" ? "badge-ok" : "badge-queued");
+      b.textContent = job.status;
+      td3.appendChild(b);
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderEnvelope() {
+    const h = currentHostObj();
+    const risk = state.agentOp === "exec" ? "high" : (state.agentOp === "write" ? "medium" : "low");
+    const badge = document.getElementById("risk-badge");
+    badge.textContent = "risk: " + risk;
+    badge.className = "badge " + (risk === "high" ? "badge-high" : (risk === "medium" ? "badge-queued" : "badge-low"));
+    const env = {
+      session_scope: h.alias + ":" + h.root,
+      ssh_host_alias: h.alias,
+      hostname: h.hostname,
+      key_profile_ref: h.keyRef,
+      operation: state.agentOp,
+      target_path: state.activeFile,
+      risk_tier: risk,
+      requires_confirm: risk === "high"
+    };
+    document.getElementById("envelope-pre").textContent = JSON.stringify(env, null, 2);
+  }
+
+  function render() {
+    renderHosts();
+    renderTree();
+    renderEditor();
+    renderTerminals();
+    renderEnvelope();
+  }
+
+  document.getElementById("tab-editor").addEventListener("click", function () {
+    state.tab = "editor";
+    document.getElementById("tab-editor").classList.add("active");
+    document.getElementById("tab-diff").classList.remove("active");
+    renderEditor();
+  });
+
+  document.getElementById("tab-diff").addEventListener("click", function () {
+    state.tab = "diff";
+    document.getElementById("tab-diff").classList.add("active");
+    document.getElementById("tab-editor").classList.remove("active");
+    renderEditor();
+  });
+
+  document.getElementById("save-btn").addEventListener("click", function () {
+    if (!state.activeFile) return;
+    if (state.tab === "editor") {
+      state.files[state.activeHost][state.activeFile] = document.getElementById("editor-area").value;
+    }
+    renderTree();
+    renderEditor();
+  });
+
+  document.getElementById("search-btn").addEventListener("click", function () {
+    const q = document.getElementById("search-input").value.trim().toLowerCase();
+    const out = document.getElementById("search-results");
+    if (!q) { out.textContent = ""; return; }
+    const hits = [];
+    const fmap = state.files[state.activeHost];
+    Object.keys(fmap).forEach(function (path) {
+      fmap[path].split("\n").forEach(function (ln, idx) {
+        if (ln.toLowerCase().indexOf(q) >= 0) hits.push(path + ":" + (idx + 1));
+      });
+    });
+    out.textContent = hits.length ? "Matches: " + hits.slice(0, 6).join(", ") : "No matches found.";
+  });
+
+  document.getElementById("enqueue-btn").addEventListener("click", function () {
+    const inp = document.getElementById("cmd-input");
+    const cmd = inp.value.trim();
+    if (!cmd) return;
+    const list = state.terminals[state.activeHost];
+    list.push({ id: "term_" + String(list.length + 1).padStart(4, "0"), cmd: cmd, status: "queued" });
+    inp.value = "";
+    renderTerminals();
+  });
+
+  document.querySelectorAll("[data-op]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.agentOp = btn.getAttribute("data-op");
+      renderEnvelope();
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

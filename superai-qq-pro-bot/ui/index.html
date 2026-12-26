@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SuperAI Pro Companion Bot</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #475569;
+    --accent: #16A34A;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .topbar {
+    height: 54px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
+  .dot { width: 10px; height: 10px; border-radius: 999px; background: var(--accent); display: inline-block; }
+  .badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 500;
+  }
+  .badge-accent { color: var(--accent); border-color: #BBF7D0; background: #F0FDF4; }
+  .tabs { display: flex; gap: 6px; }
+  button {
+    font: inherit; cursor: pointer; border: 1px solid var(--border); background: var(--bg);
+    color: var(--ink); border-radius: 6px; padding: 6px 10px;
+  }
+  button:hover { background: var(--surface); }
+  button.primary, button.active { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 18px 20px; }
+  .metrics {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
+  }
+  .metric-card {
+    border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 12px 14px;
+  }
+  .metric-val { font-size: 20px; font-weight: 700; color: var(--accent); }
+  .metric-lbl { font-size: 11px; color: var(--muted); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card {
+    border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 14px; margin-bottom: 14px;
+  }
+  .card h2 {
+    margin: 0 0 10px 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--muted); display: flex; justify-content: space-between; align-items: center;
+  }
+  label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin: 8px 0 4px 0; }
+  input[type="text"], select, textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px;
+    font: inherit; color: var(--ink); background: var(--bg);
+  }
+  input[type="range"] { width: 100%; }
+  .list-row {
+    border: 1px solid var(--border); border-radius: 6px; padding: 10px; margin-bottom: 8px;
+    background: var(--surface); display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .row-title { font-weight: 600; font-size: 13px; }
+  .row-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .bar-track { height: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .bar-fill { height: 100%; background: var(--accent); }
+  pre.console {
+    margin: 0; padding: 10px; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--surface); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; white-space: pre-wrap; max-height: 280px; overflow-y: auto;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>SuperAI Pro Companion · 模块化伴聊控制台</span>
+      <span class="badge">OneBot v11</span>
+      <span class="badge badge-accent" id="modeBadge">Dry-Run Safe</span>
+    </div>
+    <div class="tabs">
+      <button type="button" class="active" data-tab="overview">总览 Simulator</button>
+      <button type="button" data-tab="modules">扩展 Extensions</button>
+      <button type="button" data-tab="persona">人格 Blender</button>
+      <button type="button" data-tab="scheduler">调度 Scheduler</button>
+      <button type="button" data-tab="audit">审计 Audit</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="metrics">
+      <div class="metric-card"><div class="metric-val" id="mModules">4/4</div><div class="metric-lbl">Active Extensions</div></div>
+      <div class="metric-card"><div class="metric-val" id="mPersonas">3</div><div class="metric-lbl">Persona Profiles</div></div>
+      <div class="metric-card"><div class="metric-val" id="mSchedules">1</div><div class="metric-lbl">Proactive Slots</div></div>
+      <div class="metric-card"><div class="metric-val" id="mAudit">0</div><div class="metric-lbl">Audit Events</div></div>
+    </div>
+
+    <!-- Tab: Overview & Event Simulator -->
+    <section id="tab-overview" class="grid-2">
+      <div class="card">
+        <h2><span>OneBot v11 Event Simulator</span><span class="badge">Mock Transport</span></h2>
+        <label for="simScope">会话类型 / Scope</label>
+        <select id="simScope">
+          <option value="group">group (group-demo-01)</option>
+          <option value="private">private (user-owner-01)</option>
+        </select>
+        <label for="simText">模拟消息 / Message Text</label>
+        <input id="simText" type="text" value="Hey mentor, let us review python architecture!" />
+        <label for="simHour">当前小时 (0-23) / Quiet-Hours Check</label>
+        <input id="simHour" type="text" value="14" />
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button id="btnSim" class="primary" type="button">运行策略模拟 · Simulate</button>
+          <button id="btnToggleDry" type="button">切换 Dry-Run</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span>Pipeline Result</span><span class="badge badge-accent" id="simVerdict">Ready</span></h2>
+        <pre class="console" id="simOutput">Click "Simulate" to trace allowlist, moderation, persona blend, and OneBot action envelope.</pre>
+      </div>
+    </section>
+
+    <!-- Tab: Extensions & Hooks -->
+    <section id="tab-modules" class="card hidden">
+      <h2><span>Extension Hook Registry · 沙盒扩展模块</span><span class="badge">API v1</span></h2>
+      <div id="moduleList"></div>
+    </section>
+
+    <!-- Tab: Persona Blender -->
+    <section id="tab-persona" class="grid-2 hidden">
+      <div class="card">
+        <h2><span>Multi-Persona Weights · 多人格加权融合</span><span class="badge">Normalized</span></h2>
+        <label for="wMentor">Calm Mentor 沉稳导师 (<span id="lblMentor">70%</span>)</label>
+        <input id="wMentor" type="range" min="0" max="100" value="70" />
+        <label for="wWitty">Witty Companion 活泼伙伴 (<span id="lblWitty">30%</span>)</label>
+        <input id="wWitty" type="range" min="0" max="100" value="30" />
+        <label for="wStrict">Strict Reviewer 严谨审查 (<span id="lblStrict">0%</span>)</label>
+        <input id="wStrict" type="range" min="0" max="100" value="0" />
+      </div>
+      <div class="card">
+        <h2><span>Blended Trait Vector</span><span class="badge badge-accent" id="domPersona">calm-mentor</span></h2>
+        <div style="margin-bottom:10px;">
+          <div class="row-sub">Warmth 温度: <span id="valWarmth">0.72</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barWarmth" style="width:72%;"></div></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div class="row-sub">Verbosity 详略: <span id="valVerb">0.50</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barVerb" style="width:50%;"></div></div>
+        </div>
+        <div>
+          <div class="row-sub">Humor 幽默: <span id="valHumor">0.42</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barHumor" style="width:42%;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab: Proactive Scheduler -->
+    <section id="tab-scheduler" class="card hidden">
+      <h2><span>Proactive Check-In Scheduler · 主动调度</span><span class="badge">Quiet Hours [1, 8)</span></h2>
+      <div id="scheduleList"></div>
+      <button id="btnEvalSched" class="primary" style="margin-top:8px;" type="button">按当前小时评估 · Evaluate Due Slots</button>
+      <pre class="console" id="schedOut" style="margin-top:10px;">No evaluation run yet.</pre>
+    </section>
+
+    <!-- Tab: Audit Console -->
+    <section id="tab-audit" class="card hidden">
+      <h2><span>Audit Console · 审计日志</span><span class="badge">Append-Only</span></h2>
+      <pre class="console" id="auditConsole">No audit events recorded yet.</pre>
+    </section>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var modules = [
+    { id: "mod-group-policy", name: "Group Reply Policy", hooks: ["group_decide"], perms: ["read_events"], enabled: true },
+    { id: "mod-persona-blender", name: "Persona Profile Blender", hooks: ["persona_inject", "prompt_build"], perms: ["manage_persona", "modify_prompt"], enabled: true },
+    { id: "mod-moderation-guard", name: "Moderation & Rate Guard", hooks: ["before_send"], perms: ["read_events", "moderate_group"], enabled: true },
+    { id: "mod-proactive-scheduler", name: "Proactive Scheduler", hooks: ["model_select"], perms: ["schedule_task", "read_events"], enabled: true }
+  ];
+
+  var personas = {
+    "calm-mentor":     { warmth: 0.65, verbosity: 0.45, humor: 0.25 },
+    "witty-companion": { warmth: 0.88, verbosity: 0.60, humor: 0.82 },
+    "strict-reviewer": { warmth: 0.35, verbosity: 0.35, humor: 0.10 }
+  };
+
+  var schedules = [
+    { id: "slot-morning", label: "Morning Digest Check-In", scope: "private:user-owner-01", interval: "1440m", quiet: true, enabled: true }
+  ];
+
+  var dryRun = true;
+  var auditLog = [];
+
+  function clearEl(el) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  function pushAudit(kind, decision, detail) {
+    auditLog.push({ id: "aud-" + String(auditLog.length + 1).padStart(4, "0"), kind: kind, decision: decision, detail: detail });
+    document.getElementById("mAudit").textContent = String(auditLog.length);
+    document.getElementById("auditConsole").textContent = auditLog.slice().reverse().map(function (e) {
+      return "[" + e.id + "] " + e.kind + " -> " + e.decision + " | " + e.detail;
+    }).join("\n");
+  }
+
+  function renderModules() {
+    var box = document.getElementById("moduleList");
+    clearEl(box);
+    var activeCount = 0;
+    modules.forEach(function (m) {
+      if (m.enabled) activeCount += 1;
+      var row = document.createElement("div");
+      row.className = "list-row";
+      var left = document.createElement("div");
+      var t = document.createElement("div");
+      t.className = "row-title";
+      t.textContent = m.name + " (" + m.id + ")";
+      var s = document.createElement("div");
+      s.className = "row-sub";
+      s.textContent = "Hooks: " + m.hooks.join(", ") + " · Perms: " + m.perms.join(", ");
+      left.appendChild(t);
+      left.appendChild(s);
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = m.enabled ? "primary" : "";
+      btn.textContent = m.enabled ? "Enabled" : "Disabled";
+      btn.addEventListener("click", function () {
+        m.enabled = !m.enabled;
+        pushAudit("module", m.enabled ? "enabled" : "disabled", m.id);
+        renderModules();
+      });
+      row.appendChild(left);
+      row.appendChild(btn);
+      box.appendChild(row);
+    });
+    document.getElementById("mModules").textContent = activeCount + "/" + modules.length;
+  }
+
+  function updateBlender() {
+    var wm = Number(document.getElementById("wMentor").value);
+    var ww = Number(document.getElementById("wWitty").value);
+    var ws = Number(document.getElementById("wStrict").value);
+    var sum = wm + ww + ws;
+    if (sum === 0) { wm = 100; sum = 100; }
+    var nm = wm / sum, nw = ww / sum, ns = ws / sum;
+    document.getElementById("lblMentor").textContent = Math.round(nm * 100) + "%";
+    document.getElementById("lblWitty").textContent = Math.round(nw * 100) + "%";
+    document.getElementById("lblStrict").textContent = Math.round(ns * 100) + "%";
+
+    var warmth = nm * personas["calm-mentor"].warmth + nw * personas["witty-companion"].warmth + ns * personas["strict-reviewer"].warmth;
+    var verb = nm * personas["calm-mentor"].verbosity + nw * personas["witty-companion"].verbosity + ns * personas["strict-reviewer"].verbosity;
+    var humor = nm * personas["calm-mentor"].humor + nw * personas["witty-companion"].humor + ns * personas["strict-reviewer"].humor;
+    var dom = "calm-mentor";
+    if (nw >= nm && nw >= ns) dom = "witty-companion";
+    if (ns >= nm && ns >= nw) dom = "strict-reviewer";
+
+    document.getElementById("domPersona").textContent = dom;
+    document.getElementById("valWarmth").textContent = warmth.toFixed(2);
+    document.getElementById("valVerb").textContent = verb.toFixed(2);
+    document.getElementById("valHumor").textContent = humor.toFixed(2);
+    document.getElementById("barWarmth").style.width = Math.round(warmth * 100) + "%";
+    document.getElementById("barVerb").style.width = Math.round(verb * 100) + "%";
+    document.getElementById("barHumor").style.width = Math.round(humor * 100) + "%";
+  }
+
+  function renderSchedules() {
+    var box = document.getElementById("scheduleList");
+    clearEl(box);
+    schedules.forEach(function (s) {
+      var row = document.createElement("div");
+      row.className = "list-row";
+      var left = document.createElement("div");
+      var t = document.createElement("div");
+      t.className = "row-title";
+      t.textContent = s.label + " (" + s.id + ")";
+      var sub = document.createElement("div");
+      sub.className = "row-sub";
+      sub.textContent = s.scope + " · interval " + s.interval + " · quiet-hours respected";
+      left.appendChild(t);
+      left.appendChild(sub);
+      var b = document.createElement("span");
+      b.className = "badge badge-accent";
+      b.textContent = s.enabled ? "Active" : "Paused";
+      row.appendChild(left);
+      row.appendChild(b);
+      box.appendChild(row);
+    });
+  }
+
+  function inQuiet(hour) {
+    var h = ((hour % 24) + 24) % 24;
+    return h >= 1 && h < 8;
+  }
+
+  document.getElementById("btnSim").addEventListener("click", function () {
+    var scope = document.getElementById("simScope").value;
+    var text = document.getElementById("simText").value.trim();
+    var hour = parseInt(document.getElementById("simHour").value, 10) || 0;
+    var blocked = /spam-link|phishing-alert|abuse-flood/i.test(text);
+    var res = {
+      scope: scope,
+      dry_run: dryRun,
+      hour: hour,
+      quiet_hours: inQuiet(hour),
+      reply: false,
+      decision: ""
+    };
+    if (blocked) {
+      res.decision = "moderation_blocked";
+    } else if (scope === "group" && inQuiet(hour)) {
+      res.decision = "skipped_quiet_hours";
+    } else {
+      res.reply = true;
+      res.decision = dryRun ? "dry_run_queued" : "dispatched";
+      res.action = {
+        action: scope === "group" ? "send_group_msg" : "send_private_msg",
+        params: { message: "[" + document.getElementById("domPersona").textContent + "] " + text }
+      };
+    }
+    document.getElementById("simVerdict").textContent = res.decision;
+    document.getElementById("simOutput").textContent = JSON.stringify(res, null, 2);
+    pushAudit("event", res.decision, scope + " text=" + text.slice(0, 48));
+  });
+
+  document.getElementById("btnToggleDry").addEventListener("click", function () {
+    dryRun = !dryRun;
+    document.getElementById("modeBadge").textContent = dryRun ? "Dry-Run Safe" : "Simulated Live";
+    pushAudit("policy", "dry_run_toggled", "dry_run=" + dryRun);
+  });
+
+  document.getElementById("btnEvalSched").addEventListener("click", function () {
+    var hour = parseInt(document.getElementById("simHour").value, 10) || 0;
+    var due = inQuiet(hour) ? [] : ["slot-morning"];
+    document.getElementById("schedOut").textContent = JSON.stringify({ hour: hour, quiet_hours: inQuiet(hour), due: due, dry_run: dryRun }, null, 2);
+    pushAudit("schedule", due.length ? "due" : "deferred", "hour=" + hour);
+  });
+
+  ["wMentor", "wWitty", "wStrict"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", updateBlender);
+  });
+
+  Array.prototype.slice.call(document.querySelectorAll(".tabs button")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = btn.getAttribute("data-tab");
+      Array.prototype.slice.call(document.querySelectorAll(".tabs button")).forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      ["overview", "modules", "persona", "scheduler", "audit"].forEach(function (name) {
+        var el = document.getElementById("tab-" + name);
+        if (name === target) el.classList.remove("hidden");
+        else el.classList.add("hidden");
+      });
+    });
+  });
+
+  renderModules();
+  updateBlender();
+  renderSchedules();
+})();
+</script>
+</body>
+</html>

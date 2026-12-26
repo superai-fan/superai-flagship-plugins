@@ -1,0 +1,32 @@
+{
+  "id": "superai-layered-memory",
+  "slug": "superai-layered-memory",
+  "name_en": "SuperAI Layered Memory",
+  "name_zh": "SuperAI 分层记忆",
+  "version": "1.0.0",
+  "category": "memory",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "layered-memory",
+    "分层记忆",
+    "context-view",
+    "上下文视图",
+    "working-memory",
+    "工作记忆",
+    "semantic-recall",
+    "语义召回",
+    "skill-evolution",
+    "技能自进化"
+  ],
+  "summary_en": "Zero-dependency layered memory and composable context view engine spanning working, episodic, semantic, and procedural layers with deterministic strategies, budget enforcement, entity links, and self-evolving skill backtests.",
+  "summary_zh": "零依赖分层记忆与可组合上下文视图引擎，覆盖工作、情景、语义与程序四层记忆，支持确定性编排策略、字符预算控制、实体关联检索以及可回测的技能自进化。",
+  "homepage": "https://superai.fan/plugins/superai-layered-memory",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-layered-memory",
+  "zero_trust_verified": true
+}

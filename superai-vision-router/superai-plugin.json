@@ -1,0 +1,32 @@
+{
+  "id": "superai-vision-router",
+  "slug": "superai-vision-router",
+  "name_en": "SuperAI Vision Router",
+  "name_zh": "SuperAI 视觉路由引擎",
+  "version": "1.0.0",
+  "category": "vision-multimodal",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "vision-router",
+    "multimodal-routing",
+    "circuit-breaker",
+    "local-only-privacy",
+    "pixel-diff",
+    "color-histogram",
+    "视觉路由",
+    "熔断降级",
+    "本地隐私",
+    "像素对比"
+  ],
+  "summary_en": "Capability-aware multimodal vision router with strict local-only privacy enforcement, latency-weighted fallback chains, per-backend circuit breakers, structured failure classification, and pure-stdlib pixel crop, histogram, and diff utilities.",
+  "summary_zh": "面向多模态视觉任务的零信任路由引擎：支持严格本地隐私开关、延迟加权与能力感知降级链、分后端熔断器、结构化故障分类及纯标准库像素裁剪、色板直方图与差异网格对比。",
+  "homepage": "https://superai.fan/plugins/superai-vision-router",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-vision-router",
+  "zero_trust_verified": true
+}

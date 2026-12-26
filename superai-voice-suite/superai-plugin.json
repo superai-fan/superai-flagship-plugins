@@ -1,0 +1,32 @@
+{
+  "id": "superai-voice-suite",
+  "slug": "superai-voice-suite",
+  "name_en": "SuperAI Voice Suite",
+  "name_zh": "SuperAI 语音套件",
+  "version": "1.0.0",
+  "category": "voice-audio",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "voice suite",
+    "语音套件",
+    "tts planner",
+    "语音合成",
+    "asr transcript",
+    "语音转写",
+    "srt export",
+    "字幕导出",
+    "path guard",
+    "并发队列"
+  ],
+  "summary_en": "Unified TTS synthesis planner and ASR transcription envelope toolkit with SRT/VTT export, workspace path-traversal guard, and concurrency-safe output slot locking.",
+  "summary_zh": "统一 TTS 合成规划与 ASR 转写信封工具箱，提供 SRT/VTT 字幕导出、工作区路径防越界守卫以及线程安全的并发输出槽位队列。",
+  "homepage": "https://superai.fan/plugins/superai-voice-suite",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-voice-suite",
+  "zero_trust_verified": true
+}

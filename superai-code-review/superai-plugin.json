@@ -1,0 +1,32 @@
+{
+  "id": "superai-code-review",
+  "slug": "superai-code-review",
+  "name_en": "SuperAI Code Review",
+  "name_zh": "SuperAI 代码评审引擎",
+  "version": "1.0.0",
+  "category": "git-code-review",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "code-review",
+    "diff-parser",
+    "pull-request",
+    "static-analysis",
+    "severity-triage",
+    "bilingual-report",
+    "代码评审",
+    "差异解析",
+    "缺陷分级",
+    "双语报告"
+  ],
+  "summary_en": "Independent multi-lens code review engine with unified diff parsing, hunk line mapping, flexible scope selection, P0-P3 severity triage, deduplication, and bilingual EN/ZH Markdown report rendering.",
+  "summary_zh": "独立多视角代码评审引擎：支持 Unified Diff 解析、Hunk 行号映射、多范围评审选择（staged/branch/PR/commit）、P0-P3 分级去重与中英文 Markdown 报告导出。",
+  "homepage": "https://superai.fan/plugins/superai-code-review",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-code-review",
+  "zero_trust_verified": true
+}

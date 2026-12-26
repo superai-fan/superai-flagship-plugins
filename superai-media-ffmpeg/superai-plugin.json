@@ -1,0 +1,32 @@
+{
+  "id": "superai-media-ffmpeg",
+  "slug": "superai-media-ffmpeg",
+  "name_en": "SuperAI Media FFmpeg Planner",
+  "name_zh": "SuperAI 音视频流水线规划器",
+  "version": "1.0.0",
+  "category": "tools-capabilities",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "ffmpeg",
+    "media-pipeline",
+    "transcode",
+    "filtergraph",
+    "contact-sheet",
+    "dry-run-argv",
+    "音视频处理",
+    "转码规划",
+    "抽帧拼接",
+    "安全校验"
+  ],
+  "summary_en": "Pure stdlib FFmpeg-compatible media pipeline planner featuring injection-safe argv builders, filtergraph compilation, timecode parsing, storyboard contact-sheet geometry, source-file protection, and dry-run validation.",
+  "summary_zh": "纯标准库 FFmpeg 兼容音视频流水线规划器，提供防注入参数数组构建、滤镜图编译、时间码解析、总览图分格规划、源文件覆写保护与干跑安全校验。",
+  "homepage": "https://superai.fan/plugins/superai-media-ffmpeg",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-media-ffmpeg",
+  "zero_trust_verified": true
+}

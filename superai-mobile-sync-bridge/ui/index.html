@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SuperAI Mobile Sync Bridge</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #475569;
+    --accent: #16A34A;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .topbar {
+    height: 54px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border); background: var(--bg);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
+  .dot { width: 10px; height: 10px; border-radius: 999px; background: var(--accent); display: inline-block; }
+  .badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 500;
+  }
+  .badge-accent { color: var(--accent); border-color: #BBF7D0; background: #F0FDF4; }
+  button {
+    font: inherit; cursor: pointer; border: 1px solid var(--border); background: var(--bg);
+    color: var(--ink); border-radius: 6px; padding: 6px 10px;
+  }
+  button:hover { background: var(--surface); }
+  button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 18px 20px; }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .metric-card { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 12px 14px; }
+  .metric-val { font-size: 20px; font-weight: 700; color: var(--accent); }
+  .metric-lbl { font-size: 11px; color: var(--muted); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 14px; margin-bottom: 14px; }
+  .card h2 {
+    margin: 0 0 10px 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--muted); display: flex; justify-content: space-between; align-items: center;
+  }
+  label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin: 8px 0 4px 0; }
+  input[type="text"], select {
+    width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px;
+    font: inherit; color: var(--ink); background: var(--bg);
+  }
+  .list-row {
+    border: 1px solid var(--border); border-radius: 6px; padding: 9px 10px; margin-bottom: 8px;
+    background: var(--surface); display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .row-title { font-weight: 600; font-size: 13px; }
+  .row-sub { font-size: 11px; color: var(--muted); }
+  pre.console {
+    margin: 0; padding: 10px; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--surface); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; white-space: pre-wrap; max-height: 250px; overflow-y: auto;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>SuperAI Mobile Sync Bridge · 移动端实时同步桥接</span>
+      <span class="badge">HTTP / SSE / WS</span>
+      <span class="badge badge-accent">Local Simulation</span>
+    </div>
+    <div>
+      <button id="btnRotate" class="primary" type="button">轮换配对令牌 · Rotate Token</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="metrics">
+      <div class="metric-card"><div class="metric-val" id="mGen">v1</div><div class="metric-lbl">Token Generation</div></div>
+      <div class="metric-card"><div class="metric-val" id="mDevices">2</div><div class="metric-lbl">Paired Devices</div></div>
+      <div class="metric-card"><div class="metric-val" id="mCursor">0</div><div class="metric-lbl">Latest Cursor</div></div>
+      <div class="metric-card"><div class="metric-val" id="mReplayed">0</div><div class="metric-lbl">Frames Replayed</div></div>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2><span>Bridge Proxy Config</span><span class="badge">Zero-Trust</span></h2>
+        <label for="bridgePort">监听端口 / Listen Port</label>
+        <input id="bridgePort" type="text" value="3723" />
+        <label for="originList">来源白名单 (Hostnames only, no '*')</label>
+        <input id="originList" type="text" value="desktop.local, phone.mesh.example, tablet.mesh.example" />
+        <label for="tokenPreview">当前配对令牌摘要 / Pairing Token (Masked)</label>
+        <input id="tokenPreview" type="text" readonly value="tok_••••a9f2 (gen #1 · grace inactive)" />
+        <div style="margin-top:8px;font-size:11px;color:#475569;">
+          Token comparisons use constant-time verification; raw secrets are never written to audit logs.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span>Connected Devices · 已配对设备</span><span class="badge badge-accent" id="onlineBadge">2 online</span></h2>
+        <div id="deviceList"></div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2><span>Live-Sync Event Publisher</span><span class="badge">SSE &amp; WS</span></h2>
+        <label for="evChannel">频道 / Channel</label>
+        <select id="evChannel">
+          <option value="session">session</option>
+          <option value="status">status</option>
+          <option value="tasks">tasks</option>
+        </select>
+        <label for="evNote">事件内容 / Payload Summary</label>
+        <input id="evNote" type="text" value="Turn synced across desktop and mobile viewport" />
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button id="btnPublish" class="primary" type="button">发布帧 · Publish Event</button>
+          <button id="btnReplay" type="button">从游标回放 · Replay from #0</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span>Event Stream &amp; Cursor Replay Inspector</span><span class="badge">Ring Buffer 256</span></h2>
+        <pre class="console" id="streamInspector">No live-sync frames published yet. Click "Publish Event" above.</pre>
+      </section>
+    </div>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var tokenGen = 1;
+  var latestCursor = 0;
+  var replayedTotal = 0;
+  var buffer = [];
+  var devices = [
+    { id: "dev-phone-01", label: "Mobile Client A", mode: "mesh", host: "phone.mesh.example", status: "online", cursor: 0 },
+    { id: "dev-tablet-02", label: "Tablet Client B", mode: "lan", host: "tablet.mesh.example", status: "online", cursor: 0 }
+  ];
+
+  function clearEl(el) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  function renderDevices() {
+    var box = document.getElementById("deviceList");
+    clearEl(box);
+    var onlineCount = 0;
+    devices.forEach(function (d) {
+      if (d.status === "online") onlineCount += 1;
+      var row = document.createElement("div");
+      row.className = "list-row";
+      var left = document.createElement("div");
+      var t = document.createElement("div");
+      t.className = "row-title";
+      t.textContent = d.label + " (" + d.id + ")";
+      var s = document.createElement("div");
+      s.className = "row-sub";
+      s.textContent = d.mode.toUpperCase() + " · " + d.host + " · cursor #" + d.cursor;
+      left.appendChild(t);
+      left.appendChild(s);
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = d.status === "online" ? "Heartbeat" : "Reconnect";
+      btn.addEventListener("click", function () {
+        d.status = "online";
+        d.cursor = latestCursor;
+        renderDevices();
+      });
+
+      var badge = document.createElement("span");
+      badge.className = "badge" + (d.status === "online" ? " badge-accent" : "");
+      badge.textContent = d.status;
+
+      var right = document.createElement("div");
+      right.style.display = "flex";
+      right.style.gap = "6px";
+      right.style.alignItems = "center";
+      right.appendChild(badge);
+      right.appendChild(btn);
+
+      row.appendChild(left);
+      row.appendChild(right);
+      box.appendChild(row);
+    });
+    document.getElementById("onlineBadge").textContent = onlineCount + " online";
+    document.getElementById("mDevices").textContent = String(devices.length);
+  }
+
+  function randomTag() {
+    var chars = "abcdef0123456789";
+    var out = "";
+    for (var i = 0; i < 4; i += 1) {
+      out += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return out;
+  }
+
+  document.getElementById("btnRotate").addEventListener("click", function () {
+    tokenGen += 1;
+    document.getElementById("mGen").textContent = "v" + tokenGen;
+    document.getElementById("tokenPreview").value = "tok_••••" + randomTag() + " (gen #" + tokenGen + " · 30s grace active)";
+  });
+
+  document.getElementById("btnPublish").addEventListener("click", function () {
+    latestCursor += 1;
+    var ch = document.getElementById("evChannel").value;
+    var note = document.getElementById("evNote").value.trim() || "sync";
+    var frame = "id: " + latestCursor + "\nevent: update\ndata: " + JSON.stringify({ channel: ch, note: note });
+    buffer.push(frame);
+    if (buffer.length > 20) buffer.shift();
+    devices.forEach(function (d) { if (d.status === "online") d.cursor = latestCursor; });
+    document.getElementById("mCursor").textContent = String(latestCursor);
+    document.getElementById("streamInspector").textContent = buffer.slice().reverse().join("\n\n");
+    renderDevices();
+  });
+
+  document.getElementById("btnReplay").addEventListener("click", function () {
+    replayedTotal += buffer.length;
+    document.getElementById("mReplayed").textContent = String(replayedTotal);
+    document.getElementById("streamInspector").textContent = buffer.length
+      ? ("-- REPLAY FROM CURSOR #0 (" + buffer.length + " frames) --\n\n" + buffer.join("\n\n"))
+      : "Replay buffer is empty. Publish an event first.";
+  });
+
+  renderDevices();
+})();
+</script>
+</body>
+</html>

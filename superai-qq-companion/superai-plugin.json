@@ -1,0 +1,32 @@
+{
+  "id": "superai-qq-companion",
+  "slug": "superai-qq-companion",
+  "name_en": "SuperAI QQ Companion",
+  "name_zh": "SuperAI QQ 伙伴桥接",
+  "version": "1.0.0",
+  "category": "identity-comms",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "onebot-v11",
+    "cq-code",
+    "chat-companion",
+    "group-policy",
+    "allowlist",
+    "QQ伙伴",
+    "群聊策略",
+    "白名单权限",
+    "防提示泄露",
+    "事件路由"
+  ],
+  "summary_en": "Offline OneBot v11 protocol codec, CQ-code segment parser, access/allowlist tiering, group reply cadence and burst-brake policy, prompt-leak guard, and mockable session event router.",
+  "summary_zh": "离线 OneBot v11 协议编解码器、CQ 消息段解析、私聊与群白名单权限分档、群聊回复节奏与防刷屏策略、提示词泄露清洗及可模拟会话路由。",
+  "homepage": "https://superai.fan/plugins/superai-qq-companion",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-qq-companion",
+  "zero_trust_verified": true
+}

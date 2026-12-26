@@ -1,0 +1,32 @@
+{
+  "id": "superai-task-driver",
+  "slug": "superai-task-driver",
+  "name_en": "SuperAI Task Driver",
+  "name_zh": "SuperAI 任务推进器",
+  "version": "1.0.0",
+  "category": "workflow-automation",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "task-persistence",
+    "verification-loop",
+    "anti-shortcut",
+    "evidence-gate",
+    "workflow-coach",
+    "任务推进",
+    "验收循环",
+    "防捷径门禁",
+    "证据核验",
+    "工程教练"
+  ],
+  "summary_en": "Constructive task persistence, failure-escalation coaching, verification loop control, four-power anti-shortcut gate classification, evidence-based done checks, and live role status cards.",
+  "summary_zh": "提供建设性任务推进教练角色、失败升级策略、验收循环状态机、四权分立防捷径门禁、交付证据核验以及实时角色状态卡片。",
+  "homepage": "https://superai.fan/plugins/superai-task-driver",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-task-driver",
+  "zero_trust_verified": true
+}

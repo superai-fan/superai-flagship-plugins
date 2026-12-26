@@ -1,0 +1,32 @@
+{
+  "id": "superai-agent-teams",
+  "slug": "superai-agent-teams",
+  "name_en": "SuperAI Agent Teams",
+  "name_zh": "SuperAI 智能体团队协作",
+  "version": "1.0.0",
+  "category": "agi-architecture",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "agent-teams",
+    "智能体团队",
+    "multi-agent",
+    "多智能体协作",
+    "dag-scheduler",
+    "任务依赖调度",
+    "quality-gates",
+    "质量门禁",
+    "message-bus",
+    "消息总线"
+  ],
+  "summary_en": "Captain-led multi-agent team collaboration engine in pure Python stdlib featuring two-phase staged planning, DAG task dependency scheduling, attempt-fenced claiming, quality-gate verdicts, durable mailboxes, and an interactive collaboration UI.",
+  "summary_zh": "纯 Python 标准库实现的队长制多智能体团队协作引擎，支持两阶段计划审批、DAG 任务依赖调度、Attempt 令牌防冲突认领、质量门禁裁决、持久化邮箱总线与交互式协作监控界面。",
+  "homepage": "https://superai.fan/plugins/superai-agent-teams",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-agent-teams",
+  "zero_trust_verified": true
+}

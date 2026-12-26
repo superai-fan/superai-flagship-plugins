@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SuperAI Memory Graph</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #16A34A;
+    --accent-soft: #DCFCE7;
+    --radius: 10px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--ink);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ink);
+    color: var(--bg);
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .metrics {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .metric {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 3px 9px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 12px;
+  }
+
+  .metric strong {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  input[type="search"], textarea {
+    font-family: var(--font);
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 10px;
+    outline: none;
+  }
+
+  input[type="search"]:focus, textarea:focus {
+    border-color: var(--ink);
+    background: var(--bg);
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+
+  .btn:hover { background: var(--surface); border-color: #CBD5E1; }
+  .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .btn.primary:hover { background: #1E293B; }
+  .btn.active { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-wrap: wrap;
+  }
+
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .pill.on {
+    color: var(--ink);
+    border-color: var(--ink);
+    font-weight: 500;
+  }
+
+  .swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    display: inline-block;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .canvas-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--bg);
+  }
+
+  .svg-stage {
+    position: relative;
+    flex: 1;
+    min-height: 240px;
+    overflow: hidden;
+    background: var(--bg);
+    background-image: radial-gradient(#E5E7EB 1px, transparent 1px);
+    background-size: 28px 28px;
+    cursor: grab;
+  }
+
+  .svg-stage.dragging { cursor: grabbing; }
+
+  #constellation-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    user-select: none;
+  }
+
+  .stage-hud {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    display: flex;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 6px;
+  }
+
+  .stage-hint {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 8px;
+  }
+
+  .node-label {
+    font-family: var(--font);
+    font-size: 10px;
+    fill: var(--ink);
+    pointer-events: none;
+  }
+
+  .ribbon-panel {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 10px 16px 12px;
+  }
+
+  .ribbon-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ribbon-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .scrubber {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .scrubber input[type="range"] {
+    width: 170px;
+    accent-color: var(--ink);
+  }
+
+  .scrubber-date {
+    font-family: var(--mono);
+    color: var(--ink);
+    font-weight: 600;
+    min-width: 78px;
+    text-align: right;
+  }
+
+  .ribbon-track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 4px 4px;
+  }
+
+  .ribbon-line {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 22px;
+    height: 1px;
+    background: var(--border);
+    pointer-events: none;
+  }
+
+  .day-node {
+    position: relative;
+    z-index: 1;
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 6px 10px;
+    min-width: 108px;
+    text-align: left;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 120ms ease, transform 120ms ease;
+  }
+
+  .day-node:hover { border-color: var(--ink); transform: translateY(-1px); }
+  .day-node.selected { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+  .day-node.dimmed { opacity: 0.35; }
+  .day-date { font-family: var(--mono); font-size: 11px; font-weight: 600; display: block; }
+  .day-meta { font-size: 10px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+  .day-node.selected .day-meta { color: #CBD5E1; }
+
+  .drawer {
+    border-left: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .drawer-empty {
+    color: var(--muted);
+    font-size: 12px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    background: var(--bg);
+  }
+
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+  }
+
+  .badge-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .badge.accent {
+    background: var(--accent-soft);
+    border-color: #BBF7D0;
+    color: #166534;
+  }
+
+  .drawer-title {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .excerpt {
+    font-size: 12px;
+    color: #1E293B;
+    white-space: pre-wrap;
+    margin: 0;
+  }
+
+  .meter {
+    height: 5px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .meter-fill {
+    height: 100%;
+    background: var(--accent);
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+
+  .neighbor-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .neighbor-btn {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 9px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+
+  .neighbor-btn:hover { border-color: var(--ink); background: var(--bg); }
+  .neighbor-top { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 500; }
+  .neighbor-type { font-family: var(--mono); font-size: 10px; color: var(--accent); }
+  .neighbor-sub { font-size: 10px; color: var(--muted); }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 30;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    width: min(560px, 100%);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .modal h2 { margin: 0; font-size: 15px; }
+  .modal textarea { width: 100%; height: 180px; font-family: var(--mono); font-size: 11px; resize: vertical; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .status-msg { font-size: 11px; color: var(--accent); min-height: 16px; }
+
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+    .drawer { border-left: none; border-top: 1px solid var(--border); max-height: 260px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M5 16L9.5 7.5L14.5 12L19.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="5" cy="16" r="2.2" fill="currentColor" />
+          <circle cx="9.5" cy="7.5" r="1.6" fill="currentColor" />
+          <circle cx="14.5" cy="12" r="1.9" fill="currentColor" />
+          <circle cx="19.5" cy="6" r="1.5" fill="currentColor" />
+        </svg>
+      </div>
+      <div>
+        <h1>SuperAI Memory Graph</h1>
+        <div class="brand-sub">Constellation &amp; Timeline Ribbon · Read-Only</div>
+      </div>
+    </div>
+
+    <div class="metrics" id="metrics-bar">
+      <div class="metric"><span>Stars</span><strong id="m-stars">0</strong></div>
+      <div class="metric"><span>Chapters</span><strong id="m-chapters">0</strong></div>
+      <div class="metric"><span>Journals</span><strong id="m-journals">0</strong></div>
+      <div class="metric"><span>Bridges</span><strong id="m-bridges">0</strong></div>
+    </div>
+
+    <div class="controls">
+      <input type="search" id="search-input" placeholder="Search memories or dates..." aria-label="Search memories" />
+      <button type="button" class="btn" id="btn-import">Import JSON</button>
+      <button type="button" class="btn primary" id="btn-export">Export JSON</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="filter-group" id="edge-filters">
+      <span class="ribbon-title">Links</span>
+      <button type="button" class="pill on" data-edge="chapter"><span class="swatch" style="background:#0F172A"></span>Chapter</button>
+      <button type="button" class="pill on" data-edge="day"><span class="swatch" style="background:#334155"></span>Timeline</button>
+      <button type="button" class="pill on" data-edge="ref"><span class="swatch" style="background:#16A34A"></span>Date Ref</button>
+      <button type="button" class="pill on" data-edge="similar"><span class="swatch" style="background:#94A3B8"></span>Similar</button>
+      <button type="button" class="pill on" data-edge="bridge"><span class="swatch" style="background:#16A34A; border:1px solid #166534"></span>Bridge</button>
+    </div>
+    <div class="filter-group" id="chapter-filters"></div>
+  </div>
+
+  <div class="main-grid">
+    <section class="canvas-col">
+      <div class="svg-stage" id="svg-stage">
+        <svg id="constellation-svg" viewBox="-480 -310 960 760" role="img" aria-label="Interactive memory constellation graph">
+          <g id="viewport">
+            <g id="layer-rings"></g>
+            <g id="layer-edges"></g>
+            <g id="layer-nodes"></g>
+            <g id="layer-labels"></g>
+          </g>
+        </svg>
+        <div class="stage-hud">
+          <button type="button" class="btn" id="btn-zoom-in" title="Zoom in">+</button>
+          <button type="button" class="btn" id="btn-zoom-out" title="Zoom out">-</button>
+          <button type="button" class="btn" id="btn-reset">Reset</button>
+        </div>
+        <div class="stage-hint">Drag to pan · Scroll to zoom · Click a star for excerpts</div>
+      </div>
+
+      <div class="ribbon-panel">
+        <div class="ribbon-head">
+          <span class="ribbon-title">Chronological Timeline Ribbon</span>
+          <div class="scrubber">
+            <span>Cutoff</span>
+            <input type="range" id="date-scrubber" min="0" max="100" value="100" aria-label="Timeline date cutoff" />
+            <span class="scrubber-date" id="scrubber-label">All</span>
+          </div>
+        </div>
+        <div class="ribbon-track" id="ribbon-track">
+          <div class="ribbon-line" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="drawer" id="detail-drawer" aria-label="Star detail drawer">
+      <div class="drawer-empty" id="drawer-empty">
+        Select any star in the constellation or any date along the timeline ribbon to inspect its full excerpt, chapter metadata, recency score, and linked memories.
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="import-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <h2 id="modal-title">Import Graph JSON Snapshot</h2>
+    <div style="font-size:12px;color:#64748B;">Paste output from <code>graph_build</code> or pick a local <code>.json</code> file. Parsing stays strictly inside your browser.</div>
+    <input type="file" id="import-file" accept=".json,application/json" />
+    <textarea id="import-text" placeholder='{"stars": [...], "edges": [...], "chapters": [...]}'></textarea>
+    <div class="status-msg" id="import-status"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="btn-load-demo">Load Demo</button>
+      <button type="button" class="btn" id="btn-modal-close">Cancel</button>
+      <button type="button" class="btn primary" id="btn-modal-apply">Render Graph</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SVG_NS = "http://www.w3.org/2000/svg";
+
+  var DEMO_GRAPH = {
+    source_mode: "sample",
+    chapters: [
+      { chapter: 1, name: "Core Identity", count: 1 },
+      { chapter: 2, name: "Principles", count: 3 },
+      { chapter: 3, name: "Collaborators", count: 2 },
+      { chapter: 4, name: "Preferences", count: 2 },
+      { chapter: 5, name: "Milestones", count: 3 },
+      { chapter: 6, name: "Projects", count: 3 },
+      { chapter: 7, name: "Decisions", count: 2 },
+      { chapter: 8, name: "Open Questions", count: 2 }
+    ],
+    stars: [
+      { id: "s:core#0", kind: "card", chapter: 1, chapter_name: "Core Identity", title: "Core Identity", date: "", event_date: "", doc: "memory_card", x: 0, y: 0, recency: 1.0, is_anchor: true, text: "Long-lived architecture assistant focused on calm, verifiable engineering, deterministic knowledge graphs, and transparent Markdown records." },
+      { id: "s:p#0", kind: "card", chapter: 2, chapter_name: "Principles", title: "Plain UTF-8 Markdown archives", date: "", event_date: "2026-08-03", doc: "memory_card", x: -120, y: -120, recency: 0.62, text: "Keep memory archives plain UTF-8 Markdown so humans and tools share one source of truth." },
+      { id: "s:p#1", kind: "card", chapter: 2, chapter_name: "Principles", title: "Dim old stars, never delete", date: "", event_date: "2026-08-14", doc: "memory_card", x: -195, y: -158, recency: 0.68, text: "Recency dims old stars visually instead of deleting historical context or decisions." },
+      { id: "s:p#2", kind: "card", chapter: 2, chapter_name: "Principles", title: "Never invent dates", date: "", event_date: "2026-09-02", doc: "memory_card", x: -82, y: -196, recency: 0.77, text: "Prefer single-day explicit event headers over inferred timestamps." },
+      { id: "s:c#0", kind: "card", chapter: 3, chapter_name: "Collaborators", title: "Design team palette rules", date: "", event_date: "2026-08-09", doc: "memory_card", x: 112, y: -138, recency: 0.65, text: "Design team prefers minimalist monochrome constellation maps with high contrast typography." },
+      { id: "s:c#1", kind: "card", chapter: 3, chapter_name: "Collaborators", title: "Reliability crew budgets", date: "", event_date: "2026-08-22", doc: "memory_card", x: 192, y: -175, recency: 0.71, text: "Reliability crew tracks quarterly latency budgets and clean-room dependency audits." },
+      { id: "s:pr#0", kind: "card", chapter: 4, chapter_name: "Preferences", title: "Structured MCP tables", date: "", event_date: "2026-08-19", doc: "memory_card", x: 222, y: -42, recency: 0.70, text: "Structured tables for MCP tool contracts and short bilingual documentation." },
+      { id: "s:pr#1", kind: "card", chapter: 4, chapter_name: "Preferences", title: "Offline SVG interfaces", date: "", event_date: "2026-09-11", doc: "memory_card", x: 295, y: 12, recency: 0.82, text: "Offline self-contained SVG interfaces with zero external font or script dependencies." },
+      { id: "s:m#0", kind: "card", chapter: 5, chapter_name: "Milestones", title: "Schema v2 validation spec", date: "", event_date: "2026-08-28", doc: "memory_card", x: 210, y: 118, recency: 0.75, text: "Completed schema v2 validation spec; linked notes with journal 08-28 review." },
+      { id: "s:m#1", kind: "card", chapter: 5, chapter_name: "Milestones", title: "Timeline ribbon prototype", date: "", event_date: "2026-09-18", doc: "memory_card", x: 280, y: 170, recency: 0.86, text: "Shipped timeline ribbon prototype connecting weekly retrospectives and milestone stars." },
+      { id: "s:m#2", kind: "card", chapter: 5, chapter_name: "Milestones", title: "Zero-trust static audit pass", date: "", event_date: "2026-10-05", doc: "memory_card", x: 158, y: 186, recency: 0.94, text: "Passed zero-trust static audit on the first pure-stdlib engine release." },
+      { id: "s:pj#0", kind: "card", chapter: 6, chapter_name: "Projects", title: "Observatory search index", date: "", event_date: "2026-09-07", doc: "memory_card", x: -18, y: 162, recency: 0.80, text: "Bigram similarity paired with rare shared-term bridges across chapters." },
+      { id: "s:pj#1", kind: "card", chapter: 6, chapter_name: "Projects", title: "Archive exporter formats", date: "", event_date: "2026-09-25", doc: "memory_card", x: -86, y: 212, recency: 0.89, text: "Supports JSON snapshots, Markdown digests, and Mermaid diagrams." },
+      { id: "s:pj#2", kind: "card", chapter: 6, chapter_name: "Projects", title: "Radial sector layout engine", date: "", event_date: "2026-10-12", doc: "memory_card", x: 48, y: 214, recency: 0.96, text: "Constellation layout engine placing chapter sectors around the core anchor star." },
+      { id: "s:d#0", kind: "card", chapter: 7, chapter_name: "Decisions", title: "Read-only archive scanning", date: "", event_date: "2026-09-14", doc: "memory_card", x: -215, y: 112, recency: 0.84, text: "Chose read-only scanning for safety; editing always belongs to the author workflow." },
+      { id: "s:d#1", kind: "card", chapter: 7, chapter_name: "Decisions", title: "Deterministic FNV-1a jitter", date: "", event_date: "2026-10-01", doc: "memory_card", x: -288, y: 160, recency: 0.92, text: "Adopted deterministic FNV-1a radial jitter so node coordinates stay stable across reloads." },
+      { id: "s:q#0", kind: "card", chapter: 8, chapter_name: "Open Questions", title: "Semantic vector overlay", date: "", event_date: "2026-10-19", doc: "memory_card", x: -232, y: -12, recency: 0.98, text: "Evaluate semantic vector overlays as an optional layer beyond lexical bigram similarity." },
+      { id: "s:q#1", kind: "card", chapter: 8, chapter_name: "Open Questions", title: "Viewport culling benchmark", date: "", event_date: "2026-10-26", doc: "memory_card", x: -308, y: 36, recency: 1.0, text: "Benchmark SVG viewport culling once archives exceed 2,000 stars." },
+      { id: "s:j#0", kind: "diary", chapter: 0, chapter_name: "Journal", title: "2026-08-28", date: "2026-08-28", event_date: "", doc: "journal/2026-08-28", x: -300, y: 342, recency: 0.75, text: "Finalized the schema v2 manifest contract with the design team and reliability crew. Confirmed monochrome palette tokens." },
+      { id: "s:j#1", kind: "diary", chapter: 0, chapter_name: "Journal", title: "2026-09-07", date: "2026-09-07", event_date: "", doc: "journal/2026-09-07", x: -150, y: 356, recency: 0.80, text: "Tested rare shared-term bridges on a bilingual Markdown archive. Bigram similarity paired cleanly with cross-chapter bridges." },
+      { id: "s:j#2", kind: "diary", chapter: 0, chapter_name: "Journal", title: "2026-09-18", date: "2026-09-18", event_date: "", doc: "journal/2026-09-18", x: 0, y: 362, recency: 0.86, text: "Reviewed the timeline ribbon prototype. Clicking a date highlights every memory card referencing that day." },
+      { id: "s:j#3", kind: "diary", chapter: 0, chapter_name: "Journal", title: "2026-10-05", date: "2026-10-05", event_date: "", doc: "journal/2026-10-05", x: 150, y: 356, recency: 0.94, text: "Zero-trust static audit passed with zero red findings. Confirmed the engine stays strictly read-only and offline." },
+      { id: "s:j#4", kind: "diary", chapter: 0, chapter_name: "Journal", title: "2026-10-19", date: "2026-10-19", event_date: "", doc: "journal/2026-10-19", x: 300, y: 342, recency: 0.98, text: "Sketched benchmarks for archives over 2,000 stars and compared deterministic FNV-1a layout stability. Follow-up from 10-05." }
+    ],
+    edges: [
+      { source: "s:p#0", target: "s:p#1", type: "chapter", weight: 0.9 },
+      { source: "s:p#1", target: "s:p#2", type: "chapter", weight: 0.9 },
+      { source: "s:c#0", target: "s:c#1", type: "chapter", weight: 0.9 },
+      { source: "s:pr#0", target: "s:pr#1", type: "chapter", weight: 0.9 },
+      { source: "s:m#0", target: "s:m#1", type: "chapter", weight: 0.9 },
+      { source: "s:m#1", target: "s:m#2", type: "chapter", weight: 0.9 },
+      { source: "s:pj#0", target: "s:pj#1", type: "chapter", weight: 0.9 },
+      { source: "s:pj#1", target: "s:pj#2", type: "chapter", weight: 0.9 },
+      { source: "s:d#0", target: "s:d#1", type: "chapter", weight: 0.9 },
+      { source: "s:q#0", target: "s:q#1", type: "chapter", weight: 0.9 },
+      { source: "s:core#0", target: "s:p#0", type: "chapter", weight: 0.6 },
+      { source: "s:core#0", target: "s:c#0", type: "chapter", weight: 0.6 },
+      { source: "s:core#0", target: "s:m#0", type: "chapter", weight: 0.6 },
+      { source: "s:core#0", target: "s:pj#0", type: "chapter", weight: 0.6 },
+      { source: "s:core#0", target: "s:d#0", type: "chapter", weight: 0.6 },
+      { source: "s:j#0", target: "s:j#1", type: "day", weight: 1.0 },
+      { source: "s:j#1", target: "s:j#2", type: "day", weight: 1.0 },
+      { source: "s:j#2", target: "s:j#3", type: "day", weight: 1.0 },
+      { source: "s:j#3", target: "s:j#4", type: "day", weight: 1.0 },
+      { source: "s:m#0", target: "s:j#0", type: "ref", weight: 0.85, label: "08-28" },
+      { source: "s:m#1", target: "s:j#2", type: "ref", weight: 0.85, label: "09-18" },
+      { source: "s:m#2", target: "s:j#3", type: "ref", weight: 0.85, label: "10-05" },
+      { source: "s:j#4", target: "s:j#3", type: "ref", weight: 0.85, label: "10-05" },
+      { source: "s:pj#0", target: "s:q#0", type: "similar", weight: 0.42 },
+      { source: "s:d#1", target: "s:pj#2", type: "similar", weight: 0.36 },
+      { source: "s:c#0", target: "s:j#0", type: "bridge", weight: 0.5, label: "monochrome" },
+      { source: "s:c#1", target: "s:j#0", type: "bridge", weight: 0.5, label: "reliability" },
+      { source: "s:pj#0", target: "s:j#1", type: "bridge", weight: 0.5, label: "bigram" },
+      { source: "s:d#0", target: "s:j#3", type: "bridge", weight: 0.5, label: "read-only" },
+      { source: "s:q#1", target: "s:j#4", type: "bridge", weight: 0.5, label: "benchmarks" }
+    ],
+    bridges: [
+      { source: "s:c#0", target: "s:j#0", term: "monochrome", df: 2 },
+      { source: "s:c#1", target: "s:j#0", term: "reliability", df: 2 },
+      { source: "s:pj#0", target: "s:j#1", term: "bigram", df: 2 },
+      { source: "s:d#0", target: "s:j#3", term: "read-only", df: 2 },
+      { source: "s:q#1", target: "s:j#4", term: "benchmarks", df: 2 }
+    ]
+  };
+
+  var state = {
+    graph: null,
+    selectedId: null,
+    hoverId: null,
+    search: "",
+    cutoffDate: "",
+    activeChapter: null,
+    edgeTypes: { chapter: true, day: true, ref: true, similar: true, bridge: true },
+    view: { x: 0, y: 0, scale: 1 },
+    dragging: false,
+    dragStart: { x: 0, y: 0, vx: 0, vy: 0 }
+  };
+
+  var svgEl = document.getElementById("constellation-svg");
+  var stageEl = document.getElementById("svg-stage");
+  var viewportEl = document.getElementById("viewport");
+  var ringsLayer = document.getElementById("layer-rings");
+  var edgesLayer = document.getElementById("layer-edges");
+  var nodesLayer = document.getElementById("layer-nodes");
+  var labelsLayer = document.getElementById("layer-labels");
+  var ribbonTrack = document.getElementById("ribbon-track");
+  var drawerEl = document.getElementById("detail-drawer");
+  var searchEl = document.getElementById("search-input");
+  var scrubberEl = document.getElementById("date-scrubber");
+  var scrubberLabelEl = document.getElementById("scrubber-label");
+  var chapterFiltersEl = document.getElementById("chapter-filters");
+
+  function clearNode(el) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  function svgNode(tag, attrs) {
+    var el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+    }
+    return el;
+  }
+
+  function allDates(graph) {
+    var set = {};
+    graph.stars.forEach(function (s) {
+      var d = s.event_date || s.date || "";
+      if (/^20\d{2}-\d{2}-\d{2}$/.test(d)) set[d] = true;
+    });
+    return Object.keys(set).sort();
+  }
+
+  function applyTransform() {
+    viewportEl.setAttribute(
+      "transform",
+      "translate(" + state.view.x.toFixed(1) + " " + state.view.y.toFixed(1) + ") scale(" + state.view.scale.toFixed(3) + ")"
+    );
+  }
+
+  function isStarVisibleByDate(star) {
+    if (!state.cutoffDate || star.is_anchor) return true;
+    var d = star.event_date || star.date || "";
+    if (!/^20\d{2}-\d{2}-\d{2}$/.test(d)) return true;
+    return d <= state.cutoffDate;
+  }
+
+  function matchesSearch(star) {
+    if (!state.search) return true;
+    var q = state.search.toLowerCase();
+    return (
+      (star.title || "").toLowerCase().indexOf(q) >= 0 ||
+      (star.text || "").toLowerCase().indexOf(q) >= 0 ||
+      (star.chapter_name || "").toLowerCase().indexOf(q) >= 0 ||
+      (star.date || "").toLowerCase().indexOf(q) >= 0 ||
+      (star.event_date || "").toLowerCase().indexOf(q) >= 0
+    );
+  }
+
+  function renderMetrics() {
+    var g = state.graph;
+    var journals = g.stars.filter(function (s) { return s.kind === "diary"; }).length;
+    var bridges = g.bridges ? g.bridges.length : g.edges.filter(function (e) { return e.type === "bridge"; }).length;
+    document.getElementById("m-stars").textContent = String(g.stars.length);
+    document.getElementById("m-chapters").textContent = String((g.chapters || []).length);
+    document.getElementById("m-journals").textContent = String(journals);
+    document.getElementById("m-bridges").textContent = String(bridges);
+  }
+
+  function renderChapterFilters() {
+    clearNode(chapterFiltersEl);
+    var label = document.createElement("span");
+    label.className = "ribbon-title";
+    label.textContent = "Clusters";
+    chapterFiltersEl.appendChild(label);
+
+    var allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = "pill" + (state.activeChapter === null ? " on" : "");
+    allBtn.textContent = "All";
+    allBtn.addEventListener("click", function () {
+      state.activeChapter = null;
+      renderChapterFilters();
+      renderGraph();
+    });
+    chapterFiltersEl.appendChild(allBtn);
+
+    (state.graph.chapters || []).forEach(function (ch) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill" + (state.activeChapter === ch.chapter ? " on" : "");
+      btn.textContent = "Ch " + ch.chapter + " " + ch.name;
+      btn.addEventListener("click", function () {
+        state.activeChapter = state.activeChapter === ch.chapter ? null : ch.chapter;
+        renderChapterFilters();
+        renderGraph();
+      });
+      chapterFiltersEl.appendChild(btn);
+    });
+  }
+
+  function renderRibbon() {
+    var line = ribbonTrack.querySelector(".ribbon-line");
+    clearNode(ribbonTrack);
+    if (line) ribbonTrack.appendChild(line);
+
+    var diaries = state.graph.stars
+      .filter(function (s) { return s.kind === "diary"; })
+      .sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
+
+    if (!diaries.length) {
+      var empty = document.createElement("span");
+      empty.style.color = "#64748B";
+      empty.style.fontSize = "12px";
+      empty.textContent = "No chronological journal entries loaded.";
+      ribbonTrack.appendChild(empty);
+      return;
+    }
+
+    diaries.forEach(function (day) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      var cls = "day-node";
+      if (state.selectedId === day.id) cls += " selected";
+      if (!isStarVisibleByDate(day) || !matchesSearch(day)) cls += " dimmed";
+      btn.className = cls;
+
+      var dateSpan = document.createElement("span");
+      dateSpan.className = "day-date";
+      dateSpan.textContent = day.date || day.title;
+
+      var metaSpan = document.createElement("span");
+      metaSpan.className = "day-meta";
+      var refs = state.graph.edges.filter(function (e) {
+        return e.type === "ref" && (e.source === day.id || e.target === day.id);
+      }).length;
+      metaSpan.textContent = refs ? refs + " linked card" + (refs > 1 ? "s" : "") : (day.doc || "journal");
+
+      btn.appendChild(dateSpan);
+      btn.appendChild(metaSpan);
+      btn.addEventListener("click", function () {
+        state.selectedId = day.id;
+        renderAll();
+      });
+      ribbonTrack.appendChild(btn);
+    });
+  }
+
+  function buildAdjacency() {
+    var adj = {};
+    state.graph.edges.forEach(function (e) {
+      if (!state.edgeTypes[e.type]) return;
+      if (!adj[e.source]) adj[e.source] = {};
+      if (!adj[e.target]) adj[e.target] = {};
+      adj[e.source][e.target] = true;
+      adj[e.target][e.source] = true;
+    });
+    return adj;
+  }
+
+  function renderGraph() {
+    clearNode(ringsLayer);
+    clearNode(edgesLayer);
+    clearNode(nodesLayer);
+    clearNode(labelsLayer);
+
+    // Minimalist monochrome orbit rings
+    [135, 225, 310].forEach(function (r) {
+      ringsLayer.appendChild(svgNode("circle", {
+        cx: 0, cy: -12, r: r, fill: "none", stroke: "#E5E7EB", "stroke-width": 1, "stroke-dasharray": "3 5"
+      }));
+    });
+    ringsLayer.appendChild(svgNode("line", {
+      x1: -410, y1: 300, x2: 410, y2: 300, stroke: "#E5E7EB", "stroke-width": 1
+    }));
+    var ribbonTag = svgNode("text", {
+      x: -406, y: 292, fill: "#64748B", "font-size": 10, "font-family": "ui-monospace, Menlo, monospace"
+    });
+    ribbonTag.textContent = "TIMELINE RIBBON";
+    ringsLayer.appendChild(ribbonTag);
+
+    var byId = {};
+    state.graph.stars.forEach(function (s) { byId[s.id] = s; });
+    var focusId = state.hoverId || state.selectedId;
+    var adj = buildAdjacency();
+
+    function nodeHighlighted(s) {
+      if (!isStarVisibleByDate(s)) return false;
+      if (state.activeChapter !== null && s.kind === "card" && s.chapter !== state.activeChapter) return false;
+      if (!matchesSearch(s)) return false;
+      if (focusId && s.id !== focusId && !(adj[focusId] && adj[focusId][s.id])) return false;
+      return true;
+    }
+
+    // Draw edges
+    state.graph.edges.forEach(function (e) {
+      if (!state.edgeTypes[e.type]) return;
+      var a = byId[e.source];
+      var b = byId[e.target];
+      if (!a || !b) return;
+      var visible = isStarVisibleByDate(a) && isStarVisibleByDate(b);
+      var touchesFocus = focusId && (e.source === focusId || e.target === focusId);
+      var stroke = "#CBD5E1";
+      var width = 1.1;
+      var dash = "";
+      if (e.type === "chapter") { stroke = "#64748B"; width = 1.25; }
+      else if (e.type === "day") { stroke = "#0F172A"; width = 2.0; }
+      else if (e.type === "ref") { stroke = "#16A34A"; width = 1.5; dash = "5 3"; }
+      else if (e.type === "bridge") { stroke = "#16A34A"; width = 1.25; dash = "2 3"; }
+      else if (e.type === "similar") { stroke = "#94A3B8"; width = 1.1; dash = "2 4"; }
+
+      var opacity = visible ? (focusId ? (touchesFocus ? 0.95 : 0.08) : 0.65) : 0.06;
+      var attrs = {
+        x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+        stroke: stroke, "stroke-width": touchesFocus ? width + 0.8 : width,
+        opacity: opacity
+      };
+      if (dash) attrs["stroke-dasharray"] = dash;
+      edgesLayer.appendChild(svgNode("line", attrs));
+    });
+
+    // Draw star nodes
+    state.graph.stars.forEach(function (s) {
+      var hi = nodeHighlighted(s);
+      var isSelected = s.id === state.selectedId;
+      var isSearchMatch = state.search && matchesSearch(s);
+      var baseR = s.is_anchor ? 13 : (s.kind === "diary" ? 8 : 6.2 + Math.min(3, (s.recency || 0.7) * 2.2));
+      var opacity = hi ? Math.max(0.45, Math.min(1, s.recency || 0.85)) : 0.14;
+
+      if (isSelected || isSearchMatch || s.is_anchor) {
+        nodesLayer.appendChild(svgNode("circle", {
+          cx: s.x, cy: s.y, r: baseR + (isSelected ? 5 : 4),
+          fill: "none",
+          stroke: isSelected || isSearchMatch ? "#16A34A" : "#0F172A",
+          "stroke-width": isSelected ? 2 : 1.2,
+          opacity: isSelected || isSearchMatch ? 0.95 : 0.45
+        }));
+      }
+
+      var nodeEl;
+      if (s.kind === "diary") {
+        nodeEl = svgNode("rect", {
+          x: s.x - baseR, y: s.y - baseR, width: baseR * 2, height: baseR * 2, rx: 2.5,
+          fill: isSelected ? "#16A34A" : "#FFFFFF",
+          stroke: "#0F172A", "stroke-width": isSelected ? 2.2 : 1.8,
+          opacity: opacity, style: "cursor:pointer"
+        });
+      } else {
+        nodeEl = svgNode("circle", {
+          cx: s.x, cy: s.y, r: baseR,
+          fill: s.is_anchor ? "#0F172A" : (isSelected ? "#16A34A" : "#0F172A"),
+          stroke: "#FFFFFF", "stroke-width": 1.6,
+          opacity: opacity, style: "cursor:pointer"
+        });
+      }
+
+      nodeEl.addEventListener("mouseenter", function () {
+        state.hoverId = s.id;
+        renderGraph();
+      });
+      nodeEl.addEventListener("mouseleave", function () {
+        state.hoverId = null;
+        renderGraph();
+      });
+      nodeEl.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        state.selectedId = s.id;
+        renderAll();
+      });
+      nodesLayer.appendChild(nodeEl);
+
+      if (s.is_anchor || s.kind === "diary" || isSelected || hi && (!focusId ? state.graph.stars.length <= 32 : true)) {
+        var text = svgNode("text", {
+          x: s.x,
+          y: s.kind === "diary" ? s.y + baseR + 14 : s.y - baseR - 6,
+          "text-anchor": "middle",
+          class: "node-label",
+          opacity: hi ? 0.92 : 0.1
+        });
+        var shortTitle = (s.title || s.id);
+        text.textContent = shortTitle.length > 22 ? shortTitle.slice(0, 21) + "…" : shortTitle;
+        labelsLayer.appendChild(text);
+      }
+    });
+
+    applyTransform();
+  }
+
+  function renderDrawer() {
+    clearNode(drawerEl);
+    var star = state.graph.stars.find(function (s) { return s.id === state.selectedId; });
+    if (!star) {
+      var empty = document.createElement("div");
+      empty.className = "drawer-empty";
+      empty.textContent = "Select any star in the constellation or any date along the timeline ribbon to inspect its full excerpt, chapter metadata, recency score, and linked memories.";
+      drawerEl.appendChild(empty);
+      return;
+    }
+
+    var card = document.createElement("div");
+    card.className = "card";
+
+    var badges = document.createElement("div");
+    badges.className = "badge-row";
+
+    var kindBadge = document.createElement("span");
+    kindBadge.className = "badge" + (star.kind === "diary" ? " accent" : "");
+    kindBadge.textContent = star.kind === "diary" ? "Journal" : ("Ch " + star.chapter + " · " + star.chapter_name);
+    badges.appendChild(kindBadge);
+
+    var dateVal = star.event_date || star.date;
+    if (dateVal) {
+      var dateBadge = document.createElement("span");
+      dateBadge.className = "badge";
+      dateBadge.textContent = dateVal;
+      badges.appendChild(dateBadge);
+    }
+    if (star.is_anchor) {
+      var anchorBadge = document.createElement("span");
+      anchorBadge.className = "badge accent";
+      anchorBadge.textContent = "Anchor Core";
+      badges.appendChild(anchorBadge);
+    }
+
+    var title = document.createElement("h3");
+    title.className = "drawer-title";
+    title.textContent = star.title;
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "excerpt";
+    excerpt.textContent = star.text || "(No excerpt text)";
+
+    var recLabel = document.createElement("div");
+    recLabel.style.marginTop = "10px";
+    recLabel.style.fontSize = "11px";
+    recLabel.style.color = "#64748B";
+    var recPct = Math.round((star.recency || 0.8) * 100);
+    recLabel.textContent = "Recency visibility: " + recPct + "% · Source: " + (star.doc || "archive");
+
+    var meter = document.createElement("div");
+    meter.className = "meter";
+    var fill = document.createElement("div");
+    fill.className = "meter-fill";
+    fill.style.width = recPct + "%";
+    meter.appendChild(fill);
+
+    card.appendChild(badges);
+    card.appendChild(title);
+    card.appendChild(excerpt);
+    card.appendChild(recLabel);
+    card.appendChild(meter);
+    drawerEl.appendChild(card);
+
+    // Connected stars section
+    var byId = {};
+    state.graph.stars.forEach(function (s) { byId[s.id] = s; });
+    var links = [];
+    state.graph.edges.forEach(function (e) {
+      var otherId = e.source === star.id ? e.target : (e.target === star.id ? e.source : null);
+      if (otherId && byId[otherId]) {
+        links.push({ other: byId[otherId], type: e.type, label: e.label || "" });
+      }
+    });
+
+    var linksCard = document.createElement("div");
+    linksCard.className = "card";
+    var heading = document.createElement("h4");
+    heading.className = "section-label";
+    heading.textContent = "Connected Stars (" + links.length + ")";
+    linksCard.appendChild(heading);
+
+    if (!links.length) {
+      var none = document.createElement("div");
+      none.style.fontSize = "12px";
+      none.style.color = "#64748B";
+      none.textContent = "No connected stars yet.";
+      linksCard.appendChild(none);
+    } else {
+      var list = document.createElement("div");
+      list.className = "neighbor-list";
+      links.forEach(function (lnk) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "neighbor-btn";
+        var top = document.createElement("div");
+        top.className = "neighbor-top";
+        var nameSpan = document.createElement("span");
+        nameSpan.textContent = lnk.other.title;
+        var typeSpan = document.createElement("span");
+        typeSpan.className = "neighbor-type";
+        typeSpan.textContent = lnk.label ? lnk.type + ":" + lnk.label : lnk.type;
+        top.appendChild(nameSpan);
+        top.appendChild(typeSpan);
+        var sub = document.createElement("div");
+        sub.className = "neighbor-sub";
+        sub.textContent = lnk.other.kind === "diary" ? ("Journal · " + (lnk.other.date || "")) : ("Ch " + lnk.other.chapter + " · " + lnk.other.chapter_name);
+        btn.appendChild(top);
+        btn.appendChild(sub);
+        btn.addEventListener("click", function () {
+          state.selectedId = lnk.other.id;
+          renderAll();
+        });
+        list.appendChild(btn);
+      });
+      linksCard.appendChild(list);
+    }
+    drawerEl.appendChild(linksCard);
+  }
+
+  function renderAll() {
+    renderMetrics();
+    renderGraph();
+    renderRibbon();
+    renderDrawer();
+  }
+
+  function loadGraph(graph) {
+    state.graph = graph;
+    state.selectedId = null;
+    state.activeChapter = null;
+    state.cutoffDate = "";
+    var dates = allDates(graph);
+    scrubberEl.max = String(Math.max(0, dates.length));
+    scrubberEl.value = String(dates.length);
+    scrubberLabelEl.textContent = "All";
+    renderChapterFilters();
+    renderAll();
+  }
+
+  // Event bindings
+  searchEl.addEventListener("input", function () {
+    state.search = searchEl.value.trim();
+    renderGraph();
+    renderRibbon();
+  });
+
+  scrubberEl.addEventListener("input", function () {
+    var dates = allDates(state.graph);
+    var idx = parseInt(scrubberEl.value, 10);
+    if (!dates.length || idx >= dates.length) {
+      state.cutoffDate = "";
+      scrubberLabelEl.textContent = "All";
+    } else if (idx <= 0) {
+      state.cutoffDate = dates[0];
+      scrubberLabelEl.textContent = dates[0];
+    } else {
+      state.cutoffDate = dates[idx - 1];
+      scrubberLabelEl.textContent = dates[idx - 1];
+    }
+    renderGraph();
+    renderRibbon();
+  });
+
+  document.querySelectorAll("#edge-filters .pill").forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      var kind = pill.getAttribute("data-edge");
+      state.edgeTypes[kind] = !state.edgeTypes[kind];
+      pill.classList.toggle("on", state.edgeTypes[kind]);
+      renderGraph();
+    });
+  });
+
+  document.getElementById("btn-zoom-in").addEventListener("click", function () {
+    state.view.scale = Math.min(3, state.view.scale * 1.18);
+    applyTransform();
+  });
+  document.getElementById("btn-zoom-out").addEventListener("click", function () {
+    state.view.scale = Math.max(0.45, state.view.scale / 1.18);
+    applyTransform();
+  });
+  document.getElementById("btn-reset").addEventListener("click", function () {
+    state.view = { x: 0, y: 0, scale: 1 };
+    state.selectedId = null;
+    applyTransform();
+    renderAll();
+  });
+
+  stageEl.addEventListener("mousedown", function (ev) {
+    state.dragging = true;
+    stageEl.classList.add("dragging");
+    state.dragStart = { x: ev.clientX, y: ev.clientY, vx: state.view.x, vy: state.view.y };
+  });
+  window.addEventListener("mousemove", function (ev) {
+    if (!state.dragging) return;
+    state.view.x = state.dragStart.vx + (ev.clientX - state.dragStart.x);
+    state.view.y = state.dragStart.vy + (ev.clientY - state.dragStart.y);
+    applyTransform();
+  });
+  window.addEventListener("mouseup", function () {
+    state.dragging = false;
+    stageEl.classList.remove("dragging");
+  });
+  stageEl.addEventListener("wheel", function (ev) {
+    ev.preventDefault();
+    var factor = ev.deltaY < 0 ? 1.1 : 0.91;
+    state.view.scale = Math.max(0.45, Math.min(3, state.view.scale * factor));
+    applyTransform();
+  }, { passive: false });
+
+  svgEl.addEventListener("click", function () {
+    state.selectedId = null;
+    renderAll();
+  });
+
+  // Import / Export modal
+  var modal = document.getElementById("import-modal");
+  var importText = document.getElementById("import-text");
+  var importFile = document.getElementById("import-file");
+  var importStatus = document.getElementById("import-status");
+
+  document.getElementById("btn-import").addEventListener("click", function () {
+    importStatus.textContent = "";
+    modal.classList.add("open");
+  });
+  document.getElementById("btn-modal-close").addEventListener("click", function () {
+    modal.classList.remove("open");
+  });
+  document.getElementById("btn-load-demo").addEventListener("click", function () {
+    loadGraph(DEMO_GRAPH);
+    modal.classList.remove("open");
+  });
+  importFile.addEventListener("change", function () {
+    var file = importFile.files && importFile.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () { importText.value = String(reader.result || ""); };
+    reader.readAsText(file, "utf-8");
+  });
+  document.getElementById("btn-modal-apply").addEventListener("click", function () {
+    try {
+      var parsed = JSON.parse(importText.value);
+      if (!parsed || !Array.isArray(parsed.stars) || !Array.isArray(parsed.edges)) {
+        importStatus.textContent = "JSON must contain 'stars' and 'edges' arrays.";
+        return;
+      }
+      loadGraph(parsed);
+      modal.classList.remove("open");
+    } catch (err) {
+      importStatus.textContent = "Invalid JSON: " + err.message;
+    }
+  });
+  document.getElementById("btn-export").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(state.graph, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "superai-memory-graph.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+
+  loadGraph(DEMO_GRAPH);
+})();
+</script>
+</body>
+</html>

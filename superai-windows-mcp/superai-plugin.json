@@ -1,0 +1,32 @@
+{
+  "id": "superai-windows-mcp",
+  "slug": "superai-windows-mcp",
+  "name_en": "SuperAI Windows MCP Bridge",
+  "name_zh": "SuperAI Windows MCP 桌面桥接",
+  "version": "1.0.0",
+  "category": "wsl-windows-interop",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "windows-desktop-bridge",
+    "桌面自动化桥接",
+    "mcp-bridge",
+    "json-rpc",
+    "risk-gate",
+    "权限门禁",
+    "rate-limiter",
+    "限流策略",
+    "lazy-tools",
+    "按需暴露"
+  ],
+  "summary_en": "Zero-trust MCP stdio JSON-RPC bridge engine for Windows desktop automation in pure Python stdlib with safe-default hard switch, lazy per-session tool revelation, risk-tier permission gates, sliding-window rate limiting, retry planning, and mockable dispatch.",
+  "summary_zh": "纯 Python 标准库实现的零信任 Windows 桌面自动化 MCP 桥接引擎，支持默认关闭硬开关、按会话懒加载暴露工具、风险分级权限门禁、滑动窗口限流、重试退避规划与可模拟调度器。",
+  "homepage": "https://superai.fan/plugins/superai-windows-mcp",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-windows-mcp",
+  "zero_trust_verified": true
+}

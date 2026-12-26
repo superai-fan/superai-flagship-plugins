@@ -1,0 +1,34 @@
+{
+  "id": "superai-context-meter",
+  "slug": "superai-context-meter",
+  "name_en": "SuperAI Context Meter",
+  "name_zh": "SuperAI 上下文计量器",
+  "version": "1.0.0",
+  "category": "usage-billing",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "context-meter",
+    "token-usage",
+    "cost-estimation",
+    "bloat-detection",
+    "context-pruning",
+    "token-analytics",
+    "上下文分析",
+    "用量统计",
+    "成本估算",
+    "膨胀检测",
+    "剪枝建议",
+    "计费"
+  ],
+  "summary_en": "Pure-stdlib context meter for token composition breakdown, turn-by-turn evolution tracking, cost estimation, cache-hit accounting, and automated bloat detection with pruning advice and a standalone dashboard UI.",
+  "summary_zh": "零依赖上下文计量引擎，提供多维度 Token 构成拆解、逐轮演化曲线、成本与缓存命中估算、膨胀检测与剪枝建议，以及独立可交互仪表盘界面。",
+  "homepage": "https://superai.fan/plugins/superai-context-meter",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-context-meter",
+  "zero_trust_verified": true
+}

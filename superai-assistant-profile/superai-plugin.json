@@ -1,0 +1,32 @@
+{
+  "id": "superai-assistant-profile",
+  "slug": "superai-assistant-profile",
+  "name_en": "SuperAI Assistant Profile",
+  "name_zh": "SuperAI 助理档案",
+  "version": "1.0.0",
+  "category": "identity-comms",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "assistant-profile",
+    "global-persona",
+    "long-term-memory",
+    "memory-distillation",
+    "session-cleanup",
+    "preset-switcher",
+    "助理档案",
+    "全局人格",
+    "长期记忆",
+    "会话清理"
+  ],
+  "summary_en": "Global assistant persona profile editor with reusable presets, prompt-prefix segment rendering, fail-closed distilled long-term memory vault with deduplication, and safe session cleanup management.",
+  "summary_zh": "全局助理人格档案管理器，支持预设切换与自定义、系统提示前缀分段编译、失败关闭的对话提炼与去重记忆库，以及受运行状态保护的安全会话清理。",
+  "homepage": "https://superai.fan/plugins/superai-assistant-profile",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-assistant-profile",
+  "zero_trust_verified": true
+}

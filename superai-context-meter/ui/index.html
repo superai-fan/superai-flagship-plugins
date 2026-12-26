@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuperAI Context Meter — Token Composition &amp; Evolution Dashboard</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --subtle: #94A3B8;
+    --accent: #16A34A;
+    --accent-soft: #DCFCE7;
+    --warn-bg: #FEF9C3;
+    --warn-ink: #854D0E;
+    --alert-bg: #FEE2E2;
+    --alert-ink: #991B1B;
+    --cat-system: #0F172A;
+    --cat-schemas: #334155;
+    --cat-user: #16A34A;
+    --cat-assistant: #64748B;
+    --cat-tool: #94A3B8;
+    --cat-attachment: #CBD5E1;
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 24px 48px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .brand p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  select, button, textarea {
+    font-family: inherit;
+    font-size: 13px;
+  }
+
+  select, .btn {
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  select:hover, .btn:hover {
+    border-color: var(--ink);
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .btn-primary:hover {
+    opacity: 0.9;
+  }
+
+  .btn-toggle.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .segmented {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .segmented button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 11px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .segmented button.active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+
+  .card-white {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .kpi-value {
+    font-size: 24px;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    letter-spacing: -0.02em;
+  }
+
+  .kpi-value.accent {
+    color: var(--accent);
+  }
+
+  .kpi-sub {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .card-desc {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .comp-bar-wrap {
+    width: 100%;
+    height: 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .comp-seg {
+    height: 100%;
+    transition: width 0.25s ease, opacity 0.15s ease;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .comp-seg:hover {
+    opacity: 0.85;
+  }
+
+  .comp-seg.reserve {
+    background: repeating-linear-gradient(
+      -45deg,
+      #F1F5F9,
+      #F1F5F9 5px,
+      #E2E8F0 5px,
+      #E2E8F0 10px
+    );
+  }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .legend-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .legend-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .legend-val {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .legend-pct {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+
+  .chart-shell {
+    position: relative;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    overflow: hidden;
+  }
+
+  #evolution-svg {
+    width: 100%;
+    height: 250px;
+    display: block;
+  }
+
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--ink);
+    color: var(--bg);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    line-height: 1.45;
+    display: none;
+    z-index: 10;
+    max-width: 240px;
+    white-space: pre-line;
+  }
+
+  .pinned-bar {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted);
+  }
+
+  .pinned-bar strong {
+    color: var(--ink);
+    font-family: var(--font-mono);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+  }
+
+  .alert-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .alert-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: var(--surface);
+  }
+
+  .alert-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .badge-critical, .badge-high { background: var(--alert-bg); color: var(--alert-ink); }
+  .badge-medium { background: var(--warn-bg); color: var(--warn-ink); }
+  .badge-low { background: var(--border); color: var(--ink); }
+  .badge-ok { background: var(--accent-soft); color: var(--accent); }
+
+  .alert-rule {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .alert-save {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .alert-advice {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .cost-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .cost-table th, .cost-table td {
+    text-align: left;
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cost-table td:last-child, .cost-table th:last-child {
+    text-align: right;
+    font-family: var(--font-mono);
+  }
+
+  .cost-table tr.total td {
+    font-weight: 600;
+    border-bottom: 0;
+    padding-top: 11px;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+
+  .modal {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    width: min(640px, 100%);
+    padding: 20px;
+  }
+
+  .modal textarea {
+    width: 100%;
+    height: 190px;
+    margin: 10px 0;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .err-text {
+    color: var(--alert-ink);
+    font-size: 12px;
+  }
+
+  footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  @media (max-width: 860px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>SuperAI Context Meter</h1>
+      <p>Token Composition, Evolution Curve, Cost Estimator &amp; Bloat Inspector</p>
+    </div>
+    <div class="controls">
+      <select id="scenario-select" aria-label="Sample scenario">
+        <option value="compaction">Scenario: Long Compaction Run</option>
+        <option value="bloat">Scenario: Tool Output Bloat</option>
+        <option value="healthy">Scenario: Healthy Session</option>
+      </select>
+      <select id="profile-select" aria-label="Pricing profile">
+        <option value="superai-standard">SuperAI Standard (200K)</option>
+        <option value="superai-pro">SuperAI Pro (200K)</option>
+        <option value="superai-mini">SuperAI Mini (128K)</option>
+        <option value="superai-reasoning">SuperAI Reasoning (128K)</option>
+      </select>
+      <button id="peak-toggle" class="btn btn-toggle" type="button">Peak: Off</button>
+      <button id="load-json-btn" class="btn btn-primary" type="button">Load Report JSON</button>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="card">
+      <div class="kpi-label"><span>Active Context</span><span id="kpi-window-lbl">200K win</span></div>
+      <div class="kpi-value" id="kpi-active">0</div>
+      <div class="kpi-sub" id="kpi-occupancy">0.0% occupancy</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label"><span>Cache Hit Rate</span><span id="kpi-cache-tok">0 tok</span></div>
+      <div class="kpi-value accent" id="kpi-cache-rate">0.0%</div>
+      <div class="kpi-sub" id="kpi-cache-save">Saves $0.0000</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label"><span>Estimated Cost</span><span id="kpi-tier">Standard</span></div>
+      <div class="kpi-value" id="kpi-cost">$0.0000</div>
+      <div class="kpi-sub" id="kpi-billed">0 billed tokens</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label"><span>Context Health</span><span id="kpi-alerts-chip">0 alerts</span></div>
+      <div class="kpi-value accent" id="kpi-health">100</div>
+      <div class="kpi-sub" id="kpi-reclaim">0 reclaimable tokens</div>
+    </div>
+  </section>
+
+  <section class="card-white">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Token Composition</h2>
+        <p class="card-desc">Stacked window breakdown against total capacity; hatched area denotes headroom &amp; output reserve.</p>
+      </div>
+      <span class="badge badge-ok" id="budget-status">Within Budget</span>
+    </div>
+    <div class="comp-bar-wrap" id="comp-bar" aria-label="Token composition bar"></div>
+    <div class="legend-grid" id="comp-legend"></div>
+  </section>
+
+  <section class="card-white">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Turn-by-Turn Evolution</h2>
+        <p class="card-desc">Hover bars for step details or click to pin category totals below. Dashed markers highlight compaction/prune drops.</p>
+      </div>
+      <div class="segmented" role="group" aria-label="Evolution chart mode">
+        <button id="mode-total" class="active" type="button">Total</button>
+        <button id="mode-delta" type="button">Delta</button>
+      </div>
+    </div>
+    <div class="chart-shell" id="chart-shell">
+      <svg id="evolution-svg" viewBox="0 0 960 250" preserveAspectRatio="none" role="img" aria-label="Token evolution SVG chart"></svg>
+      <div class="tooltip" id="chart-tooltip"></div>
+    </div>
+    <div class="pinned-bar" id="pinned-bar">
+      <span>Click any turn bar to inspect its bucket breakdown.</span>
+    </div>
+  </section>
+
+  <section class="two-col">
+    <div class="card-white" style="margin-bottom:0;">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Bloat Alerts &amp; Pruning Advice</h2>
+          <p class="card-desc" id="bloat-summary">Prioritized recommendations ranked by severity and reclaimable tokens.</p>
+        </div>
+      </div>
+      <div class="alert-list" id="alert-list"></div>
+    </div>
+
+    <div class="card-white" style="margin-bottom:0;">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Cost Breakdown (USD)</h2>
+          <p class="card-desc" id="cost-desc">Per-1M token list rates for active profile.</p>
+        </div>
+      </div>
+      <table class="cost-table" id="cost-table">
+        <thead>
+          <tr><th>Bucket</th><th>Tokens</th><th>Cost</th></tr>
+        </thead>
+        <tbody id="cost-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <span>SuperAI Context Meter v1.0.0 — Zero-dependency local viewer</span>
+    <span>MIT License · SuperAI Open-Source Community</span>
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="json-modal">
+  <div class="modal">
+    <h2 class="card-title">Load Report JSON</h2>
+    <p class="card-desc">Paste the JSON output from <code>--tool meter_report</code> to inspect any real session locally.</p>
+    <textarea id="json-input" placeholder='{"breakdown": ..., "evolution": ..., "bloat": ...}'></textarea>
+    <div class="modal-actions">
+      <span class="err-text" id="json-error"></span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="json-cancel" type="button">Cancel</button>
+        <button class="btn btn-primary" id="json-apply" type="button">Apply Report</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  const PROFILES = {
+    "superai-mini": { name: "SuperAI Mini (128K)", window: 128000, reserved: 8192, in: 0.15, cr: 0.04, cw: 0.19, out: 0.60, peak: 1.0 },
+    "superai-standard": { name: "SuperAI Standard (200K)", window: 200000, reserved: 16384, in: 1.20, cr: 0.12, cw: 1.50, out: 4.80, peak: 1.5 },
+    "superai-pro": { name: "SuperAI Pro (200K)", window: 200000, reserved: 32768, in: 3.00, cr: 0.30, cw: 3.75, out: 15.00, peak: 1.0 },
+    "superai-reasoning": { name: "SuperAI Reasoning (128K)", window: 128000, reserved: 64000, in: 0.55, cr: 0.14, cw: 0.55, out: 2.19, peak: 2.0 }
+  };
+
+  const CAT_META = [
+    { key: "system", label: "System", color: "#0F172A" },
+    { key: "tool_schemas", label: "Tool Schemas", color: "#334155" },
+    { key: "user", label: "User", color: "#16A34A" },
+    { key: "assistant", label: "Assistant", color: "#64748B" },
+    { key: "tool", label: "Tool Results", color: "#94A3B8" },
+    { key: "attachment", label: "Attachments", color: "#CBD5E1" }
+  ];
+
+  const SCENARIOS = {
+    compaction: {
+      series: [
+        { label: "T1", buckets: { system: 2400, tool_schemas: 6800, user: 420, assistant: 610, tool: 0, attachment: 0, cache: 0 }, output_tokens: 610 },
+        { label: "T2", buckets: { system: 2400, tool_schemas: 6800, user: 960, assistant: 1580, tool: 5400, attachment: 1105, cache: 9200 }, output_tokens: 970 },
+        { label: "T3", buckets: { system: 2400, tool_schemas: 6800, user: 1520, assistant: 2940, tool: 19200, attachment: 1105, cache: 18245 }, output_tokens: 1360 },
+        { label: "T4", buckets: { system: 2400, tool_schemas: 6800, user: 2210, assistant: 4320, tool: 41800, attachment: 2840, cache: 33965 }, output_tokens: 1380 },
+        { label: "T5", buckets: { system: 2400, tool_schemas: 6800, user: 3100, assistant: 6200, tool: 68400, attachment: 4520, cache: 58000 }, output_tokens: 1880 },
+        { label: "T6", event: "compaction", buckets: { system: 2400, tool_schemas: 6800, user: 2400, assistant: 3400, tool: 14200, attachment: 1105, cache: 11500 }, output_tokens: 1100 },
+        { label: "T7", buckets: { system: 2400, tool_schemas: 6800, user: 3050, assistant: 5200, tool: 26800, attachment: 1105, cache: 29100 }, output_tokens: 1800 },
+        { label: "T8", buckets: { system: 2400, tool_schemas: 6800, user: 3680, assistant: 7100, tool: 34900, attachment: 1105, cache: 41200 }, output_tokens: 1900 }
+      ],
+      cacheWrite: 16400,
+      alerts: [
+        { rule: "oversized_tool_output", severity: "high", label: "log_search", save: 12480, advice: "Summarize or slice raw log output to matching lines before replaying it in future turns." },
+        { rule: "duplicate_block", severity: "medium", label: "tool_14", save: 2450, advice: "Content duplicates an earlier tool payload; replace with a compact reference stub." },
+        { rule: "stale_tool_output", severity: "low", label: "read_file", save: 1920, advice: "Older unpinned tool output sits outside the recent turn window; archive or summarize it." }
+      ]
+    },
+    bloat: {
+      series: [
+        { label: "T1", buckets: { system: 3800, tool_schemas: 28400, user: 650, assistant: 900, tool: 4200, attachment: 3400, cache: 0 }, output_tokens: 900 },
+        { label: "T2", buckets: { system: 3800, tool_schemas: 28400, user: 1200, assistant: 2100, tool: 24500, attachment: 9800, cache: 14000 }, output_tokens: 1200 },
+        { label: "T3", buckets: { system: 3800, tool_schemas: 28400, user: 1840, assistant: 3800, tool: 56200, attachment: 14600, cache: 24000 }, output_tokens: 1700 },
+        { label: "T4", buckets: { system: 3800, tool_schemas: 28400, user: 2560, assistant: 5200, tool: 88900, attachment: 19200, cache: 31000 }, output_tokens: 1400 },
+        { label: "T5", buckets: { system: 3800, tool_schemas: 28400, user: 3120, assistant: 6900, tool: 109400, attachment: 24800, cache: 34000 }, output_tokens: 1700 }
+      ],
+      cacheWrite: 28000,
+      alerts: [
+        { rule: "high_window_occupancy", severity: "critical", label: "context_window", save: 64200, advice: "Window occupancy exceeded 85%; trigger compaction or prune old tool traces before the next request." },
+        { rule: "oversized_tool_output", severity: "high", label: "dump_trace", save: 38400, advice: "Truncate oversized trace dumps to stack summary lines only." },
+        { rule: "heavy_tool_schemas", severity: "medium", label: "tool_schemas", save: 12780, advice: "Tool schemas occupy a large share of active context; lazily register unused tools." },
+        { rule: "low_cache_hit_rate", severity: "low", label: "cache", save: 0, advice: "Stabilize system prompt and tool schema ordering at the prefix to improve cache hit rate." }
+      ]
+    },
+    healthy: {
+      series: [
+        { label: "T1", buckets: { system: 1600, tool_schemas: 3200, user: 320, assistant: 480, tool: 0, attachment: 0, cache: 0 }, output_tokens: 480 },
+        { label: "T2", buckets: { system: 1600, tool_schemas: 3200, user: 780, assistant: 1120, tool: 1400, attachment: 0, cache: 5200 }, output_tokens: 640 },
+        { label: "T3", buckets: { system: 1600, tool_schemas: 3200, user: 1240, assistant: 1940, tool: 2900, attachment: 595, cache: 8100 }, output_tokens: 820 },
+        { label: "T4", buckets: { system: 1600, tool_schemas: 3200, user: 1680, assistant: 2860, tool: 4200, attachment: 595, cache: 11475 }, output_tokens: 920 }
+      ],
+      cacheWrite: 4200,
+      alerts: []
+    }
+  };
+
+  let state = {
+    scenario: "compaction",
+    profile: "superai-standard",
+    isPeak: false,
+    chartMode: "total",
+    pinnedIdx: null,
+    customReport: null
+  };
+
+  function fmtInt(n) {
+    return Math.round(n).toLocaleString("en-US");
+  }
+
+  function fmtK(n) {
+    if (Math.abs(n) >= 1000) return (n / 1000).toFixed(1) + "k";
+    return String(Math.round(n));
+  }
+
+  function fmtUsd(v) {
+    return "$" + v.toFixed(v < 0.01 && v > 0 ? 6 : 4);
+  }
+
+  function activeTotal(buckets) {
+    return CAT_META.reduce(function (acc, c) { return acc + (buckets[c.key] || 0); }, 0);
+  }
+
+  function computeViewModel() {
+    const profile = PROFILES[state.profile] || PROFILES["superai-standard"];
+    const mult = state.isPeak ? profile.peak : 1.0;
+
+    let series;
+    let alerts;
+    let cacheWrite = 0;
+
+    if (state.customReport) {
+      const r = state.customReport;
+      series = (r.evolution && Array.isArray(r.evolution.series) && r.evolution.series.length)
+        ? r.evolution.series.map(function (pt, idx) {
+            return {
+              label: pt.label || ("T" + (idx + 1)),
+              event: pt.event || null,
+              buckets: pt.buckets || {},
+              output_tokens: pt.output_tokens || 0
+            };
+          })
+        : [{ label: "Current", buckets: (r.breakdown && r.breakdown.buckets) || {}, output_tokens: 0 }];
+      alerts = (r.bloat && Array.isArray(r.bloat.findings))
+        ? r.bloat.findings.map(function (f) {
+            return { rule: f.rule, severity: f.severity, label: f.label, save: f.estimated_savings_tokens || 0, advice: f.advice };
+          })
+        : [];
+      cacheWrite = (r.cost && r.cost.tokens && r.cost.tokens.cache_write) || 0;
+    } else {
+      const sc = SCENARIOS[state.scenario];
+      series = sc.series;
+      alerts = sc.alerts;
+      cacheWrite = sc.cacheWrite;
+    }
+
+    const enriched = [];
+    let prevTotal = 0;
+    for (let i = 0; i < series.length; i += 1) {
+      const s = series[i];
+      const total = activeTotal(s.buckets);
+      const delta = total - prevTotal;
+      const cache = Math.min(s.buckets.cache || 0, total);
+      enriched.push({
+        index: i,
+        label: s.label,
+        event: s.event || null,
+        buckets: s.buckets,
+        total: total,
+        netDelta: delta,
+        cache: cache,
+        cacheRate: total > 0 ? (cache / total) * 100 : 0,
+        outputTokens: s.output_tokens || 0
+      });
+      prevTotal = total;
+    }
+
+    const last = enriched[enriched.length - 1] || { total: 0, cache: 0, cacheRate: 0, buckets: {} };
+    const totalOut = enriched.reduce(function (acc, pt) { return acc + pt.outputTokens; }, 0);
+    const uncached = Math.max(0, last.total - last.cache);
+    const inputUsd = (uncached / 1e6) * profile.in * mult;
+    const crUsd = (last.cache / 1e6) * profile.cr * mult;
+    const cwUsd = (cacheWrite / 1e6) * profile.cw * mult;
+    const outUsd = (totalOut / 1e6) * profile.out * mult;
+    const totalUsd = inputUsd + crUsd + cwUsd + outUsd;
+    const noCacheUsd = ((uncached + last.cache) / 1e6) * profile.in * mult;
+    const cacheSavings = Math.max(0, noCacheUsd - (inputUsd + crUsd));
+
+    const penalty = alerts.reduce(function (acc, a) {
+      const map = { critical: 30, high: 18, medium: 10, low: 4 };
+      return acc + (map[a.severity] || 0);
+    }, 0);
+    const health = Math.max(0, Math.min(100, 100 - penalty));
+    const reclaim = Math.min(
+      last.total,
+      alerts.reduce(function (acc, a) { return acc + (a.rule === "high_window_occupancy" ? 0 : (a.save || 0)); }, 0)
+    );
+
+    return {
+      profile: profile,
+      mult: mult,
+      series: enriched,
+      last: last,
+      uncached: uncached,
+      cacheWrite: cacheWrite,
+      totalOut: totalOut,
+      cost: { inputUsd: inputUsd, crUsd: crUsd, cwUsd: cwUsd, outUsd: outUsd, totalUsd: totalUsd, cacheSavings: cacheSavings },
+      alerts: alerts,
+      health: health,
+      reclaim: reclaim
+    };
+  }
+
+  function renderKpis(vm) {
+    const win = vm.profile.window;
+    const occ = win > 0 ? (vm.last.total / win) * 100 : 0;
+    document.getElementById("kpi-window-lbl").textContent = Math.round(win / 1000) + "K win";
+    document.getElementById("kpi-active").textContent = fmtInt(vm.last.total);
+    document.getElementById("kpi-occupancy").textContent = occ.toFixed(1) + "% occupancy";
+
+    document.getElementById("kpi-cache-tok").textContent = fmtK(vm.last.cache) + " tok";
+    document.getElementById("kpi-cache-rate").textContent = vm.last.cacheRate.toFixed(1) + "%";
+    document.getElementById("kpi-cache-save").textContent = "Saves " + fmtUsd(vm.cost.cacheSavings);
+
+    document.getElementById("kpi-tier").textContent = state.isPeak && vm.profile.peak > 1 ? vm.profile.peak + "x Peak" : "Standard";
+    document.getElementById("kpi-cost").textContent = fmtUsd(vm.cost.totalUsd);
+    document.getElementById("kpi-billed").textContent = fmtInt(vm.uncached + vm.last.cache + vm.cacheWrite + vm.totalOut) + " billed tok";
+
+    document.getElementById("kpi-alerts-chip").textContent = vm.alerts.length + " alerts";
+    const healthEl = document.getElementById("kpi-health");
+    healthEl.textContent = String(vm.health);
+    healthEl.classList.toggle("accent", vm.health >= 80);
+    document.getElementById("kpi-reclaim").textContent = fmtInt(vm.reclaim) + " reclaimable tok";
+
+    const status = document.getElementById("budget-status");
+    const usable = win - vm.profile.reserved;
+    if (vm.last.total > usable) {
+      status.textContent = "Over Usable Budget";
+      status.className = "badge badge-high";
+    } else if (occ >= 70) {
+      status.textContent = "Approaching Limit";
+      status.className = "badge badge-medium";
+    } else {
+      status.textContent = "Within Budget";
+      status.className = "badge badge-ok";
+    }
+  }
+
+  function renderComposition(vm) {
+    const bar = document.getElementById("comp-bar");
+    const legend = document.getElementById("comp-legend");
+    bar.replaceChildren();
+    legend.replaceChildren();
+
+    const win = vm.profile.window;
+    const total = vm.last.total;
+
+    CAT_META.forEach(function (cat) {
+      const val = vm.last.buckets[cat.key] || 0;
+      const pctWin = win > 0 ? (val / win) * 100 : 0;
+      const pctAct = total > 0 ? (val / total) * 100 : 0;
+      if (val > 0) {
+        const seg = document.createElement("div");
+        seg.className = "comp-seg";
+        seg.style.width = Math.max(0.4, pctWin) + "%";
+        seg.style.background = cat.color;
+        seg.title = cat.label + ": " + fmtInt(val) + " tok (" + pctAct.toFixed(1) + "% active)";
+        bar.appendChild(seg);
+      }
+
+      const item = document.createElement("div");
+      item.className = "legend-item";
+      const top = document.createElement("div");
+      top.className = "legend-top";
+      const sw = document.createElement("span");
+      sw.className = "swatch";
+      sw.style.background = cat.color;
+      const lbl = document.createElement("span");
+      lbl.textContent = cat.label;
+      top.appendChild(sw);
+      top.appendChild(lbl);
+
+      const vEl = document.createElement("div");
+      vEl.className = "legend-val";
+      vEl.textContent = fmtInt(val);
+
+      const pEl = document.createElement("div");
+      pEl.className = "legend-pct";
+      pEl.textContent = pctAct.toFixed(1) + "% of active";
+
+      item.appendChild(top);
+      item.appendChild(vEl);
+      item.appendChild(pEl);
+      legend.appendChild(item);
+    });
+
+    const reservePct = Math.max(0, (vm.profile.reserved / win) * 100);
+    const reserveSeg = document.createElement("div");
+    reserveSeg.className = "comp-seg reserve";
+    reserveSeg.style.width = reservePct + "%";
+    reserveSeg.style.marginLeft = "auto";
+    reserveSeg.title = "Reserved output window: " + fmtInt(vm.profile.reserved) + " tok";
+    bar.appendChild(reserveSeg);
+  }
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs).forEach(function (k) {
+      el.setAttribute(k, String(attrs[k]));
+    });
+    return el;
+  }
+
+  function renderEvolution(vm) {
+    const svg = document.getElementById("evolution-svg");
+    const tooltip = document.getElementById("chart-tooltip");
+    svg.replaceChildren();
+
+    const W = 960;
+    const H = 250;
+    const padL = 56;
+    const padR = 20;
+    const padT = 22;
+    const padB = 34;
+    const innerW = W - padL - padR;
+    const innerH = H - padT - padB;
+    const pts = vm.series;
+
+    if (!pts.length) return;
+
+    const gap = Math.max(10, Math.min(26, innerW / (pts.length * 4)));
+    const barW = Math.max(16, (innerW - gap * (pts.length + 1)) / pts.length);
+
+    if (state.chartMode === "total") {
+      const maxVal = Math.max(1000, Math.max.apply(null, pts.map(function (p) { return p.total; })) * 1.15);
+
+      for (let g = 0; g <= 4; g += 1) {
+        const y = padT + innerH - (innerH * g) / 4;
+        svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "#E5E7EB", "stroke-width": 1 }));
+        const t = svgEl("text", { x: padL - 8, y: y + 4, "text-anchor": "end", fill: "#64748B", "font-size": 11, "font-family": "ui-monospace, monospace" });
+        t.textContent = fmtK((maxVal * g) / 4);
+        svg.appendChild(t);
+      }
+
+      pts.forEach(function (p, i) {
+        const x = padL + gap + i * (barW + gap);
+        let yCursor = padT + innerH;
+        const group = svgEl("g", { style: "cursor:pointer" });
+
+        CAT_META.forEach(function (cat) {
+          const val = p.buckets[cat.key] || 0;
+          if (val <= 0) return;
+          const h = Math.max(1, (val / maxVal) * innerH);
+          yCursor -= h;
+          group.appendChild(svgEl("rect", {
+            x: x,
+            y: yCursor,
+            width: barW,
+            height: h,
+            fill: cat.color,
+            rx: 1
+          }));
+        });
+
+        if (state.pinnedIdx === i) {
+          group.appendChild(svgEl("rect", {
+            x: x - 2,
+            y: Math.max(padT, yCursor - 2),
+            width: barW + 4,
+            height: padT + innerH - Math.max(padT, yCursor - 2) + 2,
+            fill: "none",
+            stroke: "#16A34A",
+            "stroke-width": 2,
+            rx: 3
+          }));
+        }
+
+        if (p.event === "compaction" || p.event === "prune") {
+          const marker = svgEl("text", { x: x + barW / 2, y: Math.max(14, yCursor - 6), "text-anchor": "middle", fill: "#16A34A", "font-size": 11, "font-weight": 600 });
+          marker.textContent = "cut";
+          group.appendChild(marker);
+        }
+
+        const lbl = svgEl("text", { x: x + barW / 2, y: H - 12, "text-anchor": "middle", fill: "#0F172A", "font-size": 11, "font-family": "ui-monospace, monospace" });
+        lbl.textContent = p.label;
+        group.appendChild(lbl);
+
+        attachBarEvents(group, p, i, tooltip, vm);
+        svg.appendChild(group);
+      });
+    } else {
+      const maxAbs = Math.max(500, Math.max.apply(null, pts.map(function (p) { return Math.abs(p.netDelta); })) * 1.2);
+      const zeroY = padT + innerH / 2;
+
+      svg.appendChild(svgEl("line", { x1: padL, y1: zeroY, x2: W - padR, y2: zeroY, stroke: "#0F172A", "stroke-width": 1.2 }));
+      [maxAbs, 0, -maxAbs].forEach(function (v) {
+        const y = zeroY - (v / maxAbs) * (innerH / 2);
+        if (v !== 0) {
+          svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "#E5E7EB", "stroke-dasharray": "4 4", "stroke-width": 1 }));
+        }
+        const t = svgEl("text", { x: padL - 8, y: y + 4, "text-anchor": "end", fill: "#64748B", "font-size": 11, "font-family": "ui-monospace, monospace" });
+        t.textContent = (v > 0 ? "+" : "") + fmtK(v);
+        svg.appendChild(t);
+      });
+
+      pts.forEach(function (p, i) {
+        const x = padL + gap + i * (barW + gap);
+        const h = Math.max(2, (Math.abs(p.netDelta) / maxAbs) * (innerH / 2));
+        const y = p.netDelta >= 0 ? zeroY - h : zeroY;
+        const fill = p.netDelta >= 0 ? "#0F172A" : "#16A34A";
+        const group = svgEl("g", { style: "cursor:pointer" });
+
+        group.appendChild(svgEl("rect", { x: x, y: y, width: barW, height: h, fill: fill, rx: 2 }));
+        const lbl = svgEl("text", { x: x + barW / 2, y: H - 12, "text-anchor": "middle", fill: "#0F172A", "font-size": 11, "font-family": "ui-monospace, monospace" });
+        lbl.textContent = p.label;
+        group.appendChild(lbl);
+
+        attachBarEvents(group, p, i, tooltip, vm);
+        svg.appendChild(group);
+      });
+    }
+
+    renderPinnedBar(vm);
+  }
+
+  function attachBarEvents(group, p, i, tooltip, vm) {
+    group.addEventListener("mouseenter", function (ev) {
+      const sign = p.netDelta >= 0 ? "+" : "";
+      tooltip.textContent =
+        p.label + (p.event ? " [" + p.event + "]" : "") + "\n" +
+        "Total: " + fmtInt(p.total) + " tok\n" +
+        "Delta: " + sign + fmtInt(p.netDelta) + " tok\n" +
+        "Cache Hit: " + p.cacheRate.toFixed(1) + "%";
+      tooltip.style.display = "block";
+      positionTooltip(ev, tooltip);
+    });
+    group.addEventListener("mousemove", function (ev) {
+      positionTooltip(ev, tooltip);
+    });
+    group.addEventListener("mouseleave", function () {
+      tooltip.style.display = "none";
+    });
+    group.addEventListener("click", function () {
+      state.pinnedIdx = (state.pinnedIdx === i) ? null : i;
+      renderEvolution(vm);
+    });
+  }
+
+  function positionTooltip(ev, tooltip) {
+    const shell = document.getElementById("chart-shell").getBoundingClientRect();
+    let left = ev.clientX - shell.left + 12;
+    let top = ev.clientY - shell.top - 10;
+    if (left + 180 > shell.width) left = ev.clientX - shell.left - 180;
+    if (top < 6) top = 6;
+    tooltip.style.left = left + "px";
+    tooltip.style.top = top + "px";
+  }
+
+  function renderPinnedBar(vm) {
+    const el = document.getElementById("pinned-bar");
+    el.replaceChildren();
+    if (state.pinnedIdx === null || !vm.series[state.pinnedIdx]) {
+      const msg = document.createElement("span");
+      msg.textContent = "Click any turn bar to inspect its bucket breakdown.";
+      el.appendChild(msg);
+      return;
+    }
+    const p = vm.series[state.pinnedIdx];
+    const items = [
+      ["Turn", p.label],
+      ["Total", fmtInt(p.total)],
+      ["Delta", (p.netDelta >= 0 ? "+" : "") + fmtInt(p.netDelta)],
+      ["System", fmtInt(p.buckets.system || 0)],
+      ["Schemas", fmtInt(p.buckets.tool_schemas || 0)],
+      ["User", fmtInt(p.buckets.user || 0)],
+      ["Assistant", fmtInt(p.buckets.assistant || 0)],
+      ["Tool", fmtInt(p.buckets.tool || 0)],
+      ["Cache", fmtInt(p.cache)]
+    ];
+    items.forEach(function (pair) {
+      const sp = document.createElement("span");
+      sp.textContent = pair[0] + " ";
+      const st = document.createElement("strong");
+      st.textContent = pair[1];
+      sp.appendChild(st);
+      el.appendChild(sp);
+    });
+  }
+
+  function renderAlerts(vm) {
+    const list = document.getElementById("alert-list");
+    list.replaceChildren();
+    const summary = document.getElementById("bloat-summary");
+    summary.textContent = vm.alerts.length
+      ? "Projected active total after pruning: " + fmtInt(Math.max(0, vm.last.total - vm.reclaim)) + " tokens."
+      : "No bloat rules triggered. Context layout is compact and efficient.";
+
+    if (!vm.alerts.length) {
+      const ok = document.createElement("div");
+      ok.className = "alert-item";
+      const badge = document.createElement("span");
+      badge.className = "badge badge-ok";
+      badge.textContent = "Healthy";
+      const txt = document.createElement("p");
+      txt.className = "alert-advice";
+      txt.style.marginTop = "6px";
+      txt.textContent = "All thresholds passed with zero oversized tool payloads, duplicates, or budget pressure.";
+      ok.appendChild(badge);
+      ok.appendChild(txt);
+      list.appendChild(ok);
+      return;
+    }
+
+    vm.alerts.forEach(function (a) {
+      const item = document.createElement("div");
+      item.className = "alert-item";
+
+      const top = document.createElement("div");
+      top.className = "alert-top";
+
+      const left = document.createElement("div");
+      left.style.display = "flex";
+      left.style.alignItems = "center";
+      left.style.gap = "8px";
+      const badge = document.createElement("span");
+      badge.className = "badge badge-" + (a.severity || "low");
+      badge.textContent = a.severity || "low";
+      const rule = document.createElement("span");
+      rule.className = "alert-rule";
+      rule.textContent = a.rule + (a.label ? " · " + a.label : "");
+      left.appendChild(badge);
+      left.appendChild(rule);
+
+      const save = document.createElement("span");
+      save.className = "alert-save";
+      save.textContent = a.save > 0 ? ("-" + fmtInt(a.save) + " tok") : "efficiency";
+      top.appendChild(left);
+      top.appendChild(save);
+
+      const advice = document.createElement("p");
+      advice.className = "alert-advice";
+      advice.textContent = a.advice;
+
+      item.appendChild(top);
+      item.appendChild(advice);
+      list.appendChild(item);
+    });
+  }
+
+  function renderCostTable(vm) {
+    const tbody = document.getElementById("cost-tbody");
+    tbody.replaceChildren();
+    document.getElementById("cost-desc").textContent =
+      vm.profile.name + " · In $" + (vm.profile.in * vm.mult).toFixed(2) +
+      " / Cache $" + (vm.profile.cr * vm.mult).toFixed(2) +
+      " / Out $" + (vm.profile.out * vm.mult).toFixed(2) + " per 1M";
+
+    const rows = [
+      ["Uncached Input", vm.uncached, vm.cost.inputUsd],
+      ["Cache Read", vm.last.cache, vm.cost.crUsd],
+      ["Cache Write", vm.cacheWrite, vm.cost.cwUsd],
+      ["Output Tokens", vm.totalOut, vm.cost.outUsd],
+      ["Total Estimated", vm.uncached + vm.last.cache + vm.cacheWrite + vm.totalOut, vm.cost.totalUsd, true]
+    ];
+
+    rows.forEach(function (r) {
+      const tr = document.createElement("tr");
+      if (r[3]) tr.className = "total";
+      const td1 = document.createElement("td");
+      td1.textContent = r[0];
+      const td2 = document.createElement("td");
+      td2.textContent = fmtInt(r[1]);
+      const td3 = document.createElement("td");
+      td3.textContent = fmtUsd(r[2]);
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      tr.appendChild(td3);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function render() {
+    const vm = computeViewModel();
+    renderKpis(vm);
+    renderComposition(vm);
+    renderEvolution(vm);
+    renderAlerts(vm);
+    renderCostTable(vm);
+  }
+
+  document.getElementById("scenario-select").addEventListener("change", function (e) {
+    state.customReport = null;
+    state.scenario = e.target.value;
+    state.pinnedIdx = null;
+    render();
+  });
+
+  document.getElementById("profile-select").addEventListener("change", function (e) {
+    state.profile = e.target.value;
+    render();
+  });
+
+  document.getElementById("peak-toggle").addEventListener("click", function (e) {
+    state.isPeak = !state.isPeak;
+    e.target.textContent = state.isPeak ? "Peak: On" : "Peak: Off";
+    e.target.classList.toggle("active", state.isPeak);
+    render();
+  });
+
+  document.getElementById("mode-total").addEventListener("click", function () {
+    state.chartMode = "total";
+    document.getElementById("mode-total").classList.add("active");
+    document.getElementById("mode-delta").classList.remove("active");
+    render();
+  });
+
+  document.getElementById("mode-delta").addEventListener("click", function () {
+    state.chartMode = "delta";
+    document.getElementById("mode-delta").classList.add("active");
+    document.getElementById("mode-total").classList.remove("active");
+    render();
+  });
+
+  const modal = document.getElementById("json-modal");
+  document.getElementById("load-json-btn").addEventListener("click", function () {
+    document.getElementById("json-error").textContent = "";
+    modal.style.display = "flex";
+  });
+  document.getElementById("json-cancel").addEventListener("click", function () {
+    modal.style.display = "none";
+  });
+  document.getElementById("json-apply").addEventListener("click", function () {
+    const raw = document.getElementById("json-input").value.trim();
+    const errEl = document.getElementById("json-error");
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || (!parsed.breakdown && !parsed.evolution)) {
+        throw new Error("Expected meter_report JSON containing breakdown or evolution.");
+      }
+      state.customReport = parsed;
+      state.pinnedIdx = null;
+      modal.style.display = "none";
+      render();
+    } catch (err) {
+      errEl.textContent = err.message;
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

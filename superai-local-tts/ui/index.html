@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SuperAI Local TTS</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F9FAFB;
+      --border: #E5E7EB;
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --accent: #16A34A;
+      --accent-soft: #F0FDF4;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--surface); }
+
+    .btn-primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover { opacity: 0.92; background: var(--ink); }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    @media (max-width: 720px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--subtle);
+    }
+
+    .kpi-value {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .kpi-value.metric-accent { color: var(--accent); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-body { padding: 14px; }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+    }
+
+    .textarea {
+      min-height: 92px;
+      resize: vertical;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    pre.code {
+      margin: 0;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .tabs { display: flex; gap: 6px; }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .queue-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .queue-item.playing {
+      background: var(--accent-soft);
+      border-color: #BBF7D0;
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .badge-playing {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #BBF7D0;
+    }
+
+    .badge-cancelled {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: #FDE68A;
+    }
+
+    .footer-note { margin-top: 14px; font-size: 12px; color: var(--subtle); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>SuperAI Local TTS</h1>
+        <p class="subtitle">Local Voice Profile Builder · HTTP/JSONL Protocol Inspector · Synthesis Queue</p>
+      </div>
+      <div class="actions">
+        <button id="enqueueBtn" class="btn" type="button">Split &amp; Enqueue</button>
+        <button id="exportBtn" class="btn btn-primary" type="button">Export Profile JSON</button>
+      </div>
+    </header>
+
+    <section class="kpis" aria-label="Queue Metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Queued Items</div>
+        <div id="kpiQueued" class="kpi-value">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Chunk Len</div>
+        <div id="kpiAvgLen" class="kpi-value metric-accent">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Engine</div>
+        <div id="kpiEngine" class="kpi-value" style="font-size:17px;padding-top:5px;">indextts</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Speed Setting</div>
+        <div id="kpiSpeed" class="kpi-value metric-accent">1.00</div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-head">
+          <span>Launcher Profile &amp; Voice Settings</span>
+          <span class="badge">localhost-only</span>
+        </div>
+        <div class="panel-body">
+          <div class="row-2">
+            <div class="field">
+              <label for="engineSelect">Engine</label>
+              <select id="engineSelect" class="select">
+                <option value="indextts">IndexTTS 2.5 (JSONL)</option>
+                <option value="gptsovits">GPT-SoVITS (HTTP)</option>
+                <option value="universal_http">Universal HTTP TTS</option>
+                <option value="jsonl_worker">Custom JSONL Worker</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="langSelect">Output Language</label>
+              <select id="langSelect" class="select">
+                <option value="auto">auto</option>
+                <option value="zh">zh</option>
+                <option value="en">en</option>
+                <option value="ja">ja</option>
+                <option value="ko">ko</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="voiceInput">Voice ID</label>
+              <input id="voiceInput" class="input" type="text" value="default">
+            </div>
+            <div class="field">
+              <label for="portInput">Local Port (0 for stdio)</label>
+              <input id="portInput" class="input" type="number" value="8765" min="0" max="65535">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="speedRange" id="speedLabel">duration_factor (0.50 – 2.00, lower is faster): 1.00</label>
+            <input id="speedRange" type="range" min="0.50" max="2.00" step="0.05" value="1.00" style="width:100%;">
+          </div>
+
+          <div class="field">
+            <label for="projectInput">Project Folder (host path)</label>
+            <input id="projectInput" class="input" type="text" value="/models/local-tts">
+          </div>
+
+          <div class="field">
+            <label for="refAudioInput">Reference Audio (optional)</label>
+            <input id="refAudioInput" class="input" type="text" value="/voices/sample.wav">
+          </div>
+
+          <div class="field">
+            <label for="sampleText">Sample Text to Chunk &amp; Synthesize</label>
+            <textarea id="sampleText" class="textarea">Welcome to SuperAI Local TTS. Every natural sentence is dispatched separately to keep latency low! 你好，支持中英文流式分句与本地队列管理。</textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span>Protocol Inspector</span>
+          <div class="tabs">
+            <button id="tabPayload" class="tab active" type="button">Payload</button>
+            <button id="tabJsonl" class="tab" type="button">JSONL</button>
+            <button id="tabLauncher" class="tab" type="button">Launcher</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <pre id="inspectorOut" class="code"></pre>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:16px;">
+      <div class="panel-head">
+        <span>Synthesis Queue</span>
+        <div class="actions">
+          <button id="advanceBtn" class="btn" type="button">Next</button>
+          <button id="pauseBtn" class="btn" type="button">Pause</button>
+          <button id="clearBtn" class="btn" type="button">Stop Queue</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div id="queueList" class="queue-list"></div>
+      </div>
+    </section>
+
+    <p id="statusNote" class="footer-note">Zero-trust local bridge: profile exports JSON only; no network calls or processes run from this page.</p>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var PROFILES = {
+        indextts: { field: "duration_factor", min: 0.50, max: 2.00, port: 8765, proto: "jsonl_worker", entry: "indextts_worker.py", hint: "lower is faster" },
+        gptsovits: { field: "speed_factor", min: 0.60, max: 1.65, port: 9880, proto: "http_json", entry: "api_v2.py", hint: "higher is faster" },
+        universal_http: { field: "speed", min: 0.50, max: 2.00, port: 8880, proto: "http_json", entry: "/v1/audio/speech", hint: "higher is faster" },
+        jsonl_worker: { field: "speed", min: 0.50, max: 2.00, port: 0, proto: "jsonl_worker", entry: "worker.py", hint: "higher is faster" }
+      };
+
+      var activeTab = "payload";
+      var paused = false;
+      var queue = [];
+
+      function clearEl(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function makeEl(tag, cls, text) {
+        var el = document.createElement(tag);
+        if (cls) el.className = cls;
+        if (text !== undefined && text !== null) el.textContent = String(text);
+        return el;
+      }
+
+      function splitSentences(text) {
+        var parts = String(text || "").split(/(?<=[。！？；.!?;])\s*|\n+/);
+        return parts.map(function (p) { return p.trim(); }).filter(Boolean);
+      }
+
+      function currentPayload(sampleSentence) {
+        var eng = document.getElementById("engineSelect").value;
+        var p = PROFILES[eng];
+        var speed = Number(document.getElementById("speedRange").value);
+        var lang = document.getElementById("langSelect").value;
+        var voice = document.getElementById("voiceInput").value.trim() || "default";
+        var refAudio = document.getElementById("refAudioInput").value.trim();
+
+        var obj = {};
+        if (eng === "gptsovits") {
+          obj = { text: sampleSentence, text_lang: lang, ref_audio_path: refAudio, prompt_lang: lang, speed_factor: speed, media_type: "wav" };
+        } else if (eng === "universal_http") {
+          obj = { model: "local-tts", input: sampleSentence, voice: voice, language: lang, response_format: "wav", speed: speed };
+        } else {
+          obj = { id: "req-1", op: "synthesize", text: sampleSentence, language: lang, voice_id: voice, ref_audio: refAudio, format: "wav" };
+          obj[p.field] = speed;
+        }
+        return obj;
+      }
+
+      function renderInspector() {
+        var eng = document.getElementById("engineSelect").value;
+        var p = PROFILES[eng];
+        var sentences = splitSentences(document.getElementById("sampleText").value);
+        var first = sentences[0] || "Ready to synthesize.";
+        var payload = currentPayload(first);
+        var proj = document.getElementById("projectInput").value.trim() || "/models/local-tts";
+        var port = Number(document.getElementById("portInput").value || 0);
+        var refAudio = document.getElementById("refAudioInput").value.trim();
+
+        var out = "";
+        if (activeTab === "payload") {
+          out = JSON.stringify(payload, null, 2);
+        } else if (activeTab === "jsonl") {
+          out = sentences.map(function (s, idx) {
+            var item = currentPayload(s);
+            item.id = "req-" + (idx + 1);
+            return JSON.stringify(item);
+          }).join("\n");
+        } else {
+          var argv = eng === "universal_http" ? [] : ["python", proj + "/" + p.entry];
+          if (eng === "gptsovits") argv.push("-a", "localhost", "-p", String(port));
+          if (eng === "indextts") argv.push("--stdio");
+          if (refAudio && eng !== "universal_http") argv.push("--ref-audio", refAudio);
+          out = JSON.stringify({ engine: eng, protocol: p.proto, port: port, endpoint_policy: "loopback", argv: argv, dry_run_only: true }, null, 2);
+        }
+        document.getElementById("inspectorOut").textContent = out;
+
+        var avgLen = sentences.length ? Math.round(sentences.reduce(function (a, s) { return a + s.length; }, 0) / sentences.length) : 0;
+        document.getElementById("kpiAvgLen").textContent = String(avgLen);
+        document.getElementById("kpiEngine").textContent = eng;
+        document.getElementById("kpiSpeed").textContent = Number(document.getElementById("speedRange").value).toFixed(2);
+      }
+
+      function renderQueue() {
+        var box = document.getElementById("queueList");
+        clearEl(box);
+        var active = queue.filter(function (q) { return q.status === "queued" || q.status === "playing"; }).length;
+        document.getElementById("kpiQueued").textContent = String(active);
+        if (!queue.length) {
+          box.appendChild(makeEl("div", "subtitle", "Queue is empty. Click Split & Enqueue to stage sentences."));
+          return;
+        }
+        queue.forEach(function (item) {
+          var row = makeEl("div", item.status === "playing" ? "queue-item playing" : "queue-item");
+          var left = makeEl("div", "", "[" + item.id + "] (" + item.engine + ") " + item.text);
+          var cls = item.status === "playing" ? "badge badge-playing" : (item.status === "cancelled" ? "badge badge-cancelled" : "badge");
+          row.appendChild(left);
+          row.appendChild(makeEl("span", cls, item.status));
+          box.appendChild(row);
+        });
+      }
+
+      function syncEngineControls() {
+        var eng = document.getElementById("engineSelect").value;
+        var p = PROFILES[eng];
+        var range = document.getElementById("speedRange");
+        range.min = String(p.min);
+        range.max = String(p.max);
+        range.value = "1.00";
+        document.getElementById("portInput").value = String(p.port);
+        document.getElementById("speedLabel").textContent = p.field + " (" + p.min.toFixed(2) + " - " + p.max.toFixed(2) + ", " + p.hint + "): 1.00";
+        renderInspector();
+      }
+
+      document.getElementById("engineSelect").addEventListener("change", syncEngineControls);
+      document.getElementById("langSelect").addEventListener("change", renderInspector);
+      document.getElementById("voiceInput").addEventListener("input", renderInspector);
+      document.getElementById("portInput").addEventListener("input", renderInspector);
+      document.getElementById("projectInput").addEventListener("input", renderInspector);
+      document.getElementById("refAudioInput").addEventListener("input", renderInspector);
+      document.getElementById("sampleText").addEventListener("input", renderInspector);
+      document.getElementById("speedRange").addEventListener("input", function () {
+        var eng = document.getElementById("engineSelect").value;
+        var p = PROFILES[eng];
+        var val = Number(document.getElementById("speedRange").value).toFixed(2);
+        document.getElementById("speedLabel").textContent = p.field + " (" + p.min.toFixed(2) + " - " + p.max.toFixed(2) + ", " + p.hint + "): " + val;
+        renderInspector();
+      });
+
+      ["Payload", "Jsonl", "Launcher"].forEach(function (name) {
+        document.getElementById("tab" + name).addEventListener("click", function () {
+          activeTab = name.toLowerCase();
+          ["Payload", "Jsonl", "Launcher"].forEach(function (n) {
+            document.getElementById("tab" + n).classList.toggle("active", n === name);
+          });
+          renderInspector();
+        });
+      });
+
+      document.getElementById("enqueueBtn").addEventListener("click", function () {
+        var eng = document.getElementById("engineSelect").value;
+        splitSentences(document.getElementById("sampleText").value).forEach(function (s) {
+          queue.push({ id: "job-" + String(queue.length + 1).padStart(3, "0"), engine: eng, text: s, status: "queued" });
+        });
+        renderQueue();
+      });
+
+      document.getElementById("advanceBtn").addEventListener("click", function () {
+        if (paused) return;
+        queue.forEach(function (q) { if (q.status === "playing") q.status = "done"; });
+        var next = queue.find(function (q) { return q.status === "queued"; });
+        if (next) next.status = "playing";
+        renderQueue();
+      });
+
+      document.getElementById("pauseBtn").addEventListener("click", function () {
+        paused = !paused;
+        document.getElementById("pauseBtn").textContent = paused ? "Resume" : "Pause";
+        document.getElementById("statusNote").textContent = paused ? "Queue paused." : "Queue active.";
+      });
+
+      document.getElementById("clearBtn").addEventListener("click", function () {
+        queue.forEach(function (q) { if (q.status === "queued" || q.status === "playing") q.status = "cancelled"; });
+        renderQueue();
+      });
+
+      document.getElementById("exportBtn").addEventListener("click", function () {
+        var eng = document.getElementById("engineSelect").value;
+        var profile = {
+          engine: eng,
+          language: document.getElementById("langSelect").value,
+          voice_id: document.getElementById("voiceInput").value.trim() || "default",
+          port: Number(document.getElementById("portInput").value || 0),
+          speed: Number(document.getElementById("speedRange").value),
+          project_dir: document.getElementById("projectInput").value.trim(),
+          ref_audio: document.getElementById("refAudioInput").value.trim()
+        };
+        var blob = new Blob([JSON.stringify(profile, null, 2) + "\n"], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = "local-tts-profile.json";
+        link.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("statusNote").textContent = "Exported local-tts-profile.json.";
+      });
+
+      syncEngineControls();
+      renderQueue();
+    })();
+  </script>
+</body>
+</html>

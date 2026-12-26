@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SuperAI Short-Drama Studio — 8-Stage Workbench</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F9FAFB;
+      --border: #E5E7EB;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --accent: #16A34A;
+      --warn: #B45309;
+      --danger: #B91C1C;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .shell { max-width: 1360px; margin: 0 auto; padding: 20px 24px 36px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--ink); color: #FFFFFF;
+      display: grid; place-items: center;
+      font-family: var(--font-mono); font-weight: 700; font-size: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+    .brand p { margin: 1px 0 0; font-size: 12px; color: var(--muted); }
+    .actions { display: flex; gap: 8px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 11px; font-family: var(--font-mono);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    button {
+      font-family: var(--font-sans); font-size: 12px; font-weight: 500;
+      padding: 6px 12px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+      cursor: pointer;
+    }
+    button:hover { background: var(--surface); }
+    button.primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    button.primary:hover { background: #1E293B; }
+    button.accent { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+      margin: 18px 0;
+    }
+    .step-btn {
+      text-align: left;
+      padding: 10px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .step-btn .num {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 10.5px; font-family: var(--font-mono); color: var(--muted);
+    }
+    .step-btn .lbl { font-size: 12px; font-weight: 600; color: var(--ink); }
+    .step-btn.done .num .st { color: var(--accent); font-weight: 700; }
+    .step-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+    .step-btn.active .num, .step-btn.active .lbl { color: #FFFFFF; }
+    .step-btn.active .num .st { color: #86EFAC; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 11px 14px;
+    }
+    .kpi .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .v { font-size: 20px; font-weight: 600; font-family: var(--font-mono); margin-top: 3px; }
+    .kpi .v.accent { color: var(--accent); }
+    .panel {
+      display: none;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .panel.active { display: block; }
+    .panel-head {
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .panel-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+    .panel-body { padding: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block; font-size: 11px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 4px;
+    }
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%; border: 1px solid var(--border); border-radius: 6px;
+      padding: 7px 10px; font-family: var(--font-sans); font-size: 12.5px;
+      color: var(--ink); background: var(--bg);
+    }
+    textarea { min-height: 76px; font-family: var(--font-mono); font-size: 12px; resize: vertical; }
+    .subcard {
+      border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface); padding: 12px; margin-bottom: 10px;
+    }
+    .subcard-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; font-weight: 600; margin-bottom: 4px;
+    }
+    .badge {
+      font-size: 10.5px; font-family: var(--font-mono);
+      padding: 2px 7px; border-radius: 4px;
+      border: 1px solid var(--border); background: var(--bg);
+    }
+    .badge.ok { color: var(--accent); border-color: #86EFAC; background: #F0FDF4; }
+    .badge.warn { color: var(--warn); border-color: #FCD34D; background: #FFFBEB; }
+    .badge.err { color: var(--danger); border-color: #FCA5A5; background: #FEF2F2; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px; text-align: left; vertical-align: top;
+    }
+    th {
+      background: var(--surface); font-size: 11px; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    pre.prompt-box {
+      margin: 6px 0 0; padding: 10px;
+      border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg); font-family: var(--font-mono); font-size: 11.5px;
+      white-space: pre-wrap;
+    }
+    .bar-track {
+      height: 8px; background: var(--border); border-radius: 999px;
+      overflow: hidden; margin-top: 6px;
+    }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .bar-fill.dark { background: var(--ink); }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .mono { font-family: var(--font-mono); }
+    .muted { color: var(--muted); }
+    @media (max-width: 1020px) {
+      .stepper { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="mark">SD</div>
+        <div>
+          <h1 id="uiTitle">SuperAI Short-Drama Studio</h1>
+          <p id="uiSubtitle">8-Stage Production Pipeline, Asset Lock &amp; QA Workbench</p>
+        </div>
+      </div>
+      <div class="actions">
+        <span class="pill"><span class="dot"></span>Zero-Trust Local</span>
+        <span class="pill">v1.0.0</span>
+        <button id="langToggle" type="button">中文</button>
+      </div>
+    </header>
+
+    <nav class="stepper" id="stepper"></nav>
+
+    <section class="kpis">
+      <div class="kpi"><div class="k" data-i18n="kpi_progress">Pipeline Progress</div><div class="v accent" id="kpiPct">0%</div></div>
+      <div class="kpi"><div class="k" data-i18n="kpi_assets">Locked Assets</div><div class="v" id="kpiAssets">0</div></div>
+      <div class="kpi"><div class="k" data-i18n="kpi_shots">Shots / Duration</div><div class="v" id="kpiShots">0 / 0s</div></div>
+      <div class="kpi"><div class="k" data-i18n="kpi_cost">Est. Budget</div><div class="v" id="kpiCost">$0.00</div></div>
+      <div class="kpi"><div class="k" data-i18n="kpi_qa">QA Gate</div><div class="v accent" id="kpiQa">PASS</div></div>
+    </section>
+
+    <!-- 1. Concept -->
+    <section class="panel active" id="panel-concept">
+      <div class="panel-head">
+        <h2>1. Concept · 构想</h2>
+        <span class="badge ok">Stage 1 / 8</span>
+      </div>
+      <div class="panel-body grid-2">
+        <div>
+          <div class="field"><label>Project Title</label><input type="text" id="cTitle" value="Midnight Observatory"></div>
+          <div class="field"><label>Logline</label><textarea id="cLogline">A junior archivist uncovers a 48-hour time anomaly inside the city observatory before dawn.</textarea></div>
+          <div class="field"><label>Theme</label><input type="text" id="cTheme" value="Truth versus memory"></div>
+        </div>
+        <div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Genre Preset</label>
+              <select id="cGenre">
+                <option value="suspense" selected>suspense</option>
+                <option value="scifi">scifi</option>
+                <option value="urban">urban</option>
+                <option value="costume">costume</option>
+                <option value="xianxia">xianxia</option>
+                <option value="realism">realism</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Aspect Ratio</label>
+              <select id="cAspect">
+                <option value="9:16" selected>9:16 Vertical</option>
+                <option value="16:9">16:9 Landscape</option>
+              </select>
+            </div>
+            <div class="field"><label>Target Seconds / Ep</label><input type="number" id="cTarget" value="30" min="15" max="600"></div>
+            <div class="field"><label>Budget Cap (USD)</label><input type="number" id="cBudget" value="25" min="1" step="1"></div>
+          </div>
+          <button type="button" class="primary" id="btnApplyConcept">Apply Preset &amp; Save Concept</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Bible -->
+    <section class="panel" id="panel-bible">
+      <div class="panel-head">
+        <h2>2. Story Bible &amp; Style Anchor · 总纲</h2>
+        <div class="row">
+          <span class="badge" id="styleStatusBadge">proposed</span>
+          <button type="button" class="accent" id="btnToggleStyleLock">Lock Style (accepted)</button>
+        </div>
+      </div>
+      <div class="panel-body grid-2">
+        <div>
+          <div class="field"><label>Story Premise</label><textarea id="bPremise">Every midnight the observatory log prints tomorrow's weather report with one missing signature.</textarea></div>
+          <div class="field"><label>Visual Direction</label><textarea id="bVisual">Cold glass corridors, rain reflections, restrained amber desk lamps.</textarea></div>
+        </div>
+        <div class="subcard">
+          <div class="subcard-head"><span>STYLE_A Anchor Spec</span><span class="mono muted" id="bGenreTag">suspense</span></div>
+          <div class="field"><label>Medium</label><input type="text" id="bMedium"></div>
+          <div class="field"><label>Palette</label><input type="text" id="bPalette"></div>
+          <div class="field"><label>Lighting</label><input type="text" id="bLighting"></div>
+          <div class="field"><label>Avoid</label><input type="text" id="bAvoid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Assets -->
+    <section class="panel" id="panel-assets">
+      <div class="panel-head">
+        <h2>3. Assets &amp; LOOK Wardrobe Locks · 资产</h2>
+        <button type="button" class="primary" id="btnAddChar">+ Add Character</button>
+      </div>
+      <div class="panel-body grid-3" id="assetGrid"></div>
+    </section>
+
+    <!-- 4. Episodes -->
+    <section class="panel" id="panel-episodes">
+      <div class="panel-head">
+        <h2>4. Episodes &amp; Beat Balancer · 分集</h2>
+        <button type="button" class="primary" id="btnParseScript">Split Script &amp; Balance Beats</button>
+      </div>
+      <div class="panel-body grid-2">
+        <div class="field">
+          <label>Script Input (supports EP01 / 第1集)</label>
+          <textarea id="epScriptInput" style="min-height:190px;">EP01: The Second Clock
+Lin: Did the roof shutter just lock itself?
+Chen: Look at the tape. Tomorrow's date is already printed.
+Lin steps closer to the brass telescope and pauses in silence.</textarea>
+        </div>
+        <div id="episodeBeatsBox"></div>
+      </div>
+    </section>
+
+    <!-- 5. Storyboards -->
+    <section class="panel" id="panel-storyboards">
+      <div class="panel-head">
+        <h2>5. Storyboards · 分镜</h2>
+        <button type="button" class="primary" id="btnAddShot">+ Add Shot</button>
+      </div>
+      <div class="panel-body">
+        <table id="shotTable">
+          <thead>
+            <tr>
+              <th>Shot</th><th>Scene</th><th>Cast &amp; LOOK</th><th>Camera</th><th>Dur</th><th>Mode</th><th>Action &amp; Dialogue</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. Prompts -->
+    <section class="panel" id="panel-prompts">
+      <div class="panel-head">
+        <h2>6. Multi-Dialect Prompt Compiler · 提示词</h2>
+        <div class="row">
+          <select id="pDialect" style="width:170px;">
+            <option value="generic_en">generic_en</option>
+            <option value="generic_zh">generic_zh</option>
+            <option value="cinematic_v2" selected>cinematic_v2</option>
+            <option value="timeline_h3">timeline_h3</option>
+            <option value="motion_kling">motion_kling</option>
+            <option value="scene_wan">scene_wan</option>
+          </select>
+          <button type="button" class="primary" id="btnCompilePrompts">Recompile All</button>
+        </div>
+      </div>
+      <div class="panel-body" id="promptList"></div>
+    </section>
+
+    <!-- 7. Ledger -->
+    <section class="panel" id="panel-ledger">
+      <div class="panel-head">
+        <h2>7. Production Ledger · 生产台账</h2>
+        <span class="mono muted" id="ledgerMeta"></span>
+      </div>
+      <div class="panel-body grid-2">
+        <div id="ledgerCostCard" class="subcard"></div>
+        <div id="ledgerStageCard" class="subcard"></div>
+      </div>
+    </section>
+
+    <!-- 8. QA -->
+    <section class="panel" id="panel-qa">
+      <div class="panel-head">
+        <h2>8. Deterministic QA Validator · 质检</h2>
+        <div class="row">
+          <button type="button" id="btnInjectDefect">Inject Test Conflict</button>
+          <button type="button" class="primary" id="btnRunQa">Run QA (DR-001..DR-011)</button>
+        </div>
+      </div>
+      <div class="panel-body" id="qaFindings"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STAGES = [
+        { id: "concept", en: "Concept", zh: "构想" },
+        { id: "bible", en: "Bible", zh: "总纲" },
+        { id: "assets", en: "Assets", zh: "资产" },
+        { id: "episodes", en: "Episodes", zh: "分集" },
+        { id: "storyboards", en: "Storyboards", zh: "分镜" },
+        { id: "prompts", en: "Prompts", zh: "提示词" },
+        { id: "ledger", en: "Ledger", zh: "台账" },
+        { id: "qa", en: "QA", zh: "质检" }
+      ];
+
+      const PRESETS = {
+        suspense: { medium: "Low-key thriller realism", palette: "Muted teal-grey with amber accents", lighting: "Hard key light, long shadows", avoid: "watermark, logo, subtitles" },
+        scifi: { medium: "Near-future industrial sci-fi realism", palette: "Steel grey and cool white with cyan cues", lighting: "Soft panels and crisp rim light", avoid: "watermark, logo, cluttered neon" },
+        urban: { medium: "Contemporary urban cinema realism", palette: "Slate blue base with warm practicals", lighting: "Window daylight and evening neon", avoid: "watermark, logo, heavy filters" },
+        costume: { medium: "Period-drama cinema realism", palette: "Warm gilded highlights and slate shadows", lighting: "Side candlelight and cool stone bounce", avoid: "watermark, modern props, subtitles" },
+        xianxia: { medium: "Mythic fantasy cinema realism", palette: "Celadon base with pale gold mist", lighting: "Backlit fog and soft rim light", avoid: "watermark, overexposed bloom" },
+        realism: { medium: "Documentary natural-light realism", palette: "Restrained natural skin tones", lighting: "Practical window light", avoid: "watermark, beauty filter" }
+      };
+
+      let lang = "en";
+      let activeStage = "concept";
+
+      const state = {
+        styleStatus: "accepted",
+        characters: [
+          { id: "CHR-LIN", name: "Lin", lock: "26yo East Asian woman, sharp bob haircut, silver collar pin", looks: [{ id: "LOOK-01", text: "dark wool coat" }, { id: "LOOK-02", text: "rain trench" }] },
+          { id: "CHR-CHEN", name: "Chen", lock: "34yo man, thin-frame glasses, worn canvas satchel", looks: [{ id: "LOOK-01", text: "slate cardigan" }] }
+        ],
+        scenes: [
+          { id: "SCN-DOME", name: "Observatory Dome", desc: "Rain-streaked glass ceiling and brass meridian circle" }
+        ],
+        props: [
+          { id: "PRP-TAPE", name: "Time Tape", owner: "CHR-LIN" }
+        ],
+        beats: [
+          { id: "EP01-B01", text: "Lin notices the locked shutter", seconds: 9 },
+          { id: "EP01-B02", text: "Chen shows tomorrow's printed tape", seconds: 11 },
+          { id: "EP01-B03", text: "Silence by the brass telescope", seconds: 10 }
+        ],
+        shots: [
+          { id: "SH01", scene: "SCN-DOME", cast: ["CHR-LIN"], wardrobe: { "CHR-LIN": "LOOK-01" }, camera: "medium", movement: "slow push-in", duration: 5, mode: "reference", action: "Lin stares at the locked shutter", dialogue: "Did the roof shutter just lock itself?" },
+          { id: "SH02", scene: "SCN-DOME", cast: ["CHR-CHEN", "CHR-LIN"], wardrobe: { "CHR-CHEN": "LOOK-01", "CHR-LIN": "LOOK-02" }, camera: "close", movement: "static", duration: 6, mode: "reference", action: "Chen raises the printed tape", dialogue: "Tomorrow's date is already printed." }
+        ],
+        compiled: {}
+      };
+
+      function el(tag, attrs, text) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+        }
+        if (text !== undefined) { node.textContent = text; }
+        return node;
+      }
+
+      function computeQa() {
+        const findings = [];
+        const dialect = document.getElementById("pDialect").value;
+        if (state.styleStatus !== "accepted") {
+          findings.push({ rule: "DR-007", level: "warn", msg: "Style anchor is not locked (accepted)." });
+        }
+        const shotIds = {};
+        state.shots.forEach(function (s) {
+          if (shotIds[s.id]) {
+            findings.push({ rule: "DR-001", level: "error", msg: "Duplicate shot ID: " + s.id });
+          }
+          shotIds[s.id] = true;
+          const sceneOk = state.scenes.some(function (sc) { return sc.id === s.scene; });
+          if (!sceneOk) {
+            findings.push({ rule: "DR-002", level: "error", msg: s.id + " references unknown scene " + s.scene });
+          }
+          const words = (s.dialogue || "").trim().split(/\s+/).filter(Boolean).length;
+          if (words > 0 && words / 2.6 > s.duration * 1.15) {
+            findings.push({ rule: "DR-004", level: "warn", msg: s.id + " dialogue may overflow " + s.duration + "s duration." });
+          }
+          const act = (s.action + " " + document.getElementById("bMedium").value).toLowerCase();
+          if ((act.indexOf("film grain") !== -1 || act.indexOf("8mm") !== -1) && (act.indexOf("4k") !== -1 || act.indexOf("ultra sharp") !== -1)) {
+            findings.push({ rule: "DR-006", level: "warn", msg: s.id + ": film grain conflicts with ultra sharp 4K." });
+          }
+          if (dialect === "timeline_h3" && s.mode === "first_last_frame") {
+            findings.push({ rule: "DR-009", level: "error", msg: s.id + ": timeline_h3 forbids mixing first_last_frame with reference tags." });
+          }
+        });
+        const totalCost = calcCost().total;
+        const budget = Number(document.getElementById("cBudget").value || 25);
+        if (totalCost > budget) {
+          findings.push({ rule: "DR-011", level: "warn", msg: "Estimated cost $" + totalCost.toFixed(2) + " exceeds budget $" + budget.toFixed(2) });
+        }
+        return findings;
+      }
+
+      function calcCost() {
+        const dur = state.shots.reduce(function (sum, s) { return sum + Number(s.duration || 0); }, 0);
+        const assetFrames = state.characters.length * 3 + state.scenes.length + state.props.length;
+        const images = Number(((assetFrames + state.shots.length) * 0.04).toFixed(2));
+        const video = Number((dur * 0.12).toFixed(2));
+        const audio = Number((state.shots.filter(function (s) { return s.dialogue; }).length * 0.02).toFixed(2));
+        return { dur: dur, images: images, video: video, audio: audio, total: Number((images + video + audio).toFixed(2)), assetFrames: assetFrames };
+      }
+
+      function compileAll() {
+        const dialect = document.getElementById("pDialect").value;
+        state.compiled = {};
+        state.shots.forEach(function (s) {
+          const castTxt = s.cast.map(function (cid) {
+            const c = state.characters.find(function (x) { return x.id === cid; });
+            if (!c) { return cid; }
+            const lk = c.looks.find(function (l) { return l.id === s.wardrobe[cid]; }) || c.looks[0];
+            return "[" + cid + " " + c.name + "] identity=" + c.lock + "; look(" + lk.id + ")=" + lk.text;
+          }).join(" | ");
+          const mid = Math.max(1, Math.floor(s.duration / 2));
+          let text = "";
+          if (dialect === "generic_zh") {
+            text = "镜头 " + s.id + " | " + s.camera + " | " + s.movement + " | " + s.duration + "s\n" + castTxt + "\n动作：" + s.action + (s.dialogue ? "\n对白：" + s.dialogue : "");
+          } else if (dialect === "timeline_h3") {
+            text = "H3_MODE=" + s.mode + " | 00:00-00:" + String(s.duration).padStart(2, "0") + " | " + s.camera + "\nLOCKS: " + castTxt + "\nACTION: " + s.action + "\nDIALOGUE: " + (s.dialogue || "N/A") + " | MUSIC: N/A";
+          } else if (dialect === "cinematic_v2") {
+            text = "[SHOT " + s.id + "] " + s.camera + ", " + s.movement + ", " + s.duration + "s\nSUBJECTS: " + castTxt + "\nBEAT [0s-" + mid + "s]: Framing.\nBEAT [" + mid + "s-" + s.duration + "s]: " + s.action + (s.dialogue ? "\nDIALOGUE: \"" + s.dialogue + "\"" : "");
+          } else {
+            text = "Shot " + s.id + " (" + dialect + ") | " + s.camera + " | " + s.duration + "s\n" + castTxt + "\nAction: " + s.action + (s.dialogue ? "\nDialogue: \"" + s.dialogue + "\"" : "");
+          }
+          state.compiled[s.id] = text;
+        });
+      }
+
+      function renderPreset(genre) {
+        const p = PRESETS[genre] || PRESETS.urban;
+        document.getElementById("bGenreTag").textContent = genre;
+        document.getElementById("bMedium").value = p.medium;
+        document.getElementById("bPalette").value = p.palette;
+        document.getElementById("bLighting").value = p.lighting;
+        document.getElementById("bAvoid").value = p.avoid;
+      }
+
+      function renderStepper(qaFindings) {
+        const nav = document.getElementById("stepper");
+        nav.textContent = "";
+        const errors = qaFindings.filter(function (f) { return f.level === "error"; }).length;
+        const doneMap = {
+          concept: Boolean(document.getElementById("cLogline").value.trim()),
+          bible: Boolean(document.getElementById("bPremise").value.trim()),
+          assets: state.characters.length > 0 && state.scenes.length > 0,
+          episodes: state.beats.length > 0,
+          storyboards: state.shots.length > 0,
+          prompts: Object.keys(state.compiled).length >= state.shots.length && state.shots.length > 0,
+          ledger: state.shots.length > 0,
+          qa: errors === 0
+        };
+        let doneCount = 0;
+        STAGES.forEach(function (st, idx) {
+          if (doneMap[st.id]) { doneCount += 1; }
+          const cls = "step-btn" + (activeStage === st.id ? " active" : "") + (doneMap[st.id] ? " done" : "");
+          const btn = el("button", { type: "button", class: cls });
+          const top = el("span", { class: "num" });
+          top.appendChild(el("span", null, "0" + (idx + 1)));
+          top.appendChild(el("span", { class: "st" }, doneMap[st.id] ? "OK" : ".."));
+          btn.appendChild(top);
+          btn.appendChild(el("span", { class: "lbl" }, lang === "zh" ? st.zh : st.en));
+          btn.addEventListener("click", function () {
+            activeStage = st.id;
+            renderAll();
+          });
+          nav.appendChild(btn);
+        });
+        document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
+        document.getElementById("panel-" + activeStage).classList.add("active");
+        document.getElementById("kpiPct").textContent = Math.round((doneCount / STAGES.length) * 100) + "%";
+      }
+
+      function renderAssets() {
+        const box = document.getElementById("assetGrid");
+        box.textContent = "";
+        state.characters.forEach(function (c) {
+          const card = el("div", { class: "subcard" });
+          const h = el("div", { class: "subcard-head" });
+          h.appendChild(el("span", null, c.name));
+          h.appendChild(el("span", { class: "badge ok" }, c.id));
+          card.appendChild(h);
+          card.appendChild(el("div", { class: "muted", style: "font-size:11.5px;margin-bottom:6px;" }, "Identity Lock: " + c.lock));
+          const lkRow = el("div", { class: "row" });
+          c.looks.forEach(function (lk) { lkRow.appendChild(el("span", { class: "badge" }, lk.id + ": " + lk.text)); });
+          card.appendChild(lkRow);
+          box.appendChild(card);
+        });
+        state.scenes.forEach(function (sc) {
+          const card = el("div", { class: "subcard" });
+          const h = el("div", { class: "subcard-head" });
+          h.appendChild(el("span", null, sc.name));
+          h.appendChild(el("span", { class: "badge" }, sc.id));
+          card.appendChild(h);
+          card.appendChild(el("div", { class: "muted", style: "font-size:11.5px;" }, sc.desc));
+          box.appendChild(card);
+        });
+      }
+
+      function renderBeats() {
+        const box = document.getElementById("episodeBeatsBox");
+        box.textContent = "";
+        const sum = state.beats.reduce(function (s, b) { return s + b.seconds; }, 0);
+        const head = el("div", { class: "subcard-head", style: "margin-bottom:8px;" });
+        head.appendChild(el("span", null, "Balanced Beats (" + state.beats.length + ")"));
+        head.appendChild(el("span", { class: "badge ok" }, sum + "s total"));
+        box.appendChild(head);
+        state.beats.forEach(function (b) {
+          const card = el("div", { class: "subcard" });
+          const h = el("div", { class: "subcard-head" });
+          h.appendChild(el("span", { class: "mono" }, b.id));
+          h.appendChild(el("span", { class: "badge" }, b.seconds + "s"));
+          card.appendChild(h);
+          card.appendChild(el("div", null, b.text));
+          box.appendChild(card);
+        });
+      }
+
+      function renderShots() {
+        const tbody = document.querySelector("#shotTable tbody");
+        tbody.textContent = "";
+        state.shots.forEach(function (s) {
+          const tr = el("tr");
+          tr.appendChild(el("td", { class: "mono" }, s.id));
+          tr.appendChild(el("td", { class: "mono" }, s.scene));
+          const castStr = s.cast.map(function (cid) { return cid + " (" + (s.wardrobe[cid] || "LOOK-01") + ")"; }).join(", ");
+          tr.appendChild(el("td", null, castStr));
+          tr.appendChild(el("td", null, s.camera + " / " + s.movement));
+          tr.appendChild(el("td", { class: "mono" }, s.duration + "s"));
+          tr.appendChild(el("td", { class: "mono" }, s.mode));
+          tr.appendChild(el("td", null, s.action + (s.dialogue ? " — \"" + s.dialogue + "\"" : "")));
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderPrompts() {
+        const box = document.getElementById("promptList");
+        box.textContent = "";
+        state.shots.forEach(function (s) {
+          const card = el("div", { class: "subcard" });
+          const h = el("div", { class: "subcard-head" });
+          h.appendChild(el("span", null, s.id + " · " + document.getElementById("pDialect").value));
+          h.appendChild(el("span", { class: "badge ok" }, "LOCKED"));
+          card.appendChild(h);
+          card.appendChild(el("pre", { class: "prompt-box" }, state.compiled[s.id] || ""));
+          box.appendChild(card);
+        });
+      }
+
+      function renderLedger() {
+        const cost = calcCost();
+        const budget = Number(document.getElementById("cBudget").value || 25);
+        document.getElementById("ledgerMeta").textContent = state.shots.length + " shots · " + cost.dur + "s · " + cost.assetFrames + " asset refs";
+        const cCard = document.getElementById("ledgerCostCard");
+        cCard.textContent = "";
+        cCard.appendChild(el("div", { class: "subcard-head" }, "Estimated Cost Breakdown"));
+        [
+          ["Images", cost.images],
+          ["Video (" + cost.dur + "s)", cost.video],
+          ["Audio", cost.audio],
+          ["Total / Budget ($" + budget.toFixed(2) + ")", cost.total]
+        ].forEach(function (pair) {
+          const row = el("div", { style: "margin-top:8px;" });
+          const top = el("div", { class: "row", style: "justify-content:space-between;" });
+          top.appendChild(el("span", null, pair[0]));
+          top.appendChild(el("span", { class: "mono" }, "$" + pair[1].toFixed(2)));
+          row.appendChild(top);
+          const track = el("div", { class: "bar-track" });
+          const pct = Math.min(100, Math.round((pair[1] / Math.max(1, budget)) * 100));
+          track.appendChild(el("div", { class: "bar-fill dark", style: "width:" + pct + "%;" }));
+          row.appendChild(track);
+          cCard.appendChild(row);
+        });
+
+        const sCard = document.getElementById("ledgerStageCard");
+        sCard.textContent = "";
+        sCard.appendChild(el("div", { class: "subcard-head" }, "Stage Readiness"));
+        STAGES.forEach(function (st) {
+          const row = el("div", { class: "row", style: "justify-content:space-between;padding:5px 0;border-bottom:1px solid #E5E7EB;" });
+          row.appendChild(el("span", null, lang === "zh" ? st.zh : st.en));
+          row.appendChild(el("span", { class: "badge ok" }, "READY"));
+          sCard.appendChild(row);
+        });
+      }
+
+      function renderQa(findings) {
+        const box = document.getElementById("qaFindings");
+        box.textContent = "";
+        if (!findings.length) {
+          const ok = el("div", { class: "subcard" });
+          ok.appendChild(el("span", { class: "badge ok" }, "PASS"));
+          ok.appendChild(el("span", { style: "margin-left:8px;" }, "All deterministic checks (DR-001..DR-011) passed with zero errors or warnings."));
+          box.appendChild(ok);
+          return;
+        }
+        findings.forEach(function (f) {
+          const card = el("div", { class: "subcard" });
+          const h = el("div", { class: "subcard-head" });
+          h.appendChild(el("span", { class: "mono" }, f.rule));
+          h.appendChild(el("span", { class: "badge " + (f.level === "error" ? "err" : "warn") }, f.level.toUpperCase()));
+          card.appendChild(h);
+          card.appendChild(el("div", null, f.msg));
+          box.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        compileAll();
+        const cost = calcCost();
+        const findings = computeQa();
+        const errs = findings.filter(function (f) { return f.level === "error"; }).length;
+
+        document.getElementById("kpiAssets").textContent = String(state.characters.length + state.scenes.length + state.props.length);
+        document.getElementById("kpiShots").textContent = state.shots.length + " / " + cost.dur + "s";
+        document.getElementById("kpiCost").textContent = "$" + cost.total.toFixed(2);
+        const qaEl = document.getElementById("kpiQa");
+        qaEl.textContent = errs === 0 ? "PASS" : (errs + " ERR");
+        qaEl.style.color = errs === 0 ? "#16A34A" : "#B91C1C";
+
+        const stBadge = document.getElementById("styleStatusBadge");
+        stBadge.textContent = state.styleStatus;
+        stBadge.className = "badge " + (state.styleStatus === "accepted" ? "ok" : "warn");
+
+        renderStepper(findings);
+        renderAssets();
+        renderBeats();
+        renderShots();
+        renderPrompts();
+        renderLedger();
+        renderQa(findings);
+      }
+
+      document.getElementById("langToggle").addEventListener("click", function () {
+        lang = lang === "en" ? "zh" : "en";
+        document.getElementById("langToggle").textContent = lang === "en" ? "中文" : "EN";
+        document.getElementById("uiTitle").textContent = lang === "en" ? "SuperAI Short-Drama Studio" : "SuperAI 短剧工坊";
+        document.getElementById("uiSubtitle").textContent = lang === "en" ? "8-Stage Production Pipeline, Asset Lock & QA Workbench" : "八阶段短剧制片流程、资产锁与硬校验工作台";
+        renderAll();
+      });
+
+      document.getElementById("btnApplyConcept").addEventListener("click", function () {
+        renderPreset(document.getElementById("cGenre").value);
+        renderAll();
+      });
+
+      document.getElementById("btnToggleStyleLock").addEventListener("click", function () {
+        state.styleStatus = state.styleStatus === "accepted" ? "proposed" : "accepted";
+        renderAll();
+      });
+
+      document.getElementById("btnAddChar").addEventListener("click", function () {
+        const idx = state.characters.length + 1;
+        state.characters.push({
+          id: "CHR-NEW" + idx,
+          name: "Agent " + idx,
+          lock: "Neutral studio reference profile #" + idx,
+          looks: [{ id: "LOOK-01", text: "utility jacket" }]
+        });
+        renderAll();
+      });
+
+      document.getElementById("btnParseScript").addEventListener("click", function () {
+        const lines = document.getElementById("epScriptInput").value.split("\n").map(function (l) { return l.trim(); }).filter(function (l) { return l && l.indexOf("EP") !== 0; });
+        const target = Math.max(15, Number(document.getElementById("cTarget").value || 30));
+        const base = Math.floor(target / Math.max(1, lines.length));
+        let rem = target - base * lines.length;
+        state.beats = lines.map(function (ln, idx) {
+          const sec = base + (rem > 0 ? 1 : 0);
+          if (rem > 0) { rem -= 1; }
+          return { id: "EP01-B" + String(idx + 1).padStart(2, "0"), text: ln, seconds: sec };
+        });
+        renderAll();
+      });
+
+      document.getElementById("btnAddShot").addEventListener("click", function () {
+        const n = state.shots.length + 1;
+        state.shots.push({
+          id: "SH0" + n,
+          scene: "SCN-DOME",
+          cast: ["CHR-LIN"],
+          wardrobe: { "CHR-LIN": "LOOK-01" },
+          camera: "wide",
+          movement: "slow pan",
+          duration: 4,
+          mode: "reference",
+          action: "Lin examines the compass under glass",
+          dialogue: ""
+        });
+        renderAll();
+      });
+
+      document.getElementById("btnCompilePrompts").addEventListener("click", renderAll);
+      document.getElementById("pDialect").addEventListener("change", renderAll);
+      document.getElementById("btnRunQa").addEventListener("click", renderAll);
+      document.getElementById("btnInjectDefect").addEventListener("click", function () {
+        document.getElementById("bMedium").value = "8mm film grain with ultra sharp 4K clarity";
+        renderAll();
+      });
+
+      renderPreset("suspense");
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

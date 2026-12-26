@@ -1,0 +1,32 @@
+{
+  "id": "superai-affective-mind",
+  "slug": "superai-affective-mind",
+  "name_en": "SuperAI Affective Mind",
+  "name_zh": "SuperAI 情感心智引擎",
+  "version": "1.0.0",
+  "category": "agi-architecture",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "affective-computing",
+    "mood-engine",
+    "hysteresis",
+    "encrypted-journal",
+    "taste-vault",
+    "情感心智",
+    "混合心情",
+    "迟滞切换",
+    "加密日记",
+    "审美原则库"
+  ],
+  "summary_en": "33-mood layered affective vector engine with calm-zero baseline, hysteresis switching, blended mood view, PBKDF2+SHA256-CTR+HMAC encrypted mood journal vault, taste principle store, and proactive check-in safety valves.",
+  "summary_zh": "内置 33 种三层情感向量与零基线平静衰减、迟滞切换、混合心情视图、PBKDF2+SHA256-CTR+HMAC 加密日记金库、跨会话审美原则库与主动开口安全阀。",
+  "homepage": "https://superai.fan/plugins/superai-affective-mind",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-affective-mind",
+  "zero_trust_verified": true
+}

@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SuperAI Cognitive Memory — Graph &amp; Flywheel Panel</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F9FAFB;
+      --border: #E5E7EB;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --accent: #16A34A;
+      --warn: #B45309;
+      --danger: #B91C1C;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 24px 32px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--ink);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--ink);
+    }
+    .dot-ok {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    button {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    button:hover { background: var(--surface); border-color: #CBD5E1; }
+    button.primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    button.primary:hover { background: #1E293B; }
+    button.accent {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    button.accent:hover { background: #15803D; }
+    button.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-value {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      letter-spacing: -0.02em;
+    }
+    .kpi-value.accent { color: var(--accent); }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .toolbar input[type="text"] {
+      flex: 1;
+      min-width: 150px;
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    textarea { min-height: 58px; resize: vertical; font-family: var(--font-mono); font-size: 11.5px; }
+    .graph-wrap {
+      background: var(--bg);
+      padding: 8px;
+      position: relative;
+    }
+    svg#graphSvg {
+      width: 100%;
+      height: 440px;
+      display: block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      display: inline-block;
+      background: #FFFFFF;
+    }
+    .swatch.verified { border-color: var(--accent); background: #DCFCE7; }
+    .swatch.doubted { border-style: dashed; border-color: var(--warn); }
+    .swatch.protected { background: var(--ink); }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .tab-btn {
+      border: none;
+      border-radius: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      padding: 10px 6px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--bg);
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+      font-weight: 600;
+    }
+    .tab-body { padding: 14px; display: none; }
+    .tab-body.active { display: block; }
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .meta-box {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 7px 9px;
+    }
+    .meta-box .k { font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+    .meta-box .v { font-size: 12px; font-family: var(--font-mono); margin-top: 2px; word-break: break-word; }
+    pre.md-preview {
+      margin: 8px 0 0;
+      padding: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: pre-wrap;
+      max-height: 170px;
+      overflow: auto;
+    }
+    .status-banner {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+    .status-banner.ok { border-color: #BBF7D0; background: #F0FDF4; color: #166534; }
+    .status-banner.deny { border-color: #FECACA; background: #FEF2F2; color: var(--danger); }
+    .status-banner.warn { border-color: #FDE68A; background: #FFFBEB; color: var(--warn); }
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      background: var(--surface);
+    }
+    .list-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .badge {
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .badge.accept { color: var(--accent); border-color: #86EFAC; background: #F0FDF4; }
+    .badge.reject { color: var(--danger); border-color: #FCA5A5; background: #FEF2F2; }
+    .badge.defer { color: var(--warn); border-color: #FCD34D; background: #FFFBEB; }
+    .checks { display: flex; gap: 10px; flex-wrap: wrap; }
+    .checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-transform: none;
+      font-weight: 500;
+      color: var(--ink);
+      margin: 0;
+    }
+    svg#sparkSvg {
+      width: 100%;
+      height: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .timeline {
+      margin-top: 16px;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 120px;
+      gap: 10px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      align-items: center;
+    }
+    .mono { font-family: var(--font-mono); }
+    .muted { color: var(--muted); }
+    @media (max-width: 980px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">CM</div>
+        <div>
+          <h1 id="uiTitle">SuperAI Cognitive Memory</h1>
+          <p id="uiSubtitle">Deterministic Cognitive Graph &amp; Knowledge Flywheel Console</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="pill"><span class="dot-ok"></span>Zero-Trust Local</span>
+        <span class="pill">v1.0.0</span>
+        <button id="langToggle" type="button">中文</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_nodes">Nodes</div>
+        <div class="kpi-value" id="kpiNodes">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_edges">Directed Edges</div>
+        <div class="kpi-value" id="kpiEdges">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_verified">Verified Ratio</div>
+        <div class="kpi-value accent" id="kpiVerified">0%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_blindspots">Blindspots</div>
+        <div class="kpi-value" id="kpiBlindspots">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_posture">Posture (d2D/dt2)</div>
+        <div class="kpi-value" id="kpiPosture">stable</div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title" data-i18n="graph_title">Cognitive Graph Topology</span>
+          <div class="row">
+            <button type="button" id="btnResetDemo" data-i18n="reset_demo">Reset Demo</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <input type="text" id="searchInput" placeholder="Search title, tag, or effective condition..." data-i18n-placeholder="search_ph">
+          <div class="row" id="layerFilters"></div>
+        </div>
+        <div class="graph-wrap">
+          <svg id="graphSvg" viewBox="0 0 760 440" role="img" aria-label="Cognitive Memory Graph"></svg>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch verified"></span><span data-i18n="lg_verified">Verified</span></span>
+          <span class="legend-item"><span class="swatch"></span><span data-i18n="lg_unverified">Unverified / Contextual</span></span>
+          <span class="legend-item"><span class="swatch doubted"></span><span data-i18n="lg_doubted">Doubted (Propagated)</span></span>
+          <span class="legend-item"><span class="swatch protected"></span><span data-i18n="lg_protected">Protected Self / Anchor</span></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="inspector" data-i18n="tab_inspect">Inspector</button>
+          <button type="button" class="tab-btn" data-tab="write" data-i18n="tab_write">Write</button>
+          <button type="button" class="tab-btn" data-tab="flywheel" data-i18n="tab_flywheel">Flywheel</button>
+          <button type="button" class="tab-btn" data-tab="reflect" data-i18n="tab_reflect">Reflect</button>
+        </div>
+
+        <div id="tab-inspector" class="tab-body active">
+          <div id="inspectorEmpty" class="muted">Select a node in the graph to inspect its six-element card.</div>
+          <div id="inspectorContent" style="display:none;">
+            <div class="meta-grid">
+              <div class="meta-box"><div class="k">ID</div><div class="v" id="insId"></div></div>
+              <div class="meta-box"><div class="k">Layer / State</div><div class="v" id="insLayer"></div></div>
+              <div class="meta-box"><div class="k">Effective Condition</div><div class="v" id="insEff"></div></div>
+              <div class="meta-box"><div class="k">Non-applicable</div><div class="v" id="insNeg"></div></div>
+            </div>
+            <div class="field">
+              <label data-i18n="lbl_verify_method">Verification Method</label>
+              <div id="insMethod" class="mono"></div>
+            </div>
+            <div class="row" style="margin-bottom:8px;">
+              <button type="button" class="accent" id="btnVerifyNode" data-i18n="btn_verify">Mark Verified</button>
+              <button type="button" id="btnDoubtNode" data-i18n="btn_doubt">Mark Doubted (Propagate)</button>
+              <button type="button" id="btnProtectNode" data-i18n="btn_protect">Toggle Protect</button>
+            </div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;">Markdown Card</label>
+            <pre class="md-preview" id="insMarkdown"></pre>
+          </div>
+        </div>
+
+        <div id="tab-write" class="tab-body">
+          <div class="field"><label>Node ID</label><input type="text" id="wId" value="kn-cache-policy"></div>
+          <div class="field"><label>Title</label><input type="text" id="wTitle" value="Budget-Packed Recall Window"></div>
+          <div class="meta-grid">
+            <div class="field">
+              <label>Layer</label>
+              <select id="wLayer">
+                <option value="contextual">contextual (tier 0)</option>
+                <option value="unresolved">unresolved (tier 0)</option>
+                <option value="knowledge" selected>knowledge (tier 1)</option>
+                <option value="structural">structural (tier 2)</option>
+                <option value="self">self (tier 3)</option>
+                <option value="anchor">anchor (tier 3)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Gate Mode</label>
+              <select id="wGate">
+                <option value="enforce" selected>enforce</option>
+                <option value="warn">warn</option>
+                <option value="off">off</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Author &amp; Reviewers (Anti-Self-Certification)</label>
+            <div class="checks">
+              <label><input type="checkbox" value="reflect" class="revChk" checked> reflect</label>
+              <label><input type="checkbox" value="verify" class="revChk"> verify</label>
+              <label><input type="checkbox" value="human" class="revChk"> human</label>
+              <label><input type="checkbox" value="agent" class="revChk"> agent (self)</label>
+            </div>
+          </div>
+          <div class="field"><label>Effective Condition</label><input type="text" id="wEff" value="Recall query with token budget"></div>
+          <div class="field"><label>Non-applicable Condition</label><input type="text" id="wNeg" value="Unbounded full archive dump"></div>
+          <div class="field"><label>Body</label><textarea id="wBody">Pack highest RRF-ranked memory nodes into budget_tokens with explicit verification metadata.</textarea></div>
+          <button type="button" class="primary" id="btnWriteNode" data-i18n="btn_write">Evaluate Gate &amp; Write</button>
+          <div id="writeStatus" class="status-banner" style="display:none;"></div>
+        </div>
+
+        <div id="tab-flywheel" class="tab-body">
+          <p class="muted" style="margin-top:0;" data-i18n="fw_desc">Run deterministic grounding &amp; negative-condition separation across queued observations.</p>
+          <div class="row" style="margin-bottom:10px;">
+            <button type="button" class="primary" id="btnRunFlywheel" data-i18n="btn_fw_run">Run Flywheel (Dry Run)</button>
+            <button type="button" class="accent" id="btnApplyFlywheel" data-i18n="btn_fw_apply">Promote Accepted</button>
+          </div>
+          <div id="flywheelResults"></div>
+        </div>
+
+        <div id="tab-reflect" class="tab-body">
+          <div class="row" style="margin-bottom:10px;">
+            <label style="font-size:11px;font-weight:600;color:var(--muted);">Depth</label>
+            <select id="rDepth" style="width:90px;">
+              <option value="1">1 pass</option>
+              <option value="2" selected>2 passes</option>
+              <option value="3">3 passes</option>
+            </select>
+            <button type="button" class="primary" id="btnRunReflect" data-i18n="btn_reflect">Run Reflection</button>
+          </div>
+          <svg id="sparkSvg" viewBox="0 0 360 76" role="img" aria-label="Information gap sparkline"></svg>
+          <div id="reflectOutput"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card timeline">
+      <div class="card-head">
+        <span class="card-title" data-i18n="timeline_title">Recent Cognitive Timeline</span>
+        <span class="muted mono" id="eventCount">0 events</span>
+      </div>
+      <div id="timelineList"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const I18N = {
+        en: {
+          title: "SuperAI Cognitive Memory",
+          subtitle: "Deterministic Cognitive Graph & Knowledge Flywheel Console",
+          toggle: "中文",
+          kpi_nodes: "Nodes",
+          kpi_edges: "Directed Edges",
+          kpi_verified: "Verified Ratio",
+          kpi_blindspots: "Blindspots",
+          kpi_posture: "Posture (d2D/dt2)",
+          graph_title: "Cognitive Graph Topology",
+          reset_demo: "Reset Demo",
+          search_ph: "Search title, tag, or effective condition...",
+          lg_verified: "Verified",
+          lg_unverified: "Unverified / Contextual",
+          lg_doubted: "Doubted (Propagated)",
+          lg_protected: "Protected Self / Anchor",
+          tab_inspect: "Inspector",
+          tab_write: "Write",
+          tab_flywheel: "Flywheel",
+          tab_reflect: "Reflect",
+          lbl_verify_method: "Verification Method",
+          btn_verify: "Mark Verified",
+          btn_doubt: "Mark Doubted (Propagate)",
+          btn_protect: "Toggle Protect",
+          btn_write: "Evaluate Gate & Write",
+          fw_desc: "Run deterministic grounding & negative-condition separation across queued observations.",
+          btn_fw_run: "Run Flywheel (Dry Run)",
+          btn_fw_apply: "Promote Accepted",
+          btn_reflect: "Run Reflection",
+          timeline_title: "Recent Cognitive Timeline"
+        },
+        zh: {
+          title: "SuperAI 认知记忆图谱",
+          subtitle: "确定性认知图谱与知识飞轮控制台",
+          toggle: "EN",
+          kpi_nodes: "记忆节点",
+          kpi_edges: "有向关系边",
+          kpi_verified: "已验证占比",
+          kpi_blindspots: "活跃盲区",
+          kpi_posture: "反思态势 (d2D/dt2)",
+          graph_title: "认知图谱拓扑",
+          reset_demo: "重置演示",
+          search_ph: "搜索标题、标签或生效条件...",
+          lg_verified: "已验证",
+          lg_unverified: "未验证 / 情景层",
+          lg_doubted: "存疑（依赖传播）",
+          lg_protected: "受保护 自我/锚点",
+          tab_inspect: "节点检查",
+          tab_write: "写入闸门",
+          tab_flywheel: "知识飞轮",
+          tab_reflect: "递归反思",
+          lbl_verify_method: "验证方式",
+          btn_verify: "标记已验证",
+          btn_doubt: "标记存疑（传播）",
+          btn_protect: "切换保护",
+          btn_write: "评估闸门并写入",
+          fw_desc: "对待固化观测候选执行确定性支撑度与负条件分离校验。",
+          btn_fw_run: "飞轮预检",
+          btn_fw_apply: "晋升通过项",
+          btn_reflect: "执行反思",
+          timeline_title: "近期认知时间轴"
+        }
+      };
+
+      const TIERS = { contextual: 0, unresolved: 0, knowledge: 1, structural: 2, self: 3, anchor: 3 };
+      const REQ_REV = { 0: [], 1: ["reflect"], 2: ["reflect", "verify"], 3: ["reflect", "verify", "human"] };
+      const LAYER_LIST = ["all", "anchor", "self", "structural", "knowledge", "contextual", "unresolved"];
+
+      let lang = "en";
+      let layerFilter = "all";
+      let searchTerm = "";
+      let selectedId = null;
+      let nodes = [];
+      let edges = [];
+      let gaps = [0.78, 0.62, 0.44, 0.35, 0.24, 0.18];
+      let timeline = [];
+
+      const flywheelQueue = [
+        {
+          id: "km-release-window",
+          title: "Weekly Release Window",
+          source: "Team release window is every Wednesday during maintenance hours. Avoid Friday emergency deployments.",
+          eff: "release window every Wednesday",
+          neg: "Friday emergency deployments",
+          promoted: false
+        },
+        {
+          id: "km-hallucinated-note",
+          title: "Ungrounded Endpoint Rule",
+          source: "Keep configuration declarative and versioned in git.",
+          eff: "rotate quantum cluster keys hourly",
+          neg: "manual console edits",
+          promoted: false
+        },
+        {
+          id: "km-conflict-card",
+          title: "Overlapping Condition Card",
+          source: "Run unit verification before promotion when tests exist.",
+          eff: "unit verification before promotion",
+          neg: "unit verification before promotion",
+          promoted: false
+        }
+      ];
+
+      function nowIso() {
+        return new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+      }
+
+      function seedDemo() {
+        nodes = [
+          { id: "anchor-core", title: "Honesty Anchor", layer: "anchor", state: "verified", protected: true, x: 110, y: 120, eff: "All memory operations", neg: "Silent fabrication", method: "Human adjudication", body: "Never fake committed status; preserve explicit provenance." },
+          { id: "self-role", title: "Self Identity", layer: "self", state: "verified", protected: true, x: 130, y: 290, eff: "Session start & reflection", neg: "Unreviewed persona drift", method: "Dual-unit + human check", body: "Maintain deterministic, auditable long-term memory identity." },
+          { id: "str-write-gate", title: "Layered Write Gate", layer: "structural", state: "verified", protected: false, x: 320, y: 110, eff: "Writes to tier >= 1", neg: "Tier-0 contextual notes", method: "Matrix test suite", body: "Enforce reflect, verify, and human review requirements per layer." },
+          { id: "str-trust-sm", title: "Trust State Machine", layer: "structural", state: "verified", protected: false, x: 320, y: 280, eff: "Dependency updates", neg: "Read-only recall", method: "Cycle-safe BFS check", body: "Propagate doubted state to downstream dependents on change." },
+          { id: "kn-bm25-rrf", title: "BM25 + RRF Recall", layer: "knowledge", state: "verified", protected: false, x: 520, y: 100, eff: "Bilingual memory query", neg: "Exact ID lookup", method: "Ranking regression test", body: "Fuse Okapi BM25 and tag overlap via Reciprocal Rank Fusion." },
+          { id: "kn-grounding", title: "Grounding Check", layer: "knowledge", state: "unverified", protected: false, x: 530, y: 245, eff: "Flywheel consolidation", neg: "Direct human anchor", method: "Substring ratio >= 0.5", body: "Verify candidate effective/non-applicable phrases appear in source text." },
+          { id: "ctx-session-01", title: "Session Note #42", layer: "contextual", state: "unverified", protected: false, x: 660, y: 165, eff: "Current debug sprint", neg: "Long-term contract", method: "Episodic log", body: "Observed higher recall precision when CJK bigrams are enabled." },
+          { id: "unres-gap-01", title: "Blindspot: Cold Start", layer: "unresolved", state: "doubted", protected: false, x: 640, y: 345, eff: "Empty graph queries", neg: "Populated workspace", method: "Needs grounded card", body: "Queries with zero nodes emit BLINDSPOT traces honestly." }
+        ];
+        edges = [
+          { from: "str-write-gate", to: "anchor-core", rel: "depends_on" },
+          { from: "str-trust-sm", to: "self-role", rel: "supports" },
+          { from: "kn-bm25-rrf", to: "str-write-gate", rel: "depends_on" },
+          { from: "kn-grounding", to: "str-trust-sm", rel: "depends_on" },
+          { from: "ctx-session-01", to: "kn-bm25-rrf", rel: "refines" },
+          { from: "unres-gap-01", to: "kn-grounding", rel: "contradicts" }
+        ];
+        gaps = [0.78, 0.62, 0.44, 0.35, 0.24, 0.18];
+        flywheelQueue.forEach(function (q) { q.promoted = false; });
+        timeline = nodes.slice(0, 5).map(function (n) {
+          return { ts: nowIso().slice(11, 19), msg: "Loaded " + n.id + " (" + n.layer + ")", tag: n.state };
+        });
+        selectedId = "str-trust-sm";
+      }
+
+      function el(tag, attrs, text) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+        }
+        if (text !== undefined) { node.textContent = text; }
+        return node;
+      }
+
+      function svgEl(tag, attrs, text) {
+        const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+        }
+        if (text !== undefined) { node.textContent = text; }
+        return node;
+      }
+
+      function logEvent(msg, tag) {
+        timeline.unshift({ ts: nowIso().slice(11, 19), msg: msg, tag: tag || "info" });
+        if (timeline.length > 14) { timeline.pop(); }
+      }
+
+      function computePosture() {
+        if (gaps.length < 3) { return "stable"; }
+        const n = gaps.length;
+        const d2 = (gaps[n - 1] - gaps[n - 2]) - (gaps[n - 2] - gaps[n - 3]);
+        if (d2 > 0.05) { return "avoiding"; }
+        if (d2 < -0.05) { return "approaching"; }
+        return "stable";
+      }
+
+      function updateKPIs() {
+        const verified = nodes.filter(function (n) { return n.state === "verified"; }).length;
+        const blindspots = nodes.filter(function (n) { return n.layer === "unresolved"; }).length;
+        document.getElementById("kpiNodes").textContent = String(nodes.length);
+        document.getElementById("kpiEdges").textContent = String(edges.length);
+        document.getElementById("kpiVerified").textContent = nodes.length ? Math.round((verified / nodes.length) * 100) + "%" : "0%";
+        document.getElementById("kpiBlindspots").textContent = String(blindspots);
+        document.getElementById("kpiPosture").textContent = computePosture();
+      }
+
+      function renderFilters() {
+        const box = document.getElementById("layerFilters");
+        box.textContent = "";
+        LAYER_LIST.forEach(function (ly) {
+          const b = el("button", { type: "button", class: ly === layerFilter ? "active" : "" }, ly);
+          b.addEventListener("click", function () {
+            layerFilter = ly;
+            renderFilters();
+            renderGraph();
+          });
+          box.appendChild(b);
+        });
+      }
+
+      function matchesFilter(n) {
+        if (layerFilter !== "all" && n.layer !== layerFilter) { return false; }
+        if (!searchTerm) { return true; }
+        const q = searchTerm.toLowerCase();
+        return (n.id + " " + n.title + " " + n.eff + " " + n.layer).toLowerCase().indexOf(q) !== -1;
+      }
+
+      function renderGraph() {
+        const svg = document.getElementById("graphSvg");
+        svg.textContent = "";
+
+        const defs = svgEl("defs");
+        const marker = svgEl("marker", { id: "arrow", viewBox: "0 0 10 10", refX: "22", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto-start-reverse" });
+        marker.appendChild(svgEl("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: "#94A3B8" }));
+        defs.appendChild(marker);
+        svg.appendChild(defs);
+
+        const byId = {};
+        nodes.forEach(function (n) { byId[n.id] = n; });
+
+        edges.forEach(function (e) {
+          const a = byId[e.from];
+          const b = byId[e.to];
+          if (!a || !b) { return; }
+          const dim = !matchesFilter(a) && !matchesFilter(b);
+          const isContra = e.rel === "contradicts";
+          svg.appendChild(svgEl("line", {
+            x1: String(a.x), y1: String(a.y), x2: String(b.x), y2: String(b.y),
+            stroke: isContra ? "#B91C1C" : "#94A3B8",
+            "stroke-width": isContra ? "1.6" : "1.2",
+            "stroke-dasharray": isContra ? "4 3" : "",
+            "marker-end": "url(#arrow)",
+            opacity: dim ? "0.2" : "0.9"
+          }));
+          const mx = (a.x + b.x) / 2;
+          const my = (a.y + b.y) / 2 - 4;
+          svg.appendChild(svgEl("text", {
+            x: String(mx), y: String(my),
+            "text-anchor": "middle", "font-size": "9.5", fill: "#64748B",
+            "font-family": "ui-monospace, monospace", opacity: dim ? "0.2" : "0.95"
+          }, e.rel));
+        });
+
+        nodes.forEach(function (n) {
+          const visible = matchesFilter(n);
+          const isSel = n.id === selectedId;
+          const g = svgEl("g", { transform: "translate(" + n.x + "," + n.y + ")", opacity: visible ? "1" : "0.25", style: "cursor:pointer;" });
+          let fill = "#FFFFFF";
+          let stroke = "#0F172A";
+          let dash = "";
+          if (n.protected) { fill = "#0F172A"; stroke = "#0F172A"; }
+          else if (n.state === "verified") { fill = "#F0FDF4"; stroke = "#16A34A"; }
+          else if (n.state === "doubted") { fill = "#FFFBEB"; stroke = "#B45309"; dash = "4 2"; }
+
+          if (isSel) {
+            g.appendChild(svgEl("circle", { r: "24", fill: "none", stroke: "#0F172A", "stroke-width": "1.5", "stroke-dasharray": "3 2" }));
+          }
+          g.appendChild(svgEl("circle", { r: "17", fill: fill, stroke: stroke, "stroke-width": isSel ? "2.4" : "1.8", "stroke-dasharray": dash }));
+          const shortLbl = n.layer.slice(0, 3).toUpperCase();
+          g.appendChild(svgEl("text", {
+            x: "0", y: "3.5", "text-anchor": "middle", "font-size": "8.5",
+            "font-weight": "700", "font-family": "ui-monospace, monospace",
+            fill: n.protected ? "#FFFFFF" : "#0F172A"
+          }, shortLbl));
+          g.appendChild(svgEl("text", {
+            x: "0", y: "30", "text-anchor": "middle", "font-size": "10.5",
+            "font-weight": isSel ? "700" : "500", fill: "#0F172A"
+          }, n.title));
+          g.addEventListener("click", function () {
+            selectedId = n.id;
+            renderGraph();
+            renderInspector();
+          });
+          svg.appendChild(g);
+        });
+      }
+
+      function toMarkdown(n) {
+        return [
+          "---",
+          "node_id: \"" + n.id + "\"",
+          "layer: \"" + n.layer + "\"",
+          "verification_state: \"" + n.state + "\"",
+          "protected: " + String(Boolean(n.protected)),
+          "---",
+          "# " + n.title,
+          "",
+          "## Effective Condition",
+          n.eff || "(unspecified)",
+          "",
+          "## Verification Method",
+          n.method || "(unspecified)",
+          "",
+          "## Non-applicable Condition",
+          n.neg || "(none)",
+          "",
+          "## Body",
+          n.body
+        ].join("\n");
+      }
+
+      function renderInspector() {
+        const n = nodes.find(function (x) { return x.id === selectedId; });
+        const empty = document.getElementById("inspectorEmpty");
+        const content = document.getElementById("inspectorContent");
+        if (!n) {
+          empty.style.display = "block";
+          content.style.display = "none";
+          return;
+        }
+        empty.style.display = "none";
+        content.style.display = "block";
+        document.getElementById("insId").textContent = n.id;
+        document.getElementById("insLayer").textContent = n.layer + " / " + n.state + (n.protected ? " [protected]" : "");
+        document.getElementById("insEff").textContent = n.eff || "-";
+        document.getElementById("insNeg").textContent = n.neg || "-";
+        document.getElementById("insMethod").textContent = n.method || "-";
+        document.getElementById("insMarkdown").textContent = toMarkdown(n);
+      }
+
+      function propagateDoubt(rootId) {
+        const visited = {};
+        visited[rootId] = true;
+        const queue = [rootId];
+        const marked = [];
+        while (queue.length) {
+          const cur = queue.shift();
+          edges.forEach(function (e) {
+            if (e.rel === "depends_on" && e.to === cur && !visited[e.from]) {
+              visited[e.from] = true;
+              const target = nodes.find(function (x) { return x.id === e.from; });
+              if (target && target.state !== "doubted") {
+                target.state = "doubted";
+                marked.push(target.id);
+              }
+              queue.push(e.from);
+            }
+          });
+        }
+        return marked;
+      }
+
+      function renderTimeline() {
+        const box = document.getElementById("timelineList");
+        box.textContent = "";
+        document.getElementById("eventCount").textContent = timeline.length + " events";
+        timeline.forEach(function (ev) {
+          const row = el("div", { class: "timeline-row" });
+          row.appendChild(el("span", { class: "mono muted" }, ev.ts));
+          row.appendChild(el("span", null, ev.msg));
+          row.appendChild(el("span", { class: "badge" }, ev.tag));
+          box.appendChild(row);
+        });
+      }
+
+      function evaluateFlywheel(applyNow) {
+        const box = document.getElementById("flywheelResults");
+        box.textContent = "";
+        flywheelQueue.forEach(function (item) {
+          const src = item.source.toLowerCase();
+          const eff = item.eff.toLowerCase();
+          const neg = item.neg.toLowerCase();
+          const effHit = src.indexOf(eff) !== -1 ? 1 : 0;
+          const negHit = src.indexOf(neg) !== -1 ? 1 : 0;
+          const score = (effHit + negHit) / 2;
+          let verdict = "ACCEPT";
+          let reason = "grounded_and_separated";
+          if (eff === neg) { verdict = "REJECT"; reason = "contradictory_conditions"; }
+          else if (score < 0.5) { verdict = "REJECT"; reason = "insufficient_grounding"; }
+
+          if (applyNow && verdict === "ACCEPT" && !item.promoted) {
+            item.promoted = true;
+            nodes.push({
+              id: item.id, title: item.title, layer: "knowledge", state: "verified",
+              protected: false, x: 420 + (nodes.length % 3) * 85, y: 180 + (nodes.length % 2) * 140,
+              eff: item.eff, neg: item.neg, method: "Flywheel grounding=1.0", body: item.source
+            });
+            logEvent("Flywheel promoted " + item.id, "ACCEPT");
+          }
+
+          const card = el("div", { class: "list-item" });
+          const head = el("div", { class: "list-item-head" });
+          head.appendChild(el("span", null, item.title + (item.promoted ? " (promoted)" : "")));
+          head.appendChild(el("span", { class: "badge " + verdict.toLowerCase() }, verdict));
+          card.appendChild(head);
+          card.appendChild(el("div", { class: "muted mono", style: "margin-top:4px;font-size:11px;" }, "grounding=" + score.toFixed(2) + " | " + reason));
+          box.appendChild(card);
+        });
+        if (applyNow) { refreshAll(); }
+      }
+
+      function renderSpark() {
+        const svg = document.getElementById("sparkSvg");
+        svg.textContent = "";
+        if (!gaps.length) { return; }
+        const pts = gaps.map(function (v, idx) {
+          const x = 16 + (idx / Math.max(1, gaps.length - 1)) * 328;
+          const y = 64 - Math.max(0, Math.min(1, v)) * 52;
+          return x.toFixed(1) + "," + y.toFixed(1);
+        }).join(" ");
+        svg.appendChild(svgEl("polyline", { fill: "none", stroke: "#0F172A", "stroke-width": "2", points: pts }));
+        gaps.forEach(function (v, idx) {
+          const x = 16 + (idx / Math.max(1, gaps.length - 1)) * 328;
+          const y = 64 - Math.max(0, Math.min(1, v)) * 52;
+          svg.appendChild(svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: "3", fill: idx === gaps.length - 1 ? "#16A34A" : "#0F172A" }));
+        });
+      }
+
+      function runReflection() {
+        const depth = Number(document.getElementById("rDepth").value || "2");
+        const doubted = nodes.filter(function (n) { return n.state === "doubted"; });
+        const unresolved = nodes.filter(function (n) { return n.layer === "unresolved"; });
+        const prot = nodes.filter(function (n) { return n.protected; });
+        const protOk = prot.filter(function (n) { return n.state === "verified"; }).length;
+        const posture = computePosture();
+
+        const box = document.getElementById("reflectOutput");
+        box.textContent = "";
+        const rows = [
+          { k: "Pass 1 · Dynamics", v: "posture=" + posture + ", samples=" + gaps.length + ", doubted=" + doubted.length }
+        ];
+        if (depth >= 2) {
+          rows.push({ k: "Pass 2 · Blindspots", v: "unresolved=" + unresolved.length + ", flywheel_pending=" + flywheelQueue.filter(function (q) { return !q.promoted; }).length });
+        }
+        if (depth >= 3) {
+          rows.push({ k: "Pass 3 · Self-Model", v: "protected=" + protOk + "/" + prot.length + " verified" });
+        }
+        rows.forEach(function (r) {
+          const item = el("div", { class: "list-item" });
+          item.appendChild(el("div", { class: "list-item-head" }, r.k));
+          item.appendChild(el("div", { class: "mono muted", style: "margin-top:3px;font-size:11px;" }, r.v));
+          box.appendChild(item);
+        });
+        logEvent("Reflection completed (depth=" + depth + ", posture=" + posture + ")", posture);
+        renderSpark();
+        refreshAll();
+      }
+
+      function applyLang() {
+        const dict = I18N[lang];
+        document.getElementById("uiTitle").textContent = dict.title;
+        document.getElementById("uiSubtitle").textContent = dict.subtitle;
+        document.getElementById("langToggle").textContent = dict.toggle;
+        document.querySelectorAll("[data-i18n]").forEach(function (node) {
+          const key = node.getAttribute("data-i18n");
+          if (dict[key]) { node.textContent = dict[key]; }
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach(function (node) {
+          const key = node.getAttribute("data-i18n-placeholder");
+          if (dict[key]) { node.setAttribute("placeholder", dict[key]); }
+        });
+      }
+
+      function refreshAll() {
+        updateKPIs();
+        renderFilters();
+        renderGraph();
+        renderInspector();
+        renderTimeline();
+        renderSpark();
+      }
+
+      document.getElementById("langToggle").addEventListener("click", function () {
+        lang = lang === "en" ? "zh" : "en";
+        applyLang();
+      });
+
+      document.getElementById("searchInput").addEventListener("input", function (e) {
+        searchTerm = e.target.value || "";
+        renderGraph();
+      });
+
+      document.getElementById("btnResetDemo").addEventListener("click", function () {
+        seedDemo();
+        refreshAll();
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+          document.querySelectorAll(".tab-body").forEach(function (p) { p.classList.remove("active"); });
+          btn.classList.add("active");
+          document.getElementById("tab-" + target).classList.add("active");
+        });
+      });
+
+      document.getElementById("btnVerifyNode").addEventListener("click", function () {
+        const n = nodes.find(function (x) { return x.id === selectedId; });
+        if (!n) { return; }
+        n.state = "verified";
+        gaps.push(Math.max(0.05, Number((gaps[gaps.length - 1] - 0.04).toFixed(2))));
+        logEvent("Verified " + n.id, "verified");
+        refreshAll();
+      });
+
+      document.getElementById("btnDoubtNode").addEventListener("click", function () {
+        const n = nodes.find(function (x) { return x.id === selectedId; });
+        if (!n) { return; }
+        n.state = "doubted";
+        const dep = propagateDoubt(n.id);
+        gaps.push(Math.min(0.98, Number((gaps[gaps.length - 1] + 0.14).toFixed(2))));
+        logEvent("Doubted " + n.id + " (propagated: " + (dep.join(", ") || "none") + ")", "doubted");
+        refreshAll();
+      });
+
+      document.getElementById("btnProtectNode").addEventListener("click", function () {
+        const n = nodes.find(function (x) { return x.id === selectedId; });
+        if (!n) { return; }
+        n.protected = !n.protected;
+        logEvent((n.protected ? "Protected " : "Unprotected ") + n.id, n.protected ? "protected" : "open");
+        refreshAll();
+      });
+
+      document.getElementById("btnWriteNode").addEventListener("click", function () {
+        const id = (document.getElementById("wId").value || "").trim();
+        const title = (document.getElementById("wTitle").value || id).trim();
+        const layer = document.getElementById("wLayer").value;
+        const mode = document.getElementById("wGate").value;
+        const eff = document.getElementById("wEff").value.trim();
+        const neg = document.getElementById("wNeg").value.trim();
+        const body = document.getElementById("wBody").value.trim();
+        const revs = [];
+        document.querySelectorAll(".revChk").forEach(function (c) { if (c.checked) { revs.push(c.value); } });
+
+        const banner = document.getElementById("writeStatus");
+        banner.style.display = "block";
+        banner.className = "status-banner";
+
+        const selfCert = revs.indexOf("agent") !== -1;
+        const req = REQ_REV[TIERS[layer]] || [];
+        const missing = req.filter(function (r) { return revs.indexOf(r) === -1; });
+
+        if (mode === "enforce" && selfCert) {
+          banner.classList.add("deny");
+          banner.textContent = "DENY [E_SELF_CERTIFY]: Author 'agent' cannot self-certify.";
+          logEvent("Write denied " + id + " (E_SELF_CERTIFY)", "deny");
+          renderTimeline();
+          return;
+        }
+        if (mode === "enforce" && missing.length) {
+          banner.classList.add("deny");
+          banner.textContent = "DENY [E_REVIEW_REQUIRED]: Missing reviewers: " + missing.join(", ");
+          logEvent("Write denied " + id + " (missing " + missing.join(",") + ")", "deny");
+          renderTimeline();
+          return;
+        }
+        if (!id) {
+          banner.classList.add("deny");
+          banner.textContent = "DENY [E_INVALID_INPUT]: Node ID is required.";
+          return;
+        }
+
+        const existing = nodes.find(function (x) { return x.id === id; });
+        if (existing) {
+          existing.title = title;
+          existing.layer = layer;
+          existing.eff = eff;
+          existing.neg = neg;
+          existing.body = body;
+        } else {
+          nodes.push({
+            id: id, title: title, layer: layer, state: "unverified",
+            protected: layer === "self" || layer === "anchor",
+            x: 220 + (nodes.length % 4) * 120, y: 80 + (nodes.length % 3) * 130,
+            eff: eff, neg: neg, method: "Reviewers: " + (revs.join(",") || "none"), body: body
+          });
+        }
+        selectedId = id;
+        const cls = (selfCert || missing.length) && mode === "warn" ? "warn" : "ok";
+        banner.classList.add(cls);
+        banner.textContent = (cls === "warn" ? "WARN" : "COMMITTED") + ": " + id + " -> layer=" + layer;
+        logEvent((cls === "warn" ? "Warn-committed " : "Committed ") + id, layer);
+        refreshAll();
+      });
+
+      document.getElementById("btnRunFlywheel").addEventListener("click", function () { evaluateFlywheel(false); });
+      document.getElementById("btnApplyFlywheel").addEventListener("click", function () { evaluateFlywheel(true); });
+      document.getElementById("btnRunReflect").addEventListener("click", runReflection);
+
+      seedDemo();
+      applyLang();
+      refreshAll();
+      evaluateFlywheel(false);
+    })();
+  </script>
+</body>
+</html>

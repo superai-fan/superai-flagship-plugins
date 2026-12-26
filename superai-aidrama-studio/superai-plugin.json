@@ -1,0 +1,32 @@
+{
+  "id": "superai-aidrama-studio",
+  "slug": "superai-aidrama-studio",
+  "name_en": "SuperAI Short-Drama Studio",
+  "name_zh": "SuperAI 短剧工坊",
+  "version": "1.0.0",
+  "category": "workflow-automation",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "short-drama",
+    "storyboard",
+    "script-pipeline",
+    "prompt-compiler",
+    "asset-consistency",
+    "production-qa",
+    "短剧工坊",
+    "分镜编排",
+    "提示词编译",
+    "制片质检"
+  ],
+  "summary_en": "Structured 8-stage AI short-drama studio workbench covering concept, story bible, locked assets and LOOKs, episodes, storyboards, multi-dialect prompt compilation, production ledger, and deterministic QA checks.",
+  "summary_zh": "结构化八阶段 AI 短剧制片工作台，覆盖构想、总纲、资产与造型锁、分集、分镜、多方言提示词编译、生产台账与确定性硬校验质检。",
+  "homepage": "https://superai.fan/plugins/superai-aidrama-studio",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-aidrama-studio",
+  "zero_trust_verified": true
+}

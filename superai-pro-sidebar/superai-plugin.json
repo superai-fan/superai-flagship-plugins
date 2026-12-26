@@ -1,0 +1,32 @@
+{
+  "id": "superai-pro-sidebar",
+  "slug": "superai-pro-sidebar",
+  "name_en": "SuperAI Pro Sidebar",
+  "name_zh": "SuperAI 增强侧边栏工作台",
+  "version": "1.0.0",
+  "category": "ui-enhancements",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "sidebar-workbench",
+    "file-tree",
+    "diff-viewer",
+    "side-chat",
+    "task-checklist",
+    "tab-registry",
+    "侧边栏工作台",
+    "代码差异",
+    "会话隔离",
+    "扩展注册表"
+  ],
+  "summary_en": "Per-conversation isolated enhanced sidebar workbench with virtual file tree, traversal-safe editor buffers, line-level diffs, task checklist, side-chat queue, extensible tab/viewer registry, and B&W UI.",
+  "summary_zh": "按会话隔离的增强型侧边栏工作台，集成虚拟文件树、防穿越编辑缓冲、行级差异对比、任务清单、侧聊队列、可扩展标签/预览器注册表及极简黑白界面。",
+  "homepage": "https://superai.fan/plugins/superai-pro-sidebar",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-pro-sidebar",
+  "zero_trust_verified": true
+}

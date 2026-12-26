@@ -1,0 +1,32 @@
+{
+  "id": "superai-persona-switcher",
+  "slug": "superai-persona-switcher",
+  "name_en": "SuperAI Persona Switcher",
+  "name_zh": "SuperAI 角色与风格切换器",
+  "version": "1.0.0",
+  "category": "identity-comms",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "persona-switcher",
+    "角色切换",
+    "speaking-style",
+    "语言风格",
+    "session-persona",
+    "会话人设",
+    "mascot-binding",
+    "吉祥物绑定",
+    "prompt-layer",
+    "提示词分层"
+  ],
+  "summary_en": "Mid-session persona and speaking-style switcher in pure Python stdlib that layers isolated per-session role prompts without altering tools, skills, or models, with explicit no-role opt-out, capability invariance checks, and a mascot binding studio.",
+  "summary_zh": "纯 Python 标准库实现的会话内角色与语言风格切换器，以独立提示词层按会话切换人设而不改动工具、技能与模型，支持显式无角色保护、能力不变性自检与吉祥物绑定工作台。",
+  "homepage": "https://superai.fan/plugins/superai-persona-switcher",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-persona-switcher",
+  "zero_trust_verified": true
+}

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SuperAI Voice Clone TTS Studio</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #16A34A;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  header {
+    padding: 12px 18px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  nav {
+    display: flex;
+    gap: 4px;
+    padding: 8px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex-wrap: wrap;
+  }
+  button, select, input, textarea {
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  button { padding: 5px 11px; cursor: pointer; }
+  button:hover { background: var(--surface); }
+  button.primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+  button.tab { border-color: transparent; color: var(--muted); }
+  button.tab.active { border-color: var(--border); background: var(--surface); color: var(--ink); font-weight: 600; }
+  select, input { padding: 5px 8px; }
+  textarea { width: 100%; min-height: 100px; padding: 8px; font-family: var(--mono); }
+  main { padding: 16px 18px; max-width: 1040px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    background: var(--bg);
+    margin-bottom: 10px;
+  }
+  .label { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: block; }
+  .badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: inline-block;
+  }
+  .badge.ok { border-color: var(--accent); color: var(--accent); }
+  .seg-box {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 7px 8px; text-align: left; }
+  th { color: var(--muted); background: var(--surface); font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot"></span> SuperAI Voice Clone TTS Studio <span class="badge ok">Dual-Mode</span></div>
+  <div class="controls">
+    <select id="modeSelect">
+      <option value="cloud_edge">Cloud Quick (Edge-compatible)</option>
+      <option value="local_gsv">Local Pro (GSV-Lite Clone)</option>
+    </select>
+    <label style="font-size:12px;display:flex;align-items:center;gap:4px;">
+      <input type="checkbox" id="offlineToggle" /> Offline Only
+    </label>
+  </div>
+</header>
+
+<nav id="navTabs"></nav>
+<main id="view"></main>
+
+<script>
+(function () {
+  "use strict";
+
+  const VOICES = [
+    { id: "zh-CN-XiaoxiaoNeural", name: "Xiaoxiao", provider: "cloud_edge", lang: "zh-CN", style: "warm-assistant", clone: false },
+    { id: "zh-CN-YunxiNeural", name: "Yunxi", provider: "cloud_edge", lang: "zh-CN", style: "clear-narration", clone: false },
+    { id: "en-US-AriaNeural", name: "Aria", provider: "cloud_edge", lang: "en-US", style: "conversational", clone: false },
+    { id: "local-narrator-zh", name: "Local Narrator ZH", provider: "local_gsv", lang: "zh-CN", style: "neutral-clone", clone: true },
+    { id: "local-calm-zh", name: "Local Calm ZH", provider: "local_gsv", lang: "zh-CN", style: "calm-clone", clone: true },
+    { id: "local-warm-en", name: "Local Warm EN", provider: "local_gsv", lang: "en-US", style: "warm-clone", clone: true }
+  ];
+
+  const CHECKLIST = [
+    { id: "c1", mode: "cloud_edge", title: "Select Cloud Quick mode and pick a voice preset", done: true },
+    { id: "l1", mode: "local_gsv", title: "Verify local Python 3.10+ environment", done: true },
+    { id: "l2", mode: "local_gsv", title: "Prepare 3s-15s mono WAV reference clip + transcript", done: false },
+    { id: "l3", mode: "local_gsv", title: "Pass reference-clip QA before cloning", done: false }
+  ];
+
+  const state = {
+    tab: "synth",
+    mode: "cloud_edge",
+    offlineOnly: false,
+    inputText: "## Hello\nVisit [SuperAI](https://superai.fan) for **clear** speech synthesis! 今天天气很好，适合朗读测试。",
+    emotion: "neutral",
+    speed: 1.0,
+    bargeIn: true,
+    autoRead: true,
+    queue: [
+      { id: "q-1", label: "Welcome segment", status: "ready", provider: "cloud_edge" }
+    ],
+    cache: [
+      { name: "tts-a1b2c3d4.mp3", size: "42 KB", provider: "cloud_edge" }
+    ],
+    refDuration: 8.5,
+    refRate: 32000,
+    refSnr: 22,
+    refTranscript: "示例参考文本，用于音色对齐。"
+  };
+
+  function el(tag, attrs, text) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (k === "class") node.className = attrs[k];
+        else if (k === "style") node.setAttribute("style", attrs[k]);
+        else node.setAttribute(k, attrs[k]);
+      });
+    }
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function cleanText(raw) {
+    return raw
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/^#{1,6}\s+/gm, "")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function splitSegs(text) {
+    if (!text) return [];
+    return text.split(/(?<=[。！？；;!?])/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+
+  function activeProvider() {
+    return state.offlineOnly ? "local_gsv" : state.mode;
+  }
+
+  function renderNav() {
+    const nav = document.getElementById("navTabs");
+    nav.textContent = "";
+    const tabs = [
+      ["synth", "Synthesize"],
+      ["voices", "Voice Presets"],
+      ["qa", "Reference QA"],
+      ["rules", "Auto-Read & Queue"],
+      ["setup", "Cache & Setup"]
+    ];
+    tabs.forEach(function (pair) {
+      const btn = el("button", { class: "tab" + (state.tab === pair[0] ? " active" : "") }, pair[1]);
+      btn.addEventListener("click", function () { state.tab = pair[0]; render(); });
+      nav.appendChild(btn);
+    });
+  }
+
+  function renderSynth(root) {
+    const card = el("div", { class: "card" });
+    card.appendChild(el("span", { class: "label" }, "Active Provider: " + activeProvider() + (state.offlineOnly ? " (enforced offline)" : "")));
+    const ta = el("textarea");
+    ta.value = state.inputText;
+    ta.addEventListener("input", function () { state.inputText = ta.value; });
+    card.appendChild(ta);
+
+    const row = el("div", { class: "controls", style: "margin-top:8px;" });
+    const emo = el("select");
+    ["neutral", "warm", "cheerful", "calm", "serious", "urgent"].forEach(function (e) {
+      const o = el("option", { value: e }, "Emotion: " + e);
+      if (state.emotion === e) o.selected = true;
+      emo.appendChild(o);
+    });
+    emo.addEventListener("change", function () { state.emotion = emo.value; });
+    row.appendChild(emo);
+
+    const sp = el("select");
+    [0.8, 1.0, 1.2, 1.5].forEach(function (v) {
+      const o = el("option", { value: String(v) }, "Speed: " + v + "x");
+      if (state.speed === v) o.selected = true;
+      sp.appendChild(o);
+    });
+    sp.addEventListener("change", function () { state.speed = Number(sp.value); });
+    row.appendChild(sp);
+
+    const btn = el("button", { class: "primary" }, "Clean & Plan Segments");
+    btn.addEventListener("click", function () {
+      const cleaned = cleanText(state.inputText);
+      const segs = splitSegs(cleaned);
+      state.queue.unshift({ id: "q-" + (state.queue.length + 1), label: segs.length + " segment(s) · " + state.emotion, status: "planned", provider: activeProvider() });
+      render();
+    });
+    row.appendChild(btn);
+    card.appendChild(row);
+    root.appendChild(card);
+
+    const cleaned = cleanText(state.inputText);
+    const segs = splitSegs(cleaned);
+    const out = el("div", { class: "card" });
+    out.appendChild(el("div", { style: "font-weight:600;margin-bottom:4px;" }, "Cleaned Preview (" + segs.length + " segment(s))"));
+    segs.forEach(function (seg, i) {
+      out.appendChild(el("div", { class: "seg-box" }, "#" + (i + 1) + "  " + seg));
+    });
+    root.appendChild(out);
+  }
+
+  function renderVoices(root) {
+    const tbl = el("table");
+    const h = el("tr");
+    ["ID", "Name", "Provider", "Language", "Style", "Cloneable"].forEach(function (c) { h.appendChild(el("th", null, c)); });
+    tbl.appendChild(h);
+    VOICES.forEach(function (v) {
+      const tr = el("tr");
+      tr.appendChild(el("td", { style: "font-family:var(--mono);" }, v.id));
+      tr.appendChild(el("td", null, v.name));
+      tr.appendChild(el("td", null, v.provider));
+      tr.appendChild(el("td", null, v.lang));
+      tr.appendChild(el("td", null, v.style));
+      tr.appendChild(el("td", null, v.clone ? "Yes" : "No"));
+      tbl.appendChild(tr);
+    });
+    const card = el("div", { class: "card" });
+    card.appendChild(tbl);
+    root.appendChild(card);
+  }
+
+  function renderQA(root) {
+    const card = el("div", { class: "card" });
+    const g = el("div", { class: "grid" });
+
+    function numField(lbl, val, cb) {
+      const w = el("div");
+      w.appendChild(el("label", { class: "label" }, lbl));
+      const inp = el("input", { type: "number", value: String(val), style: "width:100%;" });
+      inp.addEventListener("input", function () { cb(Number(inp.value)); renderQABadge(card); });
+      w.appendChild(inp);
+      return w;
+    }
+
+    g.appendChild(numField("Duration (sec, optimal 3-15)", state.refDuration, function (v) { state.refDuration = v; }));
+    g.appendChild(numField("Sample Rate (Hz, >=16000)", state.refRate, function (v) { state.refRate = v; }));
+    g.appendChild(numField("SNR (dB, >=15)", state.refSnr, function (v) { state.refSnr = v; }));
+    card.appendChild(g);
+
+    card.appendChild(el("label", { class: "label" }, "Reference Transcript"));
+    const trInp = el("input", { value: state.refTranscript, style: "width:100%;margin-bottom:10px;" });
+    trInp.addEventListener("input", function () { state.refTranscript = trInp.value; renderQABadge(card); });
+    card.appendChild(trInp);
+
+    card.appendChild(el("div", { id: "qaResult" }));
+    root.appendChild(card);
+    renderQABadge(card);
+  }
+
+  function renderQABadge(container) {
+    const box = container.querySelector("#qaResult");
+    if (!box) return;
+    box.textContent = "";
+    let score = 100;
+    const issues = [];
+    if (state.refDuration < 1 || state.refDuration > 30) { score -= 45; issues.push("Duration outside 1-30s"); }
+    else if (state.refDuration < 3 || state.refDuration > 15) { score -= 12; issues.push("Optimal range is 3-15s"); }
+    if (state.refRate < 16000) { score -= 30; issues.push("Sample rate below 16kHz"); }
+    if (state.refSnr < 15) { score -= 18; issues.push("Low SNR (<15dB)"); }
+    if (!state.refTranscript.trim()) { score -= 35; issues.push("Missing transcript"); }
+    score = Math.max(0, score);
+    const verdict = score >= 80 ? "PASS" : (score >= 55 ? "WARN" : "REJECT");
+    box.appendChild(el("span", { class: verdict === "PASS" ? "badge ok" : "badge" }, verdict + " · score " + score + "/100"));
+    if (issues.length) {
+      box.appendChild(el("div", { style: "color:var(--muted);margin-top:6px;" }, issues.join(" · ")));
+    }
+  }
+
+  function renderRules(root) {
+    const card = el("div", { class: "card" });
+    const c1 = el("label", { style: "display:block;margin-bottom:6px;" });
+    const chk1 = el("input", { type: "checkbox" }); chk1.checked = state.autoRead;
+    chk1.addEventListener("change", function () { state.autoRead = chk1.checked; });
+    c1.appendChild(chk1); c1.appendChild(document.createTextNode(" Enable Auto-Read for assistant messages"));
+    const c2 = el("label", { style: "display:block;" });
+    const chk2 = el("input", { type: "checkbox" }); chk2.checked = state.bargeIn;
+    chk2.addEventListener("change", function () { state.bargeIn = chk2.checked; });
+    c2.appendChild(chk2); c2.appendChild(document.createTextNode(" Allow Barge-In (new replies interrupt active playback)"));
+    card.appendChild(c1); card.appendChild(c2);
+    root.appendChild(card);
+
+    const qCard = el("div", { class: "card" });
+    qCard.appendChild(el("div", { style: "font-weight:600;margin-bottom:6px;" }, "Synthesis Queue"));
+    state.queue.forEach(function (q) {
+      qCard.appendChild(el("div", { class: "seg-box" }, q.id + " · " + q.provider + " · " + q.status + " — " + q.label));
+    });
+    root.appendChild(qCard);
+  }
+
+  function renderSetup(root) {
+    const cCard = el("div", { class: "card" });
+    cCard.appendChild(el("div", { style: "font-weight:600;margin-bottom:6px;" }, "LRU Audio Cache Index"));
+    state.cache.forEach(function (item) {
+      cCard.appendChild(el("div", { class: "seg-box" }, "/audio/" + item.name + " · " + item.size + " · " + item.provider));
+    });
+    root.appendChild(cCard);
+
+    const sCard = el("div", { class: "card" });
+    sCard.appendChild(el("div", { style: "font-weight:600;margin-bottom:6px;" }, "Setup Checklist"));
+    CHECKLIST.forEach(function (step) {
+      const row = el("label", { style: "display:flex;align-items:center;gap:6px;margin-bottom:6px;" });
+      const cb = el("input", { type: "checkbox" }); cb.checked = step.done;
+      cb.addEventListener("change", function () { step.done = cb.checked; });
+      row.appendChild(cb);
+      row.appendChild(el("span", null, "[" + step.mode + "] " + step.title));
+      sCard.appendChild(row);
+    });
+    root.appendChild(sCard);
+  }
+
+  function render() {
+    renderNav();
+    const root = document.getElementById("view");
+    root.textContent = "";
+    if (state.tab === "synth") renderSynth(root);
+    else if (state.tab === "voices") renderVoices(root);
+    else if (state.tab === "qa") renderQA(root);
+    else if (state.tab === "rules") renderRules(root);
+    else renderSetup(root);
+  }
+
+  document.getElementById("modeSelect").addEventListener("change", function (e) {
+    state.mode = e.target.value;
+    render();
+  });
+  document.getElementById("offlineToggle").addEventListener("change", function (e) {
+    state.offlineOnly = e.target.checked;
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "id": "superai-local-tts",
+  "slug": "superai-local-tts",
+  "name_en": "SuperAI Local TTS",
+  "name_zh": "SuperAI 本地语音合成桥",
+  "version": "1.0.0",
+  "category": "voice-audio",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "local-tts",
+    "text-to-speech",
+    "indextts",
+    "gpt-sovits",
+    "jsonl-worker",
+    "speech-queue",
+    "本地语音",
+    "语音合成",
+    "流式朗读",
+    "协议桥接"
+  ],
+  "summary_en": "Local AI TTS connector and protocol builder supporting universal HTTP/JSONL payloads, IndexTTS 2.5 and GPT-SoVITS launcher profile validation, natural sentence chunking, and deduplicated playback queue scheduling.",
+  "summary_zh": "面向本地语音合成引擎的零信任连接器与协议引擎：支持通用 HTTP/JSONL 报文构建、IndexTTS 2.5 与 GPT-SoVITS 启动配置校验、自然分句与去重播放队列调度。",
+  "homepage": "https://superai.fan/plugins/superai-local-tts",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-local-tts",
+  "zero_trust_verified": true
+}

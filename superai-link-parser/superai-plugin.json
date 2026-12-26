@@ -1,0 +1,32 @@
+{
+  "id": "superai-link-parser",
+  "slug": "superai-link-parser",
+  "name_en": "SuperAI Link Parser",
+  "name_zh": "SuperAI 分享链接解析器",
+  "version": "1.0.0",
+  "category": "browser-web",
+  "execution_mode": "cloud_mcp",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "link parser",
+    "链接解析",
+    "share link",
+    "分享链接",
+    "opengraph",
+    "json-ld",
+    "ssrf guard",
+    "tracking stripper",
+    "去追踪参数",
+    "media card"
+  ],
+  "summary_en": "Offline multi-platform share-link extractor and resolver with tracking-param stripping, SSRF-safe URL validation, OpenGraph/JSON-LD metadata extraction, normalized media-card envelopes, and mockable fetcher hooks.",
+  "summary_zh": "离线多平台分享链接提取与解析引擎，支持追踪参数清洗、SSRF 安全校验、OpenGraph/JSON-LD 元数据提取、标准化媒体卡片输出与可注入 Fetcher 钩子。",
+  "homepage": "https://superai.fan/plugins/superai-link-parser",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-link-parser",
+  "zero_trust_verified": true
+}

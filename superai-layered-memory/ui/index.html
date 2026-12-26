@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SuperAI Layered Memory · Console</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #16A34A;
+    --danger: #B91C1C;
+    --radius: 10px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .title-block h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .title-block p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    font-family: var(--mono);
+  }
+  .badge.ok {
+    color: var(--accent);
+    border-color: #BBF7D0;
+    background: #F0FDF4;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+  }
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .metric .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .metric .value {
+    margin-top: 4px;
+    font-size: 22px;
+    font-weight: 700;
+    font-family: var(--mono);
+    color: var(--ink);
+  }
+  .metric .value.accent { color: var(--accent); }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    appearance: none;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tab.active {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .card-white {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  label.field {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 12px 0 4px;
+    color: var(--ink);
+  }
+  select, input[type="text"], textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: var(--sans);
+  }
+  textarea { min-height: 82px; resize: vertical; }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    margin-top: 8px;
+    cursor: pointer;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #FFFFFF;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn.secondary {
+    background: var(--bg);
+    color: var(--ink);
+    border-color: var(--border);
+  }
+  .btn.small {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .bar-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: #E5E7EB;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.2s ease;
+  }
+  .list-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .entry-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .entry-title {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .entry-body {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .entry-meta {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .chip {
+    appearance: none;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #FFFFFF;
+  }
+  pre.code-box {
+    margin: 10px 0 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 12px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .score-line {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .score-up { color: var(--accent); }
+  .score-down { color: var(--danger); }
+  .notice {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  footer {
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  @media (max-width: 820px) {
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <h1>SuperAI Layered Memory <span style="font-weight:400;color:#64748B;">· 分层记忆</span></h1>
+      <p>Composable Context Views · Four-Layer Memory · Self-Evolving Skill Backtests (Zero-Dependency Local Demo)</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="badge">v1.0.0</span>
+      <span class="badge ok">ZERO-TRUST READY</span>
+    </div>
+  </header>
+
+  <section class="metrics">
+    <div class="metric">
+      <div class="label">Active Entries</div>
+      <div class="value" id="m-total">0</div>
+    </div>
+    <div class="metric">
+      <div class="label">View Budget Used</div>
+      <div class="value accent" id="m-budget">0%</div>
+    </div>
+    <div class="metric">
+      <div class="label">Routes / Actions</div>
+      <div class="value" id="m-ra">0 / 0</div>
+    </div>
+    <div class="metric">
+      <div class="label">Skill Backtest</div>
+      <div class="value accent" id="m-skill">--</div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="composer">Context View Composer</button>
+    <button class="tab" data-tab="layers">Memory Layers</button>
+    <button class="tab" data-tab="skills">Skill Evolution</button>
+  </nav>
+
+  <section id="panel-composer" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Compose Strategy</h2>
+        <label class="field" for="strategy-select">Main Strategy</label>
+        <select id="strategy-select">
+          <option value="layered">layered (resident working + on-demand rest)</option>
+          <option value="general">general (shared budget across all layers)</option>
+          <option value="light_context">light_context (compact ceiling &lt;= 900 chars)</option>
+          <option value="scoped">scoped (explicit ordered subset)</option>
+        </select>
+
+        <div id="scoped-controls" style="display:none;margin-top:8px;">
+          <label class="field">Selected Layers (scoped)</label>
+          <label class="check-row"><input type="checkbox" class="scope-layer" value="working" checked /> working</label>
+          <label class="check-row"><input type="checkbox" class="scope-layer" value="episodic" /> episodic</label>
+          <label class="check-row"><input type="checkbox" class="scope-layer" value="semantic" checked /> semantic</label>
+          <label class="check-row"><input type="checkbox" class="scope-layer" value="procedural" /> procedural</label>
+        </div>
+
+        <label class="field" for="budget-range">Projection Character Budget: <span id="budget-label" style="font-family:var(--mono);">1200</span></label>
+        <input id="budget-range" type="range" min="180" max="2400" step="60" value="1200" style="width:100%;" />
+
+        <label class="field">Extension Slots</label>
+        <label class="check-row"><input type="checkbox" id="ext-capture" checked /> auto_capture (write guidance)</label>
+        <label class="check-row"><input type="checkbox" id="ext-cap" /> budget_cap (ceiling 480 chars)</label>
+
+        <div class="row-actions">
+          <button class="btn" id="btn-compose">Recompose View</button>
+        </div>
+        <p class="notice" id="view-explanation"></p>
+      </div>
+
+      <div class="card">
+        <div class="entry-head">
+          <h2 style="margin:0;">Immutable Context View Preview</h2>
+          <span class="badge" id="view-digest">digest: --</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="budget-bar" style="width:0%;"></div></div>
+        <div class="entry-meta" id="view-summary-meta"></div>
+
+        <label class="field">Resident Projection Fragments</label>
+        <div id="view-projections" class="list-stack"></div>
+
+        <label class="field">Offered On-Demand Routes &amp; Write Actions</label>
+        <div id="view-offers" class="chip-row"></div>
+
+        <label class="field">Canonical View Payload (JSON)</label>
+        <pre class="code-box" id="view-json"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-layers" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Store Memory Entry</h2>
+        <label class="field" for="entry-layer">Layer</label>
+        <select id="entry-layer">
+          <option value="working">working (工作记忆)</option>
+          <option value="episodic">episodic (情景记忆)</option>
+          <option value="semantic" selected>semantic (语义记忆)</option>
+          <option value="procedural">procedural (程序记忆)</option>
+        </select>
+
+        <label class="field" for="entry-title">Title</label>
+        <input id="entry-title" type="text" placeholder="e.g. Response Style" />
+
+        <label class="field" for="entry-content">Content (secrets auto-redacted)</label>
+        <textarea id="entry-content" placeholder="Enter fact, preference, decision, or procedure..."></textarea>
+
+        <label class="field" for="entry-tags">Tags (comma separated)</label>
+        <input id="entry-tags" type="text" placeholder="architecture, recall, workflow" />
+
+        <div class="row-actions">
+          <button class="btn" id="btn-add-entry">Store Entry</button>
+        </div>
+        <p class="notice" id="store-feedback"></p>
+      </div>
+
+      <div class="card">
+        <div class="entry-head">
+          <h2 style="margin:0;">Layer Inventory &amp; Search</h2>
+          <input id="search-input" type="text" placeholder="Search title, content, tags..." style="max-width:240px;" />
+        </div>
+        <div class="chip-row" id="layer-filters">
+          <button class="chip active" data-layer="all">all</button>
+          <button class="chip" data-layer="working">working</button>
+          <button class="chip" data-layer="episodic">episodic</button>
+          <button class="chip" data-layer="semantic">semantic</button>
+          <button class="chip" data-layer="procedural">procedural</button>
+        </div>
+        <div class="list-stack" id="entries-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-skills" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Turn Review Signals</h2>
+        <p class="notice" style="margin-top:0;">Simulated scan of recent turns for corrections, failures, and reusable steps.</p>
+        <div class="list-stack" id="review-signals"></div>
+        <div class="row-actions">
+          <button class="btn secondary" id="btn-run-review">Scan Sample Turns</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="entry-head">
+          <h2 style="margin:0;">Skill Draft &amp; Backtest Gate</h2>
+          <span class="badge" id="skill-version-badge">v1</span>
+        </div>
+        <label class="field" for="skill-draft-text">Draft Instructions (release-checklist)</label>
+        <textarea id="skill-draft-text" style="min-height:110px;"></textarea>
+        <div class="row-actions">
+          <button class="btn" id="btn-backtest">Run Backtest</button>
+          <button class="btn secondary" id="btn-adopt" disabled>Adopt Draft</button>
+        </div>
+        <div id="backtest-result" class="card-white" style="margin-top:12px;"></div>
+        <p class="notice" id="skill-feedback"></p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>SuperAI Layered Memory · MIT License (Copyright 2026 SuperAI Open-Source Community)</span>
+    <span>Pure client-side preview · Zero external requests</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var LAYERS = ["working", "episodic", "semantic", "procedural"];
+  var state = {
+    seq: 5,
+    filterLayer: "all",
+    searchQuery: "",
+    entries: [
+      {
+        id: "wrk-0001",
+        layer: "working",
+        title: "Communication Preference",
+        content: "Respond concisely with bullet summaries and verifiable steps.",
+        tags: ["preference", "style"],
+        importance: 0.95
+      },
+      {
+        id: "wrk-0002",
+        layer: "working",
+        title: "Budget Discipline",
+        content: "Keep resident context compact and retrieve long-term evidence only on demand.",
+        tags: ["budget", "context"],
+        importance: 0.88
+      },
+      {
+        id: "epi-0003",
+        layer: "episodic",
+        title: "Release Freeze Decision",
+        content: "Team agreed to run zero-trust static audit and unit tests prior to tagging v1.0.0.",
+        tags: ["decision", "release"],
+        importance: 0.78
+      },
+      {
+        id: "sem-0004",
+        layer: "semantic",
+        title: "Context View Contract",
+        content: "Each turn pins an immutable Context View containing fragments, routes, action offers, and a SHA-256 digest.",
+        tags: ["architecture", "view"],
+        importance: 0.90
+      },
+      {
+        id: "prc-0005",
+        layer: "procedural",
+        title: "release-checklist",
+        content: "Run pytest and review release notes before publishing.",
+        tags: ["skill", "release"],
+        importance: 0.84
+      }
+    ],
+    sampleTurns: [
+      { role: "user", text: "From now on always run zero-trust audit before tagging a release." },
+      { role: "assistant", text: "Understood. Previous step hit a timeout when skipping dry-run check." },
+      { role: "user", text: "Turn this into a reusable checklist: pytest, audit, changelog, tag." }
+    ],
+    skill: {
+      name: "release-checklist",
+      version: 1,
+      current: "Run pytest and review release notes before publishing.",
+      draft: "Step 1: run pytest. Step 2: run zero-trust audit. Step 3: update changelog and dry-run before tag.",
+      lastBacktest: null,
+      cases: [
+        { name: "mentions pytest", mustInclude: ["pytest"] },
+        { name: "mentions audit", mustInclude: ["audit"] },
+        { name: "mentions changelog", mustInclude: ["changelog"] }
+      ]
+    }
+  };
+
+  function el(tag, attrs, text) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (key) {
+        if (key === "className") { node.className = attrs[key]; }
+        else { node.setAttribute(key, attrs[key]); }
+      });
+    }
+    if (typeof text === "string") { node.textContent = text; }
+    return node;
+  }
+
+  function clearNode(node) {
+    while (node.firstChild) { node.removeChild(node.firstChild); }
+  }
+
+  function redactSecrets(text) {
+    var pattern = /\b(api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|password|bearer)\b(\s*[:=]\s*|\s+)['"]?([A-Za-z0-9._\-+/=]{12,})['"]?/gi;
+    var count = 0;
+    var output = text.replace(pattern, function (_, key, sep) {
+      count += 1;
+      return key + sep + "[REDACTED]";
+    });
+    return { text: output, count: count };
+  }
+
+  function shortHash(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i += 1) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return ("00000000" + (h >>> 0).toString(16)).slice(-8);
+  }
+
+  function composeView() {
+    var strategy = document.getElementById("strategy-select").value;
+    var budget = parseInt(document.getElementById("budget-range").value, 10) || 1200;
+    var extCapture = document.getElementById("ext-capture").checked;
+    var extCap = document.getElementById("ext-cap").checked;
+    document.getElementById("budget-label").textContent = String(budget);
+    document.getElementById("scoped-controls").style.display = strategy === "scoped" ? "block" : "none";
+
+    var selectedLayers = LAYERS.slice();
+    var residentLayers = ["working"];
+    var writableLayers = LAYERS.slice();
+    var maxRoutes = 6;
+    var explanation = "Layered strategy keeps working memory resident and exposes remaining layers on demand.";
+
+    if (strategy === "general") {
+      residentLayers = LAYERS.slice();
+      explanation = "General strategy distributes the shared character budget across all four layers.";
+    } else if (strategy === "light_context") {
+      selectedLayers = ["working", "semantic"];
+      residentLayers = ["working"];
+      writableLayers = ["working"];
+      budget = Math.min(budget, 900);
+      maxRoutes = 2;
+      explanation = "Light context enforces a compact ceiling prioritizing working memory.";
+    } else if (strategy === "scoped") {
+      var checked = Array.prototype.slice.call(document.querySelectorAll(".scope-layer:checked"))
+        .map(function (n) { return n.value; });
+      selectedLayers = checked.length ? checked : ["working"];
+      residentLayers = [selectedLayers[0]];
+      writableLayers = selectedLayers.slice();
+      explanation = "Scoped strategy restricts composition to ordered layers: " + selectedLayers.join(", ") + ".";
+    }
+
+    if (extCap) { budget = Math.min(budget, 480); }
+
+    var perLayerCap = Math.max(120, Math.floor(budget / Math.max(1, residentLayers.length)));
+    var projections = [];
+    var usedChars = 0;
+
+    residentLayers.forEach(function (layer) {
+      var items = state.entries.filter(function (e) { return e.layer === layer; })
+        .sort(function (a, b) { return b.importance - a.importance; });
+      var lines = [];
+      var layerUsed = 0;
+      items.forEach(function (item) {
+        var line = "- " + item.title + ": " + item.content;
+        if (layerUsed + line.length > perLayerCap && lines.length > 0) { return; }
+        if (line.length > perLayerCap) { line = line.slice(0, perLayerCap - 3) + "..."; }
+        lines.push(line);
+        layerUsed += line.length;
+      });
+      if (lines.length) {
+        var text = lines.join("\n");
+        usedChars += text.length;
+        projections.push({ layer: layer, mode: "resident", item_count: lines.length, text: text });
+      }
+    });
+
+    var routes = selectedLayers.slice(0, maxRoutes).map(function (layer) {
+      return { id: "route." + layer + ".recall", mode: residentLayers.indexOf(layer) >= 0 ? "resident+search" : "on_demand" };
+    });
+    var actions = writableLayers.map(function (layer) {
+      return { id: "action." + layer + ".store", capability: "write" };
+    });
+
+    var payload = {
+      strategy: strategy,
+      immutable: true,
+      budget: { used_chars: usedChars, max_chars: budget },
+      extensions: []
+        .concat(extCapture ? ["auto_capture"] : [])
+        .concat(extCap ? ["budget_cap"] : []),
+      projection: projections,
+      routes: routes,
+      action_offers: actions
+    };
+    var digest = shortHash(JSON.stringify(payload));
+    payload.digest = digest;
+
+    var pct = Math.min(100, Math.round((usedChars / Math.max(1, budget)) * 100));
+    document.getElementById("m-total").textContent = String(state.entries.length);
+    document.getElementById("m-budget").textContent = pct + "%";
+    document.getElementById("m-ra").textContent = routes.length + " / " + actions.length;
+    document.getElementById("view-digest").textContent = "digest: " + digest;
+    document.getElementById("budget-bar").style.width = pct + "%";
+    document.getElementById("view-explanation").textContent = explanation;
+    document.getElementById("view-summary-meta").textContent =
+      "chars: " + usedChars + " / " + budget + "  |  resident: " + residentLayers.join(", ") +
+      (payload.extensions.length ? "  |  ext: " + payload.extensions.join(", ") : "");
+
+    var projBox = document.getElementById("view-projections");
+    clearNode(projBox);
+    if (!projections.length) {
+      projBox.appendChild(el("div", { className: "card-white" }, "No resident entries matched the active layers."));
+    } else {
+      projections.forEach(function (frag) {
+        var card = el("div", { className: "card-white" });
+        var head = el("div", { className: "entry-head" });
+        head.appendChild(el("span", { className: "entry-title" }, frag.layer + " (" + frag.item_count + ")"));
+        head.appendChild(el("span", { className: "badge" }, frag.mode));
+        card.appendChild(head);
+        card.appendChild(el("pre", { className: "code-box", style: "margin-top:6px;" }, frag.text));
+        projBox.appendChild(card);
+      });
+    }
+
+    var offersBox = document.getElementById("view-offers");
+    clearNode(offersBox);
+    routes.forEach(function (r) { offersBox.appendChild(el("span", { className: "badge" }, r.id)); });
+    actions.forEach(function (a) { offersBox.appendChild(el("span", { className: "badge ok" }, a.id)); });
+
+    document.getElementById("view-json").textContent = JSON.stringify(payload, null, 2);
+  }
+
+  function renderEntries() {
+    var list = document.getElementById("entries-list");
+    clearNode(list);
+    var q = state.searchQuery.trim().toLowerCase();
+    var filtered = state.entries.filter(function (e) {
+      if (state.filterLayer !== "all" && e.layer !== state.filterLayer) { return false; }
+      if (!q) { return true; }
+      return (e.title + " " + e.content + " " + e.tags.join(" ")).toLowerCase().indexOf(q) >= 0;
+    });
+    if (!filtered.length) {
+      list.appendChild(el("div", { className: "card-white" }, "No matching memory entries."));
+      return;
+    }
+    filtered.forEach(function (item) {
+      var card = el("div", { className: "card-white" });
+      var head = el("div", { className: "entry-head" });
+      head.appendChild(el("span", { className: "entry-title" }, item.title));
+      var right = el("div", { style: "display:flex;gap:6px;align-items:center;" });
+      right.appendChild(el("span", { className: "badge" }, item.layer));
+      var del = el("button", { className: "btn secondary small" }, "Remove");
+      del.addEventListener("click", function () {
+        state.entries = state.entries.filter(function (x) { return x.id !== item.id; });
+        renderEntries();
+        composeView();
+      });
+      right.appendChild(del);
+      head.appendChild(right);
+      card.appendChild(head);
+      card.appendChild(el("p", { className: "entry-body" }, item.content));
+      card.appendChild(el("div", { className: "entry-meta" },
+        "id:" + item.id + "  importance:" + item.importance.toFixed(2) +
+        (item.tags.length ? "  tags:" + item.tags.join(",") : "")
+      ));
+      list.appendChild(card);
+    });
+  }
+
+  function renderTurnSignals() {
+    var box = document.getElementById("review-signals");
+    clearNode(box);
+    state.sampleTurns.forEach(function (t, idx) {
+      var lower = t.text.toLowerCase();
+      var signals = [];
+      if (lower.indexOf("from now on") >= 0 || lower.indexOf("always") >= 0) { signals.push("correction"); }
+      if (lower.indexOf("timeout") >= 0 || lower.indexOf("error") >= 0) { signals.push("tool_failure"); }
+      if (lower.indexOf("checklist") >= 0 || lower.indexOf("step") >= 0) { signals.push("reusable_procedure"); }
+      var card = el("div", { className: "card-white" });
+      var head = el("div", { className: "entry-head" });
+      head.appendChild(el("span", { className: "entry-title" }, "Turn #" + idx + " (" + t.role + ")"));
+      head.appendChild(el("span", { className: signals.length ? "badge ok" : "badge" }, signals.join(", ") || "info"));
+      card.appendChild(head);
+      card.appendChild(el("p", { className: "entry-body" }, t.text));
+      box.appendChild(card);
+    });
+  }
+
+  function scoreSkill(text) {
+    var lower = text.toLowerCase();
+    var passed = 0;
+    var details = state.skill.cases.map(function (c) {
+      var ok = c.mustInclude.every(function (kw) { return lower.indexOf(kw) >= 0; });
+      if (ok) { passed += 1; }
+      return { name: c.name, ok: ok };
+    });
+    return { score: Math.round((passed / state.skill.cases.length) * 100), passed: passed, total: state.skill.cases.length, details: details };
+  }
+
+  function runBacktest() {
+    var draft = document.getElementById("skill-draft-text").value.trim();
+    var curEval = scoreSkill(state.skill.current);
+    var drfEval = scoreSkill(draft);
+    var delta = drfEval.score - curEval.score;
+    state.skill.draft = draft;
+    state.skill.lastBacktest = { cur: curEval, drf: drfEval, delta: delta };
+
+    var box = document.getElementById("backtest-result");
+    clearNode(box);
+    var line = el("div", { className: "score-line" });
+    line.textContent = "Current " + curEval.score + " -> Draft " + drfEval.score + " ";
+    line.appendChild(el("span", { className: delta >= 0 ? "score-up" : "score-down" }, (delta >= 0 ? "+" : "") + delta));
+    box.appendChild(line);
+
+    var detailRow = el("div", { className: "chip-row", style: "margin-top:8px;margin-bottom:0;" });
+    drfEval.details.forEach(function (d) {
+      detailRow.appendChild(el("span", { className: d.ok ? "badge ok" : "badge" }, (d.ok ? "PASS " : "MISS ") + d.name));
+    });
+    box.appendChild(detailRow);
+
+    document.getElementById("m-skill").textContent = drfEval.score + "%";
+    document.getElementById("btn-adopt").disabled = delta < 0;
+    document.getElementById("skill-feedback").textContent = delta < 0
+      ? "Adoption blocked: draft regressed relative to active version."
+      : "Backtest passed without regression. Ready to adopt.";
+  }
+
+  document.querySelectorAll(".tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+      document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("panel-" + btn.getAttribute("data-tab")).classList.add("active");
+    });
+  });
+
+  document.getElementById("btn-compose").addEventListener("click", composeView);
+  document.getElementById("strategy-select").addEventListener("change", composeView);
+  document.getElementById("budget-range").addEventListener("input", composeView);
+  document.getElementById("ext-capture").addEventListener("change", composeView);
+  document.getElementById("ext-cap").addEventListener("change", composeView);
+  document.querySelectorAll(".scope-layer").forEach(function (cb) { cb.addEventListener("change", composeView); });
+
+  document.getElementById("btn-add-entry").addEventListener("click", function () {
+    var layer = document.getElementById("entry-layer").value;
+    var titleRaw = document.getElementById("entry-title").value.trim();
+    var contentRaw = document.getElementById("entry-content").value.trim();
+    if (!contentRaw) {
+      document.getElementById("store-feedback").textContent = "Content is required.";
+      return;
+    }
+    var red = redactSecrets(contentRaw);
+    var tags = document.getElementById("entry-tags").value
+      .split(",").map(function (t) { return t.trim().toLowerCase(); }).filter(Boolean);
+    state.seq += 1;
+    state.entries.unshift({
+      id: layer.slice(0, 3) + "-" + String(state.seq).padStart(4, "0"),
+      layer: layer,
+      title: titleRaw || red.text.slice(0, 42),
+      content: red.text,
+      tags: tags,
+      importance: 0.80
+    });
+    document.getElementById("entry-title").value = "";
+    document.getElementById("entry-content").value = "";
+    document.getElementById("entry-tags").value = "";
+    document.getElementById("store-feedback").textContent =
+      "Stored in " + layer + (red.count ? " (" + red.count + " secret redacted)." : ".");
+    renderEntries();
+    composeView();
+  });
+
+  document.getElementById("search-input").addEventListener("input", function (ev) {
+    state.searchQuery = ev.target.value;
+    renderEntries();
+  });
+
+  document.querySelectorAll("#layer-filters .chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      document.querySelectorAll("#layer-filters .chip").forEach(function (c) { c.classList.remove("active"); });
+      chip.classList.add("active");
+      state.filterLayer = chip.getAttribute("data-layer");
+      renderEntries();
+    });
+  });
+
+  document.getElementById("btn-run-review").addEventListener("click", renderTurnSignals);
+  document.getElementById("btn-backtest").addEventListener("click", runBacktest);
+  document.getElementById("btn-adopt").addEventListener("click", function () {
+    if (!state.skill.lastBacktest || state.skill.lastBacktest.delta < 0) { return; }
+    state.skill.version += 1;
+    state.skill.current = state.skill.draft;
+    document.getElementById("skill-version-badge").textContent = "v" + state.skill.version;
+    var proc = state.entries.find(function (e) { return e.title === state.skill.name; });
+    if (proc) { proc.content = state.skill.current; }
+    document.getElementById("skill-feedback").textContent = "Adopted v" + state.skill.version + " into procedural memory.";
+    renderEntries();
+    composeView();
+    runBacktest();
+  });
+
+  document.getElementById("skill-draft-text").value = state.skill.draft;
+  composeView();
+  renderEntries();
+  renderTurnSignals();
+  runBacktest();
+})();
+</script>
+</body>
+</html>

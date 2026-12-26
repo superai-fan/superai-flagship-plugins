@@ -1,0 +1,108 @@
+# SuperAI Skills Manager / SuperAI 技能包管理器
+
+> Local Agent Skills discovery, progressive frontmatter validation, precedence conflict detection, non-destructive enable/disable toggles, and zero-trust policy linting.
+>
+> 面向本地 Agent Skills 的零信任管理引擎：支持渐进式 Frontmatter 解析、清单校验、同名覆盖冲突检测、非破坏性启停开关与安全权限策略扫描。
+
+- **Plugin ID**: `superai-skills-manager`
+- **Category**: `技能包`
+- **Execution Mode**: `local_bridge`
+- **Compatibility**: `superai`, `mcp`, `dsh`
+- **License**: MIT ([LICENSE](LICENSE))
+- **Homepage**: <https://superai.fan/plugins/superai-skills-manager>
+- **Registry**: <https://superai.fan>
+- **Community**: <https://github.com/superai-fan>
+
+---
+
+## Architecture / 架构
+
+```mermaid
+flowchart LR
+  Roots["Local Skill Roots (bundle & flat .md)"] --> Discover["BFS Safe Discovery"]
+  Discover --> Parser["Progressive Frontmatter Parser"]
+  Parser --> Policy["Trust & Permission Policy Scanner"]
+  State["skills-registry-state.json"] --> Merge["Non-Destructive State Overlay"]
+  Policy --> Merge
+  Merge --> Conflicts["Precedence Conflict Detector"]
+  Conflicts --> CLI["MCP / CLI Dispatch"]
+  Conflicts --> UI["ui/index.html Registry Panel"]
+```
+
+---
+
+## Key Features / 核心能力
+
+1. **Progressive Frontmatter Parsing / 渐进式 Frontmatter 解析**
+   - Stops scanning right after the closing `---` fence during discovery (`include_body=False`) to keep scanning lightweight on large libraries.
+   - Supports scalars, quoted strings, inline `[a, b]` lists, block `- item` lists, and folded/literal blocks.
+2. **Safe Multi-Root Discovery / 安全多目录发现**
+   - Discovers both bundle (`<skill-dir>/SKILL.md`) and flat root Markdown (`<name>.md`) skills.
+   - Skips hidden directories, symlinks, ignored build folders, and blocks path traversal.
+   - Computes streaming SHA-256 digests for provenance checks.
+3. **Precedence Conflict Detection / 同名覆盖冲突检测**
+   - Groups skills by normalized `skill_id` and selects the winner by lowest numeric `rank` (then source name).
+   - Flags shadowed copies and reports non-conforming kebab-case names.
+4. **Non-Destructive State Toggles / 非破坏性启停状态**
+   - Enables/disables skills, assigns custom categories, notes, and trust overrides in an atomic JSON state file (`skills-registry-state.json`).
+   - Source `SKILL.md` files are never modified.
+5. **Trust & Permission Policy Scanning / 安全信任与权限策略扫描**
+   - Detects missing frontmatter, invalid identifiers, empty descriptions, undeclared licenses, high-privilege permission requests, plaintext HTTP references, parent traversal sequences, oversized bodies, and long unbroken encoded blobs.
+   - Produces deterministic `0-100` trust scores and `trusted` / `review` / `restricted` tiers.
+6. **Zero-Dependency Local UI / 零依赖本地面板**
+   - Self-contained `ui/index.html` using SuperAI minimalist monochrome styling (`#FFFFFF`, `#F9FAFB`, `#E5E7EB`, `#0F172A`, `#16A34A`).
+   - Supports live search, category/status filters, enable/disable toggles, detail drawer, JSON scan import, and state export.
+
+---
+
+## MCP Tool Specification / 工具列表
+
+| Tool | Description (EN) | 描述 (ZH) |
+| --- | --- | --- |
+| `skills_discover` | Discover and validate local Agent Skills across roots using progressive frontmatter parsing. | 遍历本地根目录并执行渐进式解析与清单校验。 |
+| `skills_inspect` | Inspect one skill document with full body preview, SHA-256 digest, and policy findings. | 检查单个技能文档、正文预览、SHA-256 摘要及安全策略结果。 |
+| `skills_set_enabled` | Non-destructively enable, disable, categorize, or annotate a skill in the state JSON. | 在状态 JSON 中非破坏性地启停、分类或备注技能。 |
+| `skills_detect_conflicts` | Report duplicate/shadowed skill names, precedence winners, and naming violations. | 报告同名覆盖冲突、优先级胜出方与命名规范问题。 |
+| `skills_policy_scan` | Run trust, permission, and safety lint checks and return scores/tiers. | 执行信任与权限策略扫描，返回评分、等级与发现项。 |
+
+---
+
+## CLI & Python Usage / 命令行与 Python 示例
+
+```bash
+# List MCP tool definitions
+python -m src.superai_skills_manager --list-tools
+
+# Discover skills across ranked roots
+python -m src.superai_skills_manager --tool skills_discover --args '{"roots":[{"name":"workspace","path":"./skills","rank":100}]}'
+
+# Toggle a skill off non-destructively
+python -m src.superai_skills_manager --tool skills_set_enabled --args '{"state_path":"./state.json","skill_key":"workspace:demo-skill","enabled":false}'
+
+# Detect naming conflicts
+python -m src.superai_skills_manager --tool skills_detect_conflicts --args '{"roots":[{"name":"workspace","path":"./skills","rank":100}]}'
+```
+
+```python
+from src import handle_tool
+
+result = handle_tool(
+    "skills_policy_scan",
+    {"roots": [{"name": "workspace", "path": "./skills", "rank": 100}], "min_trust_score": 85},
+)
+print(result["avg_trust_score"], result["flagged_count"])
+```
+
+---
+
+## Local UI Notes / 本地界面说明
+
+Open `ui/index.html` directly in any modern browser. It requires no server, CDN, or external font. You can inspect preloaded sample entries, toggle skills interactively, import JSON output generated by `skills_discover`, and export `skills-registry-state.json`.
+
+直接用浏览器打开 `ui/index.html` 即可使用。界面零外部依赖、无 CDN 与外部字体，支持导入 `skills_discover` 导出的 JSON 结果并导出 `skills-registry-state.json`。
+
+---
+
+## License / 许可证
+
+Released under the **MIT License**. Copyright (c) 2026 SuperAI Open-Source Community.

@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuperAI Live Screen — Frame-Delta Detector &amp; Contact-Sheet Studio</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --subtle: #CBD5E1;
+    --accent: #16A34A;
+    --accent-soft: #DCFCE7;
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 28px 24px 48px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .brand p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  select, button, textarea {
+    font-family: inherit;
+    font-size: 13px;
+  }
+
+  select, .btn {
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  select:hover, .btn:hover { border-color: var(--ink); }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .segmented {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .segmented button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .segmented button.active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+
+  .card-white {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .kpi-value {
+    font-size: 24px;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    letter-spacing: -0.02em;
+  }
+
+  .kpi-value.accent { color: var(--accent); }
+
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .tuner-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .slider-box label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .slider-box label strong {
+    color: var(--ink);
+    font-family: var(--font-mono);
+  }
+
+  .slider-box input[type="range"] {
+    width: 100%;
+    accent-color: var(--ink);
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .card-desc {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .svg-shell {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  #delta-svg, #sheet-svg {
+    width: 100%;
+    display: block;
+  }
+
+  #delta-svg { height: 220px; }
+  #sheet-svg { height: 300px; }
+
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--ink);
+    color: var(--bg);
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    line-height: 1.45;
+    white-space: pre-line;
+    display: none;
+    z-index: 10;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 20px;
+  }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .kf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .kf-table th, .kf-table td {
+    text-align: left;
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+  }
+
+  .kf-table th {
+    font-family: var(--font-sans);
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink);
+  }
+
+  .pill-cut { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent); }
+  .pill-hb { background: var(--border); color: var(--ink); }
+
+  .table-scroll {
+    max-height: 315px;
+    overflow-y: auto;
+  }
+
+  .page-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .page-nav button {
+    padding: 3px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 12px;
+  }
+
+  .page-nav button:disabled { opacity: 0.4; cursor: default; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 40;
+  }
+
+  .modal {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    width: min(640px, 100%);
+    padding: 20px;
+  }
+
+  .modal textarea {
+    width: 100%;
+    height: 185px;
+    margin: 10px 0;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .err { color: #991B1B; font-size: 12px; }
+
+  footer {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .kpi-grid, .tuner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>SuperAI Live Screen</h1>
+      <p>Frame-Delta Detector, Adaptive Threshold Tuner &amp; Contact-Sheet Layout Preview</p>
+    </div>
+    <div class="controls">
+      <select id="scenario-select" aria-label="Sample stream">
+        <option value="desktop">Stream: App Switch + Dark Scene</option>
+        <option value="slides">Stream: Slide Deck Review</option>
+        <option value="coding">Stream: Calm Coding Session</option>
+        <option value="motion">Stream: High-Motion Burst</option>
+      </select>
+      <div class="segmented" role="group" aria-label="Packing mode">
+        <button id="layout-shelf" class="active" type="button">Shelf Pack</button>
+        <button id="layout-grid" type="button">Aspect Grid</button>
+      </div>
+      <button id="load-json-btn" class="btn btn-primary" type="button">Load Pipeline JSON</button>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="card">
+      <div class="kpi-label"><span>Kept Keyframes</span><span id="kpi-total-lbl">0 frames</span></div>
+      <div class="kpi-value accent" id="kpi-kept">0</div>
+      <div class="kpi-sub" id="kpi-reduction">0.0% dropped</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label"><span>Contact Sheets</span><span id="kpi-mode-lbl">shelf</span></div>
+      <div class="kpi-value" id="kpi-pages">0</div>
+      <div class="kpi-sub" id="kpi-fill">0.0% avg fill</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label"><span>Vision Token Savings</span><span>vs raw stream</span></div>
+      <div class="kpi-value accent" id="kpi-savings">0.0%</div>
+      <div class="kpi-sub" id="kpi-tok-detail">0 packed / 0 raw</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label"><span>Dropped Breakdown</span><span>noise/cooldown</span></div>
+      <div class="kpi-value" id="kpi-dropped">0</div>
+      <div class="kpi-sub" id="kpi-drop-detail">0 static · 0 cooldown</div>
+    </div>
+  </section>
+
+  <section class="card-white">
+    <div class="card-head" style="margin-bottom:10px;">
+      <div>
+        <h2 class="card-title">Threshold Tuner</h2>
+        <p class="card-desc">Adjust gating parameters in real time to balance responsiveness, noise rejection, and token cost.</p>
+      </div>
+      <button id="auto-tune-btn" class="btn" type="button">Auto-Tune (25% keep)</button>
+    </div>
+    <div class="tuner-grid">
+      <div class="slider-box">
+        <label for="cut-slider"><span>Cut Threshold</span><strong id="cut-val">12.0</strong></label>
+        <input id="cut-slider" type="range" min="2" max="36" step="0.5" value="12">
+      </div>
+      <div class="slider-box">
+        <label for="noise-slider"><span>Noise Floor</span><strong id="noise-val">2.0</strong></label>
+        <input id="noise-slider" type="range" min="0" max="8" step="0.5" value="2">
+      </div>
+      <div class="slider-box">
+        <label for="gap-slider"><span>Min Gap (s)</span><strong id="gap-val">0.5</strong></label>
+        <input id="gap-slider" type="range" min="0" max="3" step="0.25" value="0.5">
+      </div>
+      <div class="slider-box">
+        <label for="hb-slider"><span>Heartbeat (s)</span><strong id="hb-val">5.0</strong></label>
+        <input id="hb-slider" type="range" min="0" max="12" step="1" value="5">
+      </div>
+    </div>
+  </section>
+
+  <section class="card-white">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Frame-Delta Timeline</h2>
+        <p class="card-desc">Normalized HSV change score per frame against the active cut threshold and noise floor.</p>
+      </div>
+    </div>
+    <div class="svg-shell" id="delta-shell">
+      <svg id="delta-svg" viewBox="0 0 960 220" preserveAspectRatio="none" role="img" aria-label="Frame delta score timeline"></svg>
+      <div class="tooltip" id="delta-tooltip"></div>
+    </div>
+    <div class="legend-row">
+      <span><span class="dot" style="background:#16A34A;"></span>Kept Keyframe</span>
+      <span><span class="dot" style="background:#0F172A;"></span>Heartbeat / Initial</span>
+      <span><span class="dot" style="background:#CBD5E1;"></span>Dropped Duplicate / Static</span>
+    </div>
+  </section>
+
+  <section class="two-col">
+    <div class="card-white" style="margin-bottom:0;">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Contact-Sheet Preview</h2>
+          <p class="card-desc" id="sheet-desc">1280×720 packed tile canvas using causal density tiers.</p>
+        </div>
+        <div class="page-nav">
+          <button id="prev-page" type="button">Prev</button>
+          <span id="page-indicator">1 / 1</span>
+          <button id="next-page" type="button">Next</button>
+        </div>
+      </div>
+      <div class="svg-shell">
+        <svg id="sheet-svg" viewBox="0 0 640 360" role="img" aria-label="Packed contact sheet preview"></svg>
+      </div>
+    </div>
+
+    <div class="card-white" style="margin-bottom:0;">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Kept Keyframes</h2>
+          <p class="card-desc">Frames selected for vision encoding with assigned density tier.</p>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="kf-table">
+          <thead>
+            <tr><th>Frame</th><th>Time</th><th>Score</th><th>Tier</th><th>Reason</th></tr>
+          </thead>
+          <tbody id="kf-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>SuperAI Live Screen v1.0.0 — Zero-dependency local studio</span>
+    <span>MIT License · SuperAI Open-Source Community</span>
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="json-modal">
+  <div class="modal">
+    <h2 class="card-title">Load Pipeline JSON</h2>
+    <p class="card-desc">Paste output from <code>--tool screen_run_pipeline</code> to inspect a real session.</p>
+    <textarea id="json-input" placeholder='{"gating": ..., "packing": ...}'></textarea>
+    <div class="modal-actions">
+      <span class="err" id="json-error"></span>
+      <div style="display:flex;gap:8px;">
+        <button id="json-cancel" class="btn" type="button">Cancel</button>
+        <button id="json-apply" class="btn btn-primary" type="button">Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const PACK_UNIT = 840;
+  const TIER_THRESHOLDS = [0.26, 0.60, 0.90, 1.20, 1.80, 2.40, 3.00];
+  const SINGLE_SHEET_TOKENS = 85 + 3 * 2 * 170;
+
+  const STREAMS = {
+    desktop: [
+      0.0, 0.6, 0.9, 1.2, 18.4, 2.3, 1.1, 0.8, 14.2, 1.6, 0.5, 0.4,
+      0.7, 26.8, 11.4, 3.2, 0.9, 1.3, 0.6, 0.5, 22.1, 4.0, 1.1, 0.8
+    ].map(function (s, i) { return { label: "F" + (i + 1), ts: i * 0.5, score: s, raw: s * (i >= 12 && i <= 16 ? 0.65 : 1.0) }; }),
+    slides: [
+      0.0, 0.4, 0.3, 0.5, 0.6, 31.0, 0.8, 0.4, 0.5, 0.4, 0.7, 29.4,
+      0.6, 0.3, 0.5, 0.4, 0.4, 0.5, 24.8, 0.6, 0.5, 0.4, 27.2, 0.6
+    ].map(function (s, i) { return { label: "S" + (i + 1), ts: i * 0.75, score: s, raw: s }; }),
+    coding: [
+      0.0, 1.1, 1.8, 2.4, 1.5, 0.9, 1.4, 3.1, 2.2, 1.7, 0.8, 1.3,
+      4.2, 2.8, 1.1, 0.9, 1.6, 13.5, 2.4, 1.2, 0.7, 0.6, 1.0, 1.2
+    ].map(function (s, i) { return { label: "C" + (i + 1), ts: i * 0.5, score: s, raw: s }; }),
+    motion: [
+      0.0, 16.5, 19.2, 21.0, 14.8, 18.4, 22.6, 25.1, 13.2, 17.8, 20.4, 15.6,
+      12.9, 28.0, 19.5, 14.1, 11.2, 16.9, 23.4, 18.0, 15.3, 12.4, 19.8, 14.6
+    ].map(function (s, i) { return { label: "M" + (i + 1), ts: i * 0.4, score: s, raw: s }; })
+  };
+
+  let state = {
+    scenario: "desktop",
+    cut: 12.0,
+    noise: 2.0,
+    minGap: 0.5,
+    heartbeat: 5.0,
+    layout: "shelf",
+    pageIdx: 0,
+    customPipeline: null
+  };
+
+  function el(tag, attrs) {
+    const node = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs).forEach(function (k) {
+      node.setAttribute(k, String(attrs[k]));
+    });
+    return node;
+  }
+
+  function runGating(frames) {
+    const kept = [];
+    const timeline = [];
+    const keptTimes = [];
+    let lastTs = -1e9;
+    let smoothed = 0;
+    let tier = 1;
+    let dropStatic = 0;
+    let dropCooldown = 0;
+    const windowSec = 2.0;
+
+    frames.forEach(function (f, i) {
+      const elapsed = f.ts - lastTs;
+      let reason = null;
+      if (i === 0) reason = "initial";
+      else if (elapsed < state.minGap) {
+        if (f.score >= state.cut * 1.65) reason = "major_cut";
+        else dropCooldown += 1;
+      } else if (f.score >= state.cut && f.raw >= state.noise) {
+        reason = "cut";
+      } else if (state.heartbeat > 0 && elapsed >= state.heartbeat) {
+        reason = "heartbeat";
+      } else {
+        dropStatic += 1;
+      }
+
+      while (keptTimes.length && f.ts - keptTimes[0] > windowSec) keptTimes.shift();
+      if (reason) {
+        keptTimes.push(f.ts);
+        lastTs = f.ts;
+      }
+
+      const density = keptTimes.length / windowSec;
+      smoothed += 0.5 * (density - smoothed);
+      const nextTier = 1 + TIER_THRESHOLDS.filter(function (t) { return smoothed >= t; }).length;
+      tier = Math.max(1, Math.min(8, nextTier));
+
+      const rec = { label: f.label, ts: f.ts, score: f.score, raw: f.raw, tier: tier, kept: !!reason, reason: reason };
+      timeline.push(rec);
+      if (reason) kept.push(rec);
+    });
+
+    return {
+      total: frames.length,
+      kept: kept,
+      timeline: timeline,
+      dropStatic: dropStatic,
+      dropCooldown: dropCooldown
+    };
+  }
+
+  function packFrames(kept) {
+    const W = 640;
+    const H = 360;
+    if (!kept.length) return [];
+
+    if (state.layout === "grid") {
+      const n = kept.length;
+      const aspect = W / H;
+      let best = null;
+      for (let cols = 1; cols <= n; cols += 1) {
+        const rows = Math.ceil(n / cols);
+        const ratio = (cols * aspect) / rows;
+        const holes = cols * rows - n;
+        const score = Math.abs(Math.log(ratio)) + holes / n;
+        if (!best || score < best.score) best = { cols: cols, rows: rows, score: score };
+      }
+      const cw = W / best.cols;
+      const ch = H / best.rows;
+      const rects = kept.map(function (k, idx) {
+        return {
+          label: k.label,
+          tier: k.tier,
+          ts: k.ts,
+          reason: k.reason,
+          x: (idx % best.cols) * cw,
+          y: Math.floor(idx / best.cols) * ch,
+          w: cw,
+          h: ch
+        };
+      });
+      return [{ page: 1, fillPct: (n / (best.cols * best.rows)) * 100, rects: rects }];
+    }
+
+    const pages = [];
+    let rects = [];
+    let cx = 0;
+    let cy = 0;
+    let rowH = 0;
+    let area = 0;
+
+    function flush() {
+      if (!rects.length) return;
+      pages.push({
+        page: pages.length + 1,
+        fillPct: Math.min(100, (area / (PACK_UNIT * PACK_UNIT)) * 100),
+        rects: rects
+      });
+      rects = [];
+      cx = 0;
+      cy = 0;
+      rowH = 0;
+      area = 0;
+    }
+
+    kept.forEach(function (k) {
+      const t = Math.max(1, Math.min(8, k.tier || 2));
+      const sz = PACK_UNIT / t;
+      if (cx + sz > PACK_UNIT + 0.01) {
+        cx = 0;
+        cy += rowH;
+        rowH = 0;
+      }
+      if (cy + sz > PACK_UNIT + 0.01) flush();
+      rects.push({
+        label: k.label,
+        tier: t,
+        ts: k.ts,
+        reason: k.reason,
+        x: (cx / PACK_UNIT) * W,
+        y: (cy / PACK_UNIT) * H,
+        w: (sz / PACK_UNIT) * W,
+        h: (sz / PACK_UNIT) * H
+      });
+      cx += sz;
+      rowH = Math.max(rowH, sz);
+      area += sz * sz;
+    });
+    flush();
+    return pages;
+  }
+
+  function compute() {
+    if (state.customPipeline) {
+      const g = state.customPipeline.gating || { total_frames: 0, kept: [], timeline: [], dropped_breakdown: {} };
+      const p = state.customPipeline.packing || { pages: [] };
+      return {
+        total: g.total_frames || (g.timeline ? g.timeline.length : 0),
+        kept: (g.kept || []).map(function (k) {
+          return { label: k.label, ts: k.timestamp || 0, score: k.score || 0, tier: k.tier || 2, reason: k.reason || "cut", kept: true };
+        }),
+        timeline: (g.timeline || []).map(function (t) {
+          return { label: t.label, ts: t.timestamp || 0, score: t.score || 0, tier: t.tier || 2, reason: t.reason, kept: !!t.kept };
+        }),
+        dropStatic: (g.dropped_breakdown && g.dropped_breakdown.static) || 0,
+        dropCooldown: (g.dropped_breakdown && g.dropped_breakdown.cooldown) || 0,
+        pages: (p.pages || []).map(function (pg, i) {
+          const sx = pg.width ? 640 / pg.width : 1;
+          const sy = pg.height ? 360 / pg.height : 1;
+          return {
+            page: i + 1,
+            fillPct: pg.fill_pct || 0,
+            rects: (pg.rects || []).map(function (r) {
+              return { label: r.label, tier: r.tier || 2, ts: r.timestamp || 0, reason: r.reason || "frame", x: r.x * sx, y: r.y * sy, w: r.w * sx, h: r.h * sy };
+            })
+          };
+        })
+      };
+    }
+    const g = runGating(STREAMS[state.scenario]);
+    const pages = packFrames(g.kept);
+    return {
+      total: g.total,
+      kept: g.kept,
+      timeline: g.timeline,
+      dropStatic: g.dropStatic,
+      dropCooldown: g.dropCooldown,
+      pages: pages
+    };
+  }
+
+  function render() {
+    const vm = compute();
+    if (state.pageIdx >= vm.pages.length) state.pageIdx = Math.max(0, vm.pages.length - 1);
+
+    const dropTotal = Math.max(0, vm.total - vm.kept.length);
+    const reduction = vm.total > 0 ? (dropTotal / vm.total) * 100 : 0;
+    const avgFill = vm.pages.length
+      ? vm.pages.reduce(function (a, p) { return a + p.fillPct; }, 0) / vm.pages.length
+      : 0;
+    const rawTok = vm.total * SINGLE_SHEET_TOKENS;
+    const packTok = vm.pages.length * SINGLE_SHEET_TOKENS;
+    const savings = rawTok > 0 ? Math.max(0, ((rawTok - packTok) / rawTok) * 100) : 0;
+
+    document.getElementById("kpi-total-lbl").textContent = vm.total + " frames";
+    document.getElementById("kpi-kept").textContent = String(vm.kept.length);
+    document.getElementById("kpi-reduction").textContent = reduction.toFixed(1) + "% dropped";
+
+    document.getElementById("kpi-mode-lbl").textContent = state.layout;
+    document.getElementById("kpi-pages").textContent = String(vm.pages.length);
+    document.getElementById("kpi-fill").textContent = avgFill.toFixed(1) + "% avg fill";
+
+    document.getElementById("kpi-savings").textContent = savings.toFixed(1) + "%";
+    document.getElementById("kpi-tok-detail").textContent = packTok.toLocaleString("en-US") + " / " + rawTok.toLocaleString("en-US") + " tok";
+
+    document.getElementById("kpi-dropped").textContent = String(dropTotal);
+    document.getElementById("kpi-drop-detail").textContent = vm.dropStatic + " static · " + vm.dropCooldown + " cooldown";
+
+    renderDeltaChart(vm);
+    renderSheet(vm);
+    renderTable(vm);
+  }
+
+  function renderDeltaChart(vm) {
+    const svg = document.getElementById("delta-svg");
+    const tip = document.getElementById("delta-tooltip");
+    svg.replaceChildren();
+    const pts = vm.timeline;
+    if (!pts.length) return;
+
+    const W = 960;
+    const H = 220;
+    const padL = 46;
+    const padR = 16;
+    const padT = 18;
+    const padB = 28;
+    const iW = W - padL - padR;
+    const iH = H - padT - padB;
+    const maxScore = Math.max(state.cut * 1.25, 20, Math.max.apply(null, pts.map(function (p) { return p.score; })) * 1.15);
+
+    [0, 0.5, 1].forEach(function (f) {
+      const y = padT + iH - iH * f;
+      svg.appendChild(el("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "#E5E7EB", "stroke-width": 1 }));
+      const txt = el("text", { x: padL - 6, y: y + 4, "text-anchor": "end", fill: "#64748B", "font-size": 11, "font-family": "ui-monospace, monospace" });
+      txt.textContent = (maxScore * f).toFixed(0);
+      svg.appendChild(txt);
+    });
+
+    const gap = Math.max(4, Math.min(10, iW / (pts.length * 4)));
+    const barW = Math.max(6, (iW - gap * (pts.length + 1)) / pts.length);
+
+    pts.forEach(function (p, i) {
+      const x = padL + gap + i * (barW + gap);
+      const h = Math.max(3, (p.score / maxScore) * iH);
+      const y = padT + iH - h;
+      let fill = "#CBD5E1";
+      if (p.reason === "cut" || p.reason === "major_cut" || p.reason === "pinned") fill = "#16A34A";
+      else if (p.kept) fill = "#0F172A";
+
+      const bar = el("rect", { x: x, y: y, width: barW, height: h, fill: fill, rx: 2, style: "cursor:pointer" });
+      bar.addEventListener("mouseenter", function (ev) {
+        tip.textContent = p.label + " (" + p.ts.toFixed(2) + "s)\nScore: " + p.score.toFixed(1) + "\nStatus: " + (p.kept ? p.reason + " (T" + p.tier + ")" : "dropped");
+        tip.style.display = "block";
+        moveTip(ev, tip);
+      });
+      bar.addEventListener("mousemove", function (ev) { moveTip(ev, tip); });
+      bar.addEventListener("mouseleave", function () { tip.style.display = "none"; });
+      svg.appendChild(bar);
+
+      if (i % Math.max(1, Math.floor(pts.length / 12)) === 0) {
+        const lbl = el("text", { x: x + barW / 2, y: H - 8, "text-anchor": "middle", fill: "#64748B", "font-size": 10, "font-family": "ui-monospace, monospace" });
+        lbl.textContent = p.label;
+        svg.appendChild(lbl);
+      }
+    });
+
+    const thrY = padT + iH - (state.cut / maxScore) * iH;
+    svg.appendChild(el("line", { x1: padL, y1: thrY, x2: W - padR, y2: thrY, stroke: "#16A34A", "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
+    const thrLbl = el("text", { x: W - padR, y: Math.max(12, thrY - 5), "text-anchor": "end", fill: "#16A34A", "font-size": 11, "font-weight": 600, "font-family": "ui-monospace, monospace" });
+    thrLbl.textContent = "cut=" + state.cut.toFixed(1);
+    svg.appendChild(thrLbl);
+  }
+
+  function moveTip(ev, tip) {
+    const box = document.getElementById("delta-shell").getBoundingClientRect();
+    let left = ev.clientX - box.left + 12;
+    if (left + 170 > box.width) left = ev.clientX - box.left - 170;
+    tip.style.left = left + "px";
+    tip.style.top = Math.max(6, ev.clientY - box.top - 12) + "px";
+  }
+
+  function renderSheet(vm) {
+    const svg = document.getElementById("sheet-svg");
+    svg.replaceChildren();
+    svg.appendChild(el("rect", { x: 0, y: 0, width: 640, height: 360, fill: "#FFFFFF", stroke: "#E5E7EB", "stroke-width": 1.5 }));
+
+    const pg = vm.pages[state.pageIdx];
+    const ind = document.getElementById("page-indicator");
+    document.getElementById("prev-page").disabled = state.pageIdx <= 0;
+    document.getElementById("next-page").disabled = state.pageIdx >= vm.pages.length - 1;
+    ind.textContent = vm.pages.length ? (state.pageIdx + 1) + " / " + vm.pages.length : "0 / 0";
+
+    if (!pg) return;
+    document.getElementById("sheet-desc").textContent = "Page " + pg.page + " · " + pg.rects.length + " tiles · " + pg.fillPct.toFixed(1) + "% canvas fill.";
+
+    pg.rects.forEach(function (r) {
+      const pad = 2;
+      const rx = r.x + pad;
+      const ry = r.y + pad;
+      const rw = Math.max(8, r.w - pad * 2);
+      const rh = Math.max(8, r.h - pad * 2);
+      const isCut = r.reason === "cut" || r.reason === "major_cut";
+
+      svg.appendChild(el("rect", {
+        x: rx, y: ry, width: rw, height: rh, rx: 4,
+        fill: isCut ? "#DCFCE7" : "#F1F5F9",
+        stroke: isCut ? "#16A34A" : "#0F172A",
+        "stroke-width": 1.2
+      }));
+
+      const title = el("text", {
+        x: rx + rw / 2, y: ry + rh / 2 - 4,
+        "text-anchor": "middle", fill: "#0F172A",
+        "font-size": rw < 70 ? 10 : 12, "font-weight": 600,
+        "font-family": "ui-monospace, monospace"
+      });
+      title.textContent = r.label + " · 1/" + r.tier;
+      svg.appendChild(title);
+
+      if (rh >= 44) {
+        const sub = el("text", {
+          x: rx + rw / 2, y: ry + rh / 2 + 12,
+          "text-anchor": "middle", fill: "#64748B",
+          "font-size": 10, "font-family": "ui-monospace, monospace"
+        });
+        sub.textContent = r.reason + " · " + Number(r.ts).toFixed(1) + "s";
+        svg.appendChild(sub);
+      }
+    });
+  }
+
+  function renderTable(vm) {
+    const tbody = document.getElementById("kf-tbody");
+    tbody.replaceChildren();
+    vm.kept.forEach(function (k) {
+      const tr = document.createElement("tr");
+      const td1 = document.createElement("td"); td1.textContent = k.label;
+      const td2 = document.createElement("td"); td2.textContent = Number(k.ts).toFixed(2) + "s";
+      const td3 = document.createElement("td"); td3.textContent = Number(k.score).toFixed(1);
+      const td4 = document.createElement("td"); td4.textContent = "T" + k.tier;
+      const td5 = document.createElement("td");
+      const pill = document.createElement("span");
+      pill.className = "pill " + (k.reason === "cut" || k.reason === "major_cut" ? "pill-cut" : "pill-hb");
+      pill.textContent = k.reason;
+      td5.appendChild(pill);
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function bindSlider(id, valId, key) {
+    const slider = document.getElementById(id);
+    const val = document.getElementById(valId);
+    slider.addEventListener("input", function () {
+      state.customPipeline = null;
+      state[key] = parseFloat(slider.value);
+      val.textContent = state[key].toFixed(key === "heartbeat" ? 1 : (key === "minGap" ? 2 : 1));
+      state.pageIdx = 0;
+      render();
+    });
+  }
+
+  bindSlider("cut-slider", "cut-val", "cut");
+  bindSlider("noise-slider", "noise-val", "noise");
+  bindSlider("gap-slider", "gap-val", "minGap");
+  bindSlider("hb-slider", "hb-val", "heartbeat");
+
+  document.getElementById("scenario-select").addEventListener("change", function (e) {
+    state.customPipeline = null;
+    state.scenario = e.target.value;
+    state.pageIdx = 0;
+    render();
+  });
+
+  document.getElementById("layout-shelf").addEventListener("click", function () {
+    state.layout = "shelf";
+    document.getElementById("layout-shelf").classList.add("active");
+    document.getElementById("layout-grid").classList.remove("active");
+    state.pageIdx = 0;
+    render();
+  });
+
+  document.getElementById("layout-grid").addEventListener("click", function () {
+    state.layout = "grid";
+    document.getElementById("layout-grid").classList.add("active");
+    document.getElementById("layout-shelf").classList.remove("active");
+    state.pageIdx = 0;
+    render();
+  });
+
+  document.getElementById("auto-tune-btn").addEventListener("click", function () {
+    state.customPipeline = null;
+    const frames = STREAMS[state.scenario];
+    const target = 0.25;
+    let bestThr = state.cut;
+    let bestErr = 999;
+    [4, 6, 8, 10, 12, 15, 18, 22, 26, 30].forEach(function (thr) {
+      const savedCut = state.cut;
+      state.cut = thr;
+      const g = runGating(frames);
+      const err = Math.abs(g.kept.length / g.total - target);
+      if (err < bestErr) { bestErr = err; bestThr = thr; }
+      state.cut = savedCut;
+    });
+    state.cut = bestThr;
+    document.getElementById("cut-slider").value = String(bestThr);
+    document.getElementById("cut-val").textContent = bestThr.toFixed(1);
+    render();
+  });
+
+  document.getElementById("prev-page").addEventListener("click", function () {
+    if (state.pageIdx > 0) { state.pageIdx -= 1; render(); }
+  });
+  document.getElementById("next-page").addEventListener("click", function () {
+    state.pageIdx += 1;
+    render();
+  });
+
+  const modal = document.getElementById("json-modal");
+  document.getElementById("load-json-btn").addEventListener("click", function () {
+    document.getElementById("json-error").textContent = "";
+    modal.style.display = "flex";
+  });
+  document.getElementById("json-cancel").addEventListener("click", function () {
+    modal.style.display = "none";
+  });
+  document.getElementById("json-apply").addEventListener("click", function () {
+    try {
+      const parsed = JSON.parse(document.getElementById("json-input").value.trim());
+      if (!parsed || typeof parsed !== "object" || !parsed.gating) {
+        throw new Error("Expected screen_run_pipeline JSON with 'gating' field.");
+      }
+      state.customPipeline = parsed;
+      state.pageIdx = 0;
+      modal.style.display = "none";
+      render();
+    } catch (err) {
+      document.getElementById("json-error").textContent = err.message;
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

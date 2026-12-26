@@ -1,0 +1,41 @@
+"""SuperAI Voice Clone TTS Studio — pure stdlib dual-mode TTS planning engine."""
+
+from .superai_voice_clone_tts import (
+    AudioCacheIndex,
+    EMOTION_PROFILES,
+    PLUGIN_ID,
+    PLUGIN_VERSION,
+    TOOL_SPEC,
+    VOICE_PRESETS,
+    build_prosody_plan,
+    clean_tts_text,
+    get_setup_checklist,
+    handle_tool,
+    list_voices,
+    main,
+    resolve_initial_provider,
+    route_synthesis,
+    should_auto_read,
+    split_segments,
+    validate_reference_clip,
+)
+
+__all__ = [
+    "PLUGIN_ID",
+    "PLUGIN_VERSION",
+    "VOICE_PRESETS",
+    "EMOTION_PROFILES",
+    "TOOL_SPEC",
+    "AudioCacheIndex",
+    "clean_tts_text",
+    "split_segments",
+    "validate_reference_clip",
+    "build_prosody_plan",
+    "route_synthesis",
+    "should_auto_read",
+    "list_voices",
+    "get_setup_checklist",
+    "resolve_initial_provider",
+    "handle_tool",
+    "main",
+]

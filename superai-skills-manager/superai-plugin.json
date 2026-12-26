@@ -1,0 +1,32 @@
+{
+  "id": "superai-skills-manager",
+  "slug": "superai-skills-manager",
+  "name_en": "SuperAI Skills Manager",
+  "name_zh": "SuperAI 技能包管理器",
+  "version": "1.0.0",
+  "category": "skill-packs",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "skills-manager",
+    "agent-skills",
+    "skill-registry",
+    "frontmatter-parser",
+    "conflict-detection",
+    "safety-lint",
+    "技能包管理",
+    "技能清单",
+    "冲突检测",
+    "安全策略"
+  ],
+  "summary_en": "Discover, validate, and safely govern local Agent Skill manifests with progressive frontmatter parsing, precedence conflict detection, non-destructive enable/disable toggles, and trust policy scanning.",
+  "summary_zh": "面向本地 Agent Skills 的零信任管理引擎：支持渐进式 Frontmatter 解析、清单校验、同名覆盖冲突检测、非破坏性启停开关与安全权限策略扫描。",
+  "homepage": "https://superai.fan/plugins/superai-skills-manager",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-skills-manager",
+  "zero_trust_verified": true
+}

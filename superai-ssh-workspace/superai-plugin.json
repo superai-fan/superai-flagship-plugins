@@ -1,0 +1,34 @@
+{
+  "id": "superai-ssh-workspace",
+  "slug": "superai-ssh-workspace",
+  "name_en": "SuperAI SSH Workspace",
+  "name_zh": "SuperAI 远程工作区",
+  "version": "1.0.0",
+  "category": "remote-mobile",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "ssh-workspace",
+    "remote-dev",
+    "file-tree",
+    "recursive-search",
+    "git-diff",
+    "terminal-queue",
+    "远程工作区",
+    "多主机管理",
+    "文件编辑",
+    "递归搜索",
+    "差异对比",
+    "终端队列"
+  ],
+  "summary_en": "Multi-host SSH workspace manager with isolated per-session host bindings, traversal-safe remote file tree and buffer editor, recursive search, terminal session queue, unified diff viewer, and workspace-bound agent tool console UI.",
+  "summary_zh": "零依赖多主机远程工作区管理器，支持按会话隔离主机绑定、防越界远程文件树与编辑器、递归搜索、终端命令队列、统一差异对比以及可交互控制台界面。",
+  "homepage": "https://superai.fan/plugins/superai-ssh-workspace",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-ssh-workspace",
+  "zero_trust_verified": true
+}

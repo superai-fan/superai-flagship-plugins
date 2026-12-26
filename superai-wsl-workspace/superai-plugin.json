@@ -1,0 +1,32 @@
+{
+  "id": "superai-wsl-workspace",
+  "slug": "superai-wsl-workspace",
+  "name_en": "SuperAI WSL Workspace",
+  "name_zh": "SuperAI WSL 工作区引擎",
+  "version": "1.0.0",
+  "category": "wsl-windows-interop",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "wsl-interop",
+    "path-translator",
+    "persistent-agent",
+    "rpc-framing",
+    "batch-coalescing",
+    "WSL工作区",
+    "路径转换",
+    "长驻代理",
+    "批量操作",
+    "防越界校验"
+  ],
+  "summary_en": "Pure-stdlib WSL workspace interop engine featuring persistent in-distro agent RPC framing (JSONL/length-prefixed), POSIX/mount/UNC path translation, traversal fencing, idle-safe channel health FSM, batch coalescing, and substrate latency comparison.",
+  "summary_zh": "纯标准库 WSL 工作区互操作引擎，支持长驻发行版代理 RPC 帧编解码（JSONL/长度前缀）、POSIX/挂载盘/UNC 双向路径转换、越界防护、空闲安全通道状态机、批量操作合并与传输延迟对比。",
+  "homepage": "https://superai.fan/plugins/superai-wsl-workspace",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-wsl-workspace",
+  "zero_trust_verified": true
+}

@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuperAI Hot Reload — Lossless Reload &amp; Session Guard Console</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #16A34A;
+    --accent-soft: #DCFCE7;
+    --warn-bg: #FEF9C3;
+    --warn-ink: #854D0E;
+    --err-bg: #FEE2E2;
+    --err-ink: #991B1B;
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 28px 24px 48px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  button {
+    font-family: inherit;
+    font-size: 13px;
+    height: 35px;
+    padding: 0 13px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  button:disabled { opacity: 0.45; cursor: default; }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    font-weight: 500;
+  }
+  .btn-accent {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+    font-weight: 500;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+
+  .card-white {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+
+  .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 5px; display: flex; justify-content: space-between; }
+  .kpi-value { font-size: 24px; font-weight: 600; font-family: var(--font-mono); letter-spacing: -0.02em; }
+  .kpi-value.accent { color: var(--accent); }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .badge-ok { background: var(--accent-soft); color: var(--accent); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .badge-err { background: var(--err-bg); color: var(--err-ink); }
+  .badge-muted { background: var(--border); color: var(--ink); }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .card-title { margin: 0; font-size: 15px; font-weight: 600; }
+  .card-desc { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+  .toggle-list { display: flex; flex-direction: column; gap: 9px; }
+
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 13px;
+  }
+
+  .toggle-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--ink);
+    cursor: pointer;
+  }
+
+  .segmented {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .segmented button {
+    border: 0;
+    border-radius: 0;
+    height: 30px;
+    padding: 0 11px;
+    font-size: 12px;
+    background: transparent;
+    color: var(--muted);
+  }
+  .segmented button.active { background: var(--ink); color: var(--bg); }
+
+  .svg-shell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+  }
+
+  #dag-svg { width: 100%; height: 260px; display: block; }
+  #latency-svg { width: 100%; height: 180px; display: block; }
+
+  .status-banner {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .status-banner.err { background: var(--err-bg); border-color: #FECACA; color: var(--err-ink); }
+  .status-banner.ok { background: var(--accent-soft); border-color: #BBF7D0; color: #166534; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  td { font-family: var(--font-mono); }
+  th { color: var(--muted); font-weight: 500; }
+
+  .node-detail {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .node-detail strong { color: var(--ink); font-family: var(--font-mono); }
+
+  footer {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>SuperAI Hot Reload</h1>
+      <p>Lossless Desktop Reload Console — Session Guard, Reload DAG, Health Probe &amp; Rollback</p>
+    </div>
+    <div class="actions">
+      <button id="snap-btn" type="button">Create Snapshot</button>
+      <button id="rollback-btn" type="button">Rollback Latest</button>
+      <button id="reload-btn" class="btn-primary" type="button">Run Safe Reload</button>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="card">
+      <div class="kpi-label"><span>Guard Status</span><span id="kpi-initiator">human</span></div>
+      <div class="kpi-value accent" id="kpi-guard">ALLOWED</div>
+      <div class="kpi-sub" id="kpi-guard-sub">All preservation checks passed</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label"><span>Page Generation</span><span id="kpi-snaps">1 snapshot</span></div>
+      <div class="kpi-value" id="kpi-gen">gen-1</div>
+      <div class="kpi-sub" id="kpi-digest">digest ready</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label"><span>Health Score</span><span id="kpi-lag">8.4 ms lag</span></div>
+      <div class="kpi-value accent" id="kpi-health">96</div>
+      <div class="kpi-sub" id="kpi-mem">1.25x baseline memory</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label"><span>Preserved Sessions</span><span>in-flight</span></div>
+      <div class="kpi-value" id="kpi-preserved">3</div>
+      <div class="kpi-sub" id="kpi-preserved-sub">2 turns · 1 terminal · 142ch draft</div>
+    </div>
+  </section>
+
+  <section class="two-col">
+    <div class="card-white" style="margin-bottom:0;">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Plugin Module Reload DAG</h2>
+          <p class="card-desc">Topological swap order (dependencies left-to-right). Click any node to inspect or toggle simulated fault.</p>
+        </div>
+        <button id="fault-btn" type="button" style="height:30px;font-size:12px;">Simulate Fault</button>
+      </div>
+      <div class="svg-shell">
+        <svg id="dag-svg" viewBox="0 0 640 260" role="img" aria-label="Module reload dependency graph"></svg>
+      </div>
+      <div class="node-detail" id="node-detail">
+        <span>Click a module node to inspect version, revision, and downstream dependents.</span>
+      </div>
+    </div>
+
+    <div class="card-white" style="margin-bottom:0;">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Active-Session Preservation Guard</h2>
+          <p class="card-desc">Configure runtime state and reload switches.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Reload initiator">
+          <button id="init-human" class="active" type="button">Human</button>
+          <button id="init-agent" type="button">Agent</button>
+        </div>
+      </div>
+      <div class="toggle-list">
+        <label class="toggle-row"><span>Swap plugin code on reload</span><input id="chk-swap" type="checkbox" checked></label>
+        <label class="toggle-row"><span>Rebuild interface after swap</span><input id="chk-rebuild" type="checkbox" checked></label>
+        <label class="toggle-row"><span>Allow agent self-reload</span><input id="chk-agent" type="checkbox"></label>
+        <label class="toggle-row"><span>Active subagent running (1)</span><input id="chk-subagent" type="checkbox"></label>
+        <label class="toggle-row"><span>Unsaved editor changes</span><input id="chk-unsaved" type="checkbox"></label>
+        <label class="toggle-row"><span>Unsent draft attachment (1)</span><input id="chk-attach" type="checkbox"></label>
+        <label class="toggle-row"><span>Open modal dialog</span><input id="chk-modal" type="checkbox"></label>
+      </div>
+      <div class="status-banner ok" id="guard-banner">Ready: host turns and text drafts will be preserved.</div>
+    </div>
+  </section>
+
+  <section class="two-col">
+    <div class="card-white" style="margin-bottom:0;">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Reload Latency &amp; Lag Telemetry</h2>
+          <p class="card-desc">Recent reload swap durations (ms) across page generations.</p>
+        </div>
+      </div>
+      <div class="svg-shell">
+        <svg id="latency-svg" viewBox="0 0 600 180" preserveAspectRatio="none" role="img" aria-label="Reload latency chart"></svg>
+      </div>
+    </div>
+
+    <div class="card-white" style="margin-bottom:0;">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Snapshots &amp; Audit Log</h2>
+          <p class="card-desc">Immutable rollback points and recent reload outcomes.</p>
+        </div>
+      </div>
+      <div style="max-height:200px;overflow-y:auto;">
+        <table>
+          <thead>
+            <tr><th>Event</th><th>Gen</th><th>Latency</th><th>Detail</th></tr>
+          </thead>
+          <tbody id="log-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>SuperAI Hot Reload v1.0.0 — Zero-dependency local console</span>
+    <span>MIT License · SuperAI Open-Source Community</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  const state = {
+    initiator: "human",
+    pageGen: 1,
+    selectedId: null,
+    faultInjected: false,
+    modules: [
+      { id: "core-runtime", version: "1.0.0", rev: "r12", status: "active", deps: [], x: 90, y: 120 },
+      { id: "session-store", version: "1.2.1", rev: "r08", status: "active", deps: ["core-runtime"], x: 255, y: 60 },
+      { id: "tool-bridge", version: "1.0.4", rev: "r15", status: "active", deps: ["core-runtime"], x: 255, y: 185 },
+      { id: "ui-composer", version: "2.1.0", rev: "r04", status: "active", deps: ["session-store"], x: 425, y: 60 },
+      { id: "context-panel", version: "1.4.0", rev: "r09", status: "active", deps: ["session-store", "tool-bridge"], x: 425, y: 185 },
+      { id: "legacy-addon", version: "0.9.0", rev: "r02", status: "left_out", deps: [], x: 560, y: 120 }
+    ],
+    snapshots: [
+      { id: "snap-001", gen: 1, note: "initial baseline", revTag: "r12/r08/r15" }
+    ],
+    logs: [
+      { kind: "boot", gen: 1, ms: 18.2, detail: "initial rehearsal ok" },
+      { kind: "reloaded", gen: 1, ms: 24.5, detail: "5 modules swapped" }
+    ]
+  };
+
+  function el(tag, attrs) {
+    const node = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs).forEach(function (k) { node.setAttribute(k, String(attrs[k])); });
+    return node;
+  }
+
+  function evaluateGuard() {
+    const swap = document.getElementById("chk-swap").checked;
+    const rebuild = document.getElementById("chk-rebuild").checked;
+    const allowAgent = document.getElementById("chk-agent").checked;
+    const subagent = document.getElementById("chk-subagent").checked;
+    const unsaved = document.getElementById("chk-unsaved").checked;
+    const attach = document.getElementById("chk-attach").checked;
+    const modal = document.getElementById("chk-modal").checked;
+    const broken = state.modules.filter(function (m) { return m.status === "broken"; }).map(function (m) { return m.id; });
+
+    const blockers = [];
+    let effectiveRebuild = rebuild;
+
+    if (!swap && !rebuild) blockers.push("Both swap and rebuild are disabled.");
+    if (state.initiator === "agent") {
+      if (!allowAgent) blockers.push("Agent self-reload toggle is turned off.");
+      if (subagent) blockers.push("Active subagent is running; wait or reload manually.");
+      effectiveRebuild = false;
+    }
+    if (effectiveRebuild) {
+      if (unsaved) blockers.push("Unsaved editor changes detected.");
+      if (attach) blockers.push("Unsent draft attachment in page memory.");
+      if (modal) blockers.push("Modal dialog must be closed before rebuild.");
+    }
+    if (broken.length) blockers.push("Unhealthy required module: " + broken.join(", ") + ".");
+
+    return { allowed: blockers.length === 0, blockers: blockers, effectiveSwap: swap && !blockers.length, effectiveRebuild: effectiveRebuild && !blockers.length };
+  }
+
+  function renderDag() {
+    const svg = document.getElementById("dag-svg");
+    svg.replaceChildren();
+
+    const byId = {};
+    state.modules.forEach(function (m) { byId[m.id] = m; });
+
+    state.modules.forEach(function (m) {
+      m.deps.forEach(function (depId) {
+        const d = byId[depId];
+        if (!d) return;
+        const isHot = state.selectedId === m.id || state.selectedId === d.id;
+        svg.appendChild(el("line", {
+          x1: d.x + 56, y1: d.y, x2: m.x - 56, y2: m.y,
+          stroke: isHot ? "#16A34A" : "#CBD5E1",
+          "stroke-width": isHot ? 2.2 : 1.4
+        }));
+      });
+    });
+
+    state.modules.forEach(function (m) {
+      const g = el("g", { style: "cursor:pointer" });
+      let fill = "#FFFFFF";
+      let stroke = "#0F172A";
+      let textColor = "#0F172A";
+      if (m.status === "reloaded") { fill = "#DCFCE7"; stroke = "#16A34A"; }
+      else if (m.status === "broken") { fill = "#FEE2E2"; stroke = "#991B1B"; textColor = "#991B1B"; }
+      else if (m.status === "left_out") { fill = "#F1F5F9"; stroke = "#94A3B8"; textColor = "#64748B"; }
+
+      g.appendChild(el("rect", {
+        x: m.x - 56, y: m.y - 24, width: 112, height: 48, rx: 8,
+        fill: fill, stroke: stroke, "stroke-width": state.selectedId === m.id ? 2.4 : 1.3,
+        "stroke-dasharray": m.status === "left_out" ? "4 3" : ""
+      }));
+
+      const title = el("text", {
+        x: m.x, y: m.y - 3, "text-anchor": "middle", fill: textColor,
+        "font-size": 11, "font-weight": 600, "font-family": "ui-monospace, monospace"
+      });
+      title.textContent = m.id;
+      g.appendChild(title);
+
+      const sub = el("text", {
+        x: m.x, y: m.y + 13, "text-anchor": "middle", fill: "#64748B",
+        "font-size": 10, "font-family": "ui-monospace, monospace"
+      });
+      sub.textContent = m.rev + " · " + m.status;
+      g.appendChild(sub);
+
+      g.addEventListener("click", function () {
+        state.selectedId = m.id;
+        renderDag();
+        renderNodeDetail(m);
+      });
+      svg.appendChild(g);
+    });
+  }
+
+  function renderNodeDetail(m) {
+    const box = document.getElementById("node-detail");
+    box.replaceChildren();
+    if (!m) {
+      const sp = document.createElement("span");
+      sp.textContent = "Click a module node to inspect version, revision, and downstream dependents.";
+      box.appendChild(sp);
+      return;
+    }
+    const deps = state.modules.filter(function (x) { return x.deps.indexOf(m.id) >= 0; }).map(function (x) { return x.id; });
+    [
+      ["Module", m.id],
+      ["Version", m.version],
+      ["Rev", m.rev],
+      ["Status", m.status],
+      ["Dependents", deps.length ? deps.join(", ") : "none"]
+    ].forEach(function (pair) {
+      const s = document.createElement("span");
+      s.textContent = pair[0] + " ";
+      const st = document.createElement("strong");
+      st.textContent = pair[1];
+      s.appendChild(st);
+      box.appendChild(s);
+    });
+  }
+
+  function renderLatency() {
+    const svg = document.getElementById("latency-svg");
+    svg.replaceChildren();
+    const W = 600, H = 180, padL = 42, padR = 16, padT = 18, padB = 26;
+    const iW = W - padL - padR, iH = H - padT - padB;
+    const items = state.logs.slice(-10);
+    const maxMs = Math.max(40, Math.max.apply(null, items.map(function (x) { return x.ms; })) * 1.2);
+
+    [0, 0.5, 1].forEach(function (f) {
+      const y = padT + iH - iH * f;
+      svg.appendChild(el("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "#E5E7EB" }));
+      const t = el("text", { x: padL - 6, y: y + 4, "text-anchor": "end", fill: "#64748B", "font-size": 10, "font-family": "ui-monospace, monospace" });
+      t.textContent = Math.round(maxMs * f) + "ms";
+      svg.appendChild(t);
+    });
+
+    const gap = 10;
+    const bw = Math.max(18, (iW - gap * (items.length + 1)) / Math.max(1, items.length));
+    items.forEach(function (item, idx) {
+      const x = padL + gap + idx * (bw + gap);
+      const h = Math.max(3, (item.ms / maxMs) * iH);
+      const y = padT + iH - h;
+      let fill = "#0F172A";
+      if (item.kind === "reloaded") fill = "#16A34A";
+      else if (item.kind === "blocked" || item.kind === "rollback") fill = "#991B1B";
+      svg.appendChild(el("rect", { x: x, y: y, width: bw, height: h, fill: fill, rx: 3 }));
+      const lbl = el("text", { x: x + bw / 2, y: H - 8, "text-anchor": "middle", fill: "#64748B", "font-size": 9, "font-family": "ui-monospace, monospace" });
+      lbl.textContent = "g" + item.gen;
+      svg.appendChild(lbl);
+    });
+  }
+
+  function renderLogs() {
+    const tbody = document.getElementById("log-tbody");
+    tbody.replaceChildren();
+    state.logs.slice().reverse().forEach(function (item) {
+      const tr = document.createElement("tr");
+      const td1 = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "badge " + (item.kind === "reloaded" ? "badge-ok" : (item.kind === "blocked" ? "badge-err" : (item.kind === "rollback" ? "badge-warn" : "badge-muted")));
+      badge.textContent = item.kind;
+      td1.appendChild(badge);
+      const td2 = document.createElement("td"); td2.textContent = "g" + item.gen;
+      const td3 = document.createElement("td"); td3.textContent = item.ms.toFixed(1) + "ms";
+      const td4 = document.createElement("td"); td4.textContent = item.detail;
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function render() {
+    const g = evaluateGuard();
+    document.getElementById("kpi-initiator").textContent = state.initiator;
+    const gVal = document.getElementById("kpi-guard");
+    gVal.textContent = g.allowed ? "ALLOWED" : "BLOCKED";
+    gVal.classList.toggle("accent", g.allowed);
+    document.getElementById("kpi-guard-sub").textContent = g.allowed ? "All preservation checks passed" : g.blockers.length + " blocker(s) active";
+
+    document.getElementById("kpi-gen").textContent = "gen-" + state.pageGen;
+    document.getElementById("kpi-snaps").textContent = state.snapshots.length + " snapshot" + (state.snapshots.length === 1 ? "" : "s");
+    document.getElementById("kpi-health").textContent = state.faultInjected ? "42" : "96";
+    document.getElementById("kpi-health").classList.toggle("accent", !state.faultInjected);
+    document.getElementById("kpi-lag").textContent = state.faultInjected ? "162 ms lag" : "8.4 ms lag";
+
+    const banner = document.getElementById("guard-banner");
+    if (g.allowed) {
+      banner.className = "status-banner ok";
+      banner.textContent = "Ready: host turns, terminals, and text drafts will be preserved.";
+    } else {
+      banner.className = "status-banner err";
+      banner.textContent = "Blocked: " + g.blockers.join(" ");
+    }
+
+    document.getElementById("rollback-btn").disabled = state.snapshots.length === 0;
+    renderDag();
+    renderLatency();
+    renderLogs();
+  }
+
+  document.getElementById("init-human").addEventListener("click", function () {
+    state.initiator = "human";
+    document.getElementById("init-human").classList.add("active");
+    document.getElementById("init-agent").classList.remove("active");
+    render();
+  });
+  document.getElementById("init-agent").addEventListener("click", function () {
+    state.initiator = "agent";
+    document.getElementById("init-agent").classList.add("active");
+    document.getElementById("init-human").classList.remove("active");
+    render();
+  });
+
+  ["chk-swap", "chk-rebuild", "chk-agent", "chk-subagent", "chk-unsaved", "chk-attach", "chk-modal"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", render);
+  });
+
+  document.getElementById("fault-btn").addEventListener("click", function () {
+    state.faultInjected = !state.faultInjected;
+    const mod = state.modules[3];
+    mod.status = state.faultInjected ? "broken" : "active";
+    document.getElementById("fault-btn").textContent = state.faultInjected ? "Clear Fault" : "Simulate Fault";
+    render();
+  });
+
+  document.getElementById("snap-btn").addEventListener("click", function () {
+    const id = "snap-" + String(state.snapshots.length + 1).padStart(3, "0");
+    state.snapshots.push({ id: id, gen: state.pageGen, note: "manual", revTag: "saved" });
+    state.logs.push({ kind: "snapshot", gen: state.pageGen, ms: 4.1, detail: "created " + id });
+    render();
+  });
+
+  document.getElementById("rollback-btn").addEventListener("click", function () {
+    if (!state.snapshots.length) return;
+    const snap = state.snapshots[state.snapshots.length - 1];
+    state.faultInjected = false;
+    state.modules.forEach(function (m) { if (m.status !== "left_out") m.status = "active"; });
+    state.pageGen += 1;
+    state.logs.push({ kind: "rollback", gen: state.pageGen, ms: 16.8, detail: "restored " + snap.id });
+    document.getElementById("fault-btn").textContent = "Simulate Fault";
+    render();
+  });
+
+  document.getElementById("reload-btn").addEventListener("click", function () {
+    const g = evaluateGuard();
+    if (!g.allowed) {
+      state.logs.push({ kind: "blocked", gen: state.pageGen, ms: 2.3, detail: g.blockers[0] });
+      render();
+      return;
+    }
+    const snapId = "snap-" + String(state.snapshots.length + 1).padStart(3, "0");
+    state.snapshots.push({ id: snapId, gen: state.pageGen, note: "pre-reload", revTag: "auto" });
+    if (g.effectiveRebuild) state.pageGen += 1;
+    state.modules.forEach(function (m) {
+      if (m.status === "left_out") return;
+      if (g.effectiveSwap) {
+        const num = parseInt(m.rev.slice(1), 10) + 1;
+        m.rev = "r" + String(num).padStart(2, "0");
+        m.status = "reloaded";
+      }
+    });
+    state.logs.push({
+      kind: "reloaded",
+      gen: state.pageGen,
+      ms: 21.4 + (state.pageGen % 5) * 2.7,
+      detail: (g.effectiveSwap ? "5 swapped" : "code kept") + (g.effectiveRebuild ? " + UI rebuilt" : "")
+    });
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

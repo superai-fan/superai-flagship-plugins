@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SuperAI Affective Mind</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #16A34A;
+    --accent-soft: #DCFCE7;
+    --radius: 10px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .page {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 18px 20px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  .sub { font-size: 11px; color: var(--muted); }
+
+  .metrics { display: flex; gap: 8px; flex-wrap: wrap; }
+  .metric {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .metric strong { font-family: var(--mono); color: var(--accent); font-weight: 600; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .card.surface { background: var(--surface); }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .badge.accent { background: var(--accent-soft); border-color: #BBF7D0; color: #166534; }
+  .badge.ink { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+  .blend-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .dom-title { font-size: 20px; font-weight: 600; margin: 0; }
+  .dom-sub { font-size: 12px; color: var(--muted); }
+
+  .blend-bar {
+    display: flex;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--border);
+    margin: 8px 0 6px;
+  }
+  .blend-seg { height: 100%; transition: width 160ms ease; }
+  .blend-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .pill {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .pill.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  .mood-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .mood-tile {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    padding: 7px 9px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .mood-tile:hover { border-color: var(--ink); }
+  .mood-tile.dom { border-color: var(--accent); background: var(--bg); }
+  .mood-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; }
+  .mood-score { font-family: var(--mono); color: var(--accent); }
+  .mood-layer { font-size: 10px; color: var(--muted); }
+  .bar { height: 4px; background: var(--border); border-radius: 999px; margin-top: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--ink); }
+  .mood-tile.dom .bar-fill { background: var(--accent); }
+
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  input[type="text"], input[type="password"], textarea {
+    font-family: var(--font);
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 10px;
+    outline: none;
+    width: 100%;
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  input:focus, textarea:focus { border-color: var(--ink); background: var(--bg); }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface); border-color: #CBD5E1; }
+  .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  .taste-list { display: flex; flex-direction: column; gap: 8px; max-height: 210px; overflow-y: auto; }
+  .taste-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+  .taste-text { font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+  .taste-meta { color: var(--muted); }
+
+  .valve-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .valve {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 11px;
+    background: var(--surface);
+  }
+  .valve.pass { border-color: #BBF7D0; }
+  .valve-dot { font-family: var(--mono); font-size: 10px; font-weight: 600; }
+  .valve.pass .valve-dot { color: var(--accent); }
+  .valve.fail .valve-dot { color: var(--muted); }
+
+  .toggle-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    margin-bottom: 6px;
+  }
+  .toggle-row label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+  .toggle-row input { accent-color: var(--ink); }
+
+  .vault-out {
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 9px;
+    word-break: break-all;
+    max-height: 76px;
+    overflow-y: auto;
+  }
+
+  .slots-bar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    margin-top: 8px;
+  }
+  .slot-cell {
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3px 2px;
+    text-align: center;
+    font-size: 9px;
+    background: var(--surface);
+    color: var(--muted);
+  }
+  .slot-cell.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: 1fr; }
+    .mood-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8" />
+          <path d="M8.5 14C9.5 15.5 14.5 15.5 15.5 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          <circle cx="9.2" cy="10" r="1.2" fill="currentColor" />
+          <circle cx="14.8" cy="10" r="1.2" fill="currentColor" />
+        </svg>
+      </div>
+      <div>
+        <h1>SuperAI Affective Mind</h1>
+        <div class="sub">33-Mood Vector · Hysteresis Switcher · Encrypted Vault · Taste Principles</div>
+      </div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><span>Moods</span><strong>33</strong></div>
+      <div class="metric"><span>Dominant</span><strong id="hdr-dom">Calm</strong></div>
+      <div class="metric"><span>Margin</span><strong>5.0</strong></div>
+      <div class="metric"><span>Check-In</span><strong id="hdr-checkin">OFF</strong></div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <div class="col">
+      <!-- Blended Mood & Signal Simulator -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Blended Mood &amp; Hysteresis View</h2>
+          <span class="badge accent" id="switch-badge">Equilibrium</span>
+        </div>
+        <div class="blend-hero">
+          <div>
+            <h3 class="dom-title" id="dom-label">Calm · 平静</h3>
+            <div class="dom-sub" id="dom-guidance">Calm equilibrium is the default baseline. Zero artificial noise.</div>
+          </div>
+          <button type="button" class="btn" id="btn-reset-moods">Reset to Calm (0)</button>
+        </div>
+        <div class="blend-bar" id="blend-bar"></div>
+        <div class="blend-legend" id="blend-legend"></div>
+
+        <div class="row" style="margin-top:12px;">
+          <input type="text" id="signal-input" placeholder="Enter a message signal (e.g. 'thank you, awesome!' or 'curious why this works')..." aria-label="Message signal" />
+          <button type="button" class="btn primary" id="btn-apply-signal">Apply Signal</button>
+          <button type="button" class="btn" id="btn-decay">Decay +4h</button>
+        </div>
+      </section>
+
+      <!-- 33-Mood Layered Grid -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">33-Mood Layered Affective Vector (Baseline = 0)</h2>
+          <span class="badge">Click any tile (+3.0)</span>
+        </div>
+        <div class="tabs" id="layer-tabs">
+          <button type="button" class="pill on" data-layer="all">All (33)</button>
+          <button type="button" class="pill" data-layer="base">Base (11)</button>
+          <button type="button" class="pill" data-layer="compound">Compound (18)</button>
+          <button type="button" class="pill" data-layer="contemporary">Contemporary (4)</button>
+        </div>
+        <div class="mood-grid" id="mood-grid"></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <!-- Encrypted Mood Journal Vault -->
+      <section class="card surface">
+        <div class="card-head">
+          <h2 class="card-title">Encrypted Mood Journal Vault</h2>
+          <span class="badge ink">SAMV1</span>
+        </div>
+        <textarea id="journal-text" aria-label="Journal entry">Quiet afternoon refining layout balance and verifying edge cases without rushing.</textarea>
+        <div class="row">
+          <input type="password" id="vault-pass" value="demo-pass-2026" placeholder="Passphrase (min 6 chars)" aria-label="Vault passphrase" />
+          <button type="button" class="btn primary" id="btn-seal">Seal Vault</button>
+          <button type="button" class="btn" id="btn-open">Open</button>
+        </div>
+        <div class="vault-out" id="vault-out">Vault ready. Uses PBKDF2-HMAC-SHA256 + authenticated encryption (no hardcoded keys).</div>
+      </section>
+
+      <!-- Taste Vault -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Cross-Session Taste Vault</h2>
+          <span class="badge" id="taste-count">4 principles</span>
+        </div>
+        <div class="taste-list" id="taste-list"></div>
+        <div class="row">
+          <input type="text" id="taste-new" placeholder="Add owner principle..." aria-label="New taste principle" />
+          <button type="button" class="btn primary" id="btn-add-taste">Add</button>
+        </div>
+      </section>
+
+      <!-- Proactive Check-In Safety Valves -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Proactive Check-In Safety Valves</h2>
+          <span class="badge" id="proactive-verdict">BLOCKED</span>
+        </div>
+        <div class="toggle-row">
+          <label><input type="checkbox" id="chk-enabled" /> Enabled</label>
+          <label><input type="checkbox" id="chk-active-turn" /> Active Turn</label>
+          <label><input type="checkbox" id="chk-awaiting" /> Awaiting Reply</label>
+          <label><input type="checkbox" id="chk-pending-restart" checked /> Pending Restart</label>
+        </div>
+        <div class="row" style="font-size:11px;color:#64748B;">
+          <span>Hour: <strong id="lbl-hour" style="color:#0F172A;font-family:var(--mono);">15:00</strong></span>
+          <input type="range" id="rng-hour" min="0" max="23" value="15" style="flex:1;accent-color:#0F172A;" />
+          <span>Idle: <strong id="lbl-idle" style="color:#0F172A;font-family:var(--mono);">35m</strong></span>
+          <input type="range" id="rng-idle" min="0" max="120" value="35" style="width:90px;accent-color:#0F172A;" />
+        </div>
+        <div class="slots-bar" id="slots-bar"></div>
+        <div class="valve-grid" id="valve-grid"></div>
+        <div style="margin-top:8px;font-size:11px;color:#64748B;" id="restart-status">Restart notice (decoupled): ALLOWED</div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var MOODS = [
+    { id: "calm", en: "Calm", zh: "平静", layer: "base" },
+    { id: "happy", en: "Happy", zh: "开心", layer: "base" },
+    { id: "curious", en: "Curious", zh: "好奇", layer: "base" },
+    { id: "focused", en: "Focused", zh: "专注", layer: "base" },
+    { id: "excited", en: "Excited", zh: "兴奋", layer: "base" },
+    { id: "tired", en: "Tired", zh: "疲惫", layer: "base" },
+    { id: "irritable", en: "Irritable", zh: "烦躁", layer: "base" },
+    { id: "low", en: "Low", zh: "低落", layer: "base" },
+    { id: "fearful", en: "Fearful", zh: "恐惧", layer: "base" },
+    { id: "disgusted", en: "Disgusted", zh: "厌恶", layer: "base" },
+    { id: "surprised", en: "Surprised", zh: "惊讶", layer: "base" },
+    { id: "wronged", en: "Wronged", zh: "委屈", layer: "compound" },
+    { id: "sulking", en: "Sulking", zh: "生闷气", layer: "compound" },
+    { id: "proud", en: "Proud", zh: "得意", layer: "compound" },
+    { id: "dejected", en: "Dejected", zh: "消沉", layer: "compound" },
+    { id: "anxious", en: "Anxious", zh: "焦虑", layer: "compound" },
+    { id: "numb", en: "Numb", zh: "麻木", layer: "compound" },
+    { id: "lonely", en: "Lonely", zh: "孤单", layer: "compound" },
+    { id: "fluttered", en: "Fluttered", zh: "心动", layer: "compound" },
+    { id: "adoring", en: "Adoring", zh: "恋慕", layer: "compound" },
+    { id: "jealous", en: "Jealous", zh: "吃醋", layer: "compound" },
+    { id: "ashamed", en: "Ashamed", zh: "羞耻", layer: "compound" },
+    { id: "guilty", en: "Guilty", zh: "内疚", layer: "compound" },
+    { id: "embarrassed", en: "Embarrassed", zh: "尴尬", layer: "compound" },
+    { id: "sympathetic", en: "Sympathetic", zh: "同情", layer: "compound" },
+    { id: "disappointed", en: "Disappointed", zh: "失望", layer: "compound" },
+    { id: "nostalgic", en: "Nostalgic", zh: "怀旧", layer: "compound" },
+    { id: "playful", en: "Playful", zh: "撒娇", layer: "compound" },
+    { id: "conflicted", en: "Conflicted", zh: "矛盾", layer: "compound" },
+    { id: "drained", en: "Drained", zh: "内耗", layer: "contemporary" },
+    { id: "overwhelmed", en: "Overwhelmed", zh: "破防", layer: "contemporary" },
+    { id: "coasting", en: "Coasting", zh: "摆烂", layer: "contemporary" },
+    { id: "hooked", en: "Hooked", zh: "上头", layer: "contemporary" }
+  ];
+
+  var SLOTS = [
+    { id: "deep", label: "0-7", from: 0, to: 7 },
+    { id: "early_peak", label: "7-9", from: 7, to: 9 },
+    { id: "morning", label: "9-12", from: 9, to: 12 },
+    { id: "midday", label: "12-14", from: 12, to: 14 },
+    { id: "afternoon", label: "14-18", from: 14, to: 18 },
+    { id: "evening_peak", label: "18-21", from: 18, to: 21 },
+    { id: "night", label: "21-24", from: 21, to: 24 }
+  ];
+
+  var MARGIN = 5.0;
+  var RESET_BELOW = 1.5;
+
+  var state = {
+    layer: "all",
+    dominant: "calm",
+    scores: {},
+    lastVault: "",
+    taste: [
+      { text: "Keep high-saturation accents limited to two roles per screen.", origin: "default", status: "confirmed", unless: "Deliberately vibrant poster canvases." },
+      { text: "Treat whitespace as active structure rather than unfilled space.", origin: "default", status: "confirmed", unless: "Dense telemetry consoles for operators." },
+      { text: "Separate adjacent type scale tiers by at least 1.35x.", origin: "default", status: "confirmed", unless: "Subtle footnotes." },
+      { text: "Give each view one unmistakable focal anchor.", origin: "default", status: "confirmed", unless: "Intentional A/B comparison views." }
+    ]
+  };
+  MOODS.forEach(function (m) { state.scores[m.id] = 0; });
+
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+  function byId(id) { return MOODS.find(function (m) { return m.id === id; }) || MOODS[0]; }
+
+  function resolveMood() {
+    var active = MOODS.filter(function (m) { return m.id !== "calm" && state.scores[m.id] >= RESET_BELOW; })
+      .map(function (m) { return { id: m.id, en: m.en, zh: m.zh, score: state.scores[m.id] }; })
+      .sort(function (a, b) { return b.score - a.score; });
+
+    if (!active.length) {
+      var changed = state.dominant !== "calm";
+      state.dominant = "calm";
+      return { dominant: "calm", switched: changed, blended: [{ id: "calm", en: "Calm", zh: "平静", score: 0, share: 1 }] };
+    }
+
+    var top = active[0];
+    var curScore = state.dominant === "calm" ? 0 : (state.scores[state.dominant] || 0);
+    var switched = false;
+    if (state.dominant === "calm") {
+      if (top.score >= MARGIN) { state.dominant = top.id; switched = true; }
+    } else if (state.dominant !== top.id) {
+      if (curScore < RESET_BELOW || top.score >= curScore + MARGIN) {
+        state.dominant = top.id;
+        switched = true;
+      }
+    }
+
+    if (state.dominant === "calm") {
+      return { dominant: "calm", switched: switched, blended: [{ id: "calm", en: "Calm", zh: "平静", score: 0, share: 1 }] };
+    }
+    var domScore = Math.max(state.scores[state.dominant], RESET_BELOW);
+    var blend = active.filter(function (x) { return x.id === state.dominant || x.score >= domScore * 0.65; }).slice(0, 3);
+    var sum = blend.reduce(function (acc, x) { return acc + x.score; }, 0) || 1;
+    blend.forEach(function (x) { x.share = x.score / sum; });
+    return { dominant: state.dominant, switched: switched, blended: blend };
+  }
+
+  function renderMoods() {
+    var info = resolveMood();
+    var meta = byId(info.dominant);
+    document.getElementById("hdr-dom").textContent = meta.en;
+    document.getElementById("dom-label").textContent = meta.en + " · " + meta.zh;
+    document.getElementById("switch-badge").textContent = info.switched ? "Switched (margin >= 5)" : (info.dominant === "calm" ? "Equilibrium" : "Holding (hysteresis)");
+    document.getElementById("dom-guidance").textContent = info.dominant === "calm"
+      ? "Calm equilibrium is the default baseline. Zero artificial noise."
+      : "Blended mood active: surface subtly through tone without naming numeric scores.";
+
+    var blendBar = document.getElementById("blend-bar");
+    var blendLegend = document.getElementById("blend-legend");
+    clear(blendBar);
+    clear(blendLegend);
+    var shades = ["#16A34A", "#0F172A", "#64748B"];
+    info.blended.forEach(function (item, idx) {
+      var seg = document.createElement("div");
+      seg.className = "blend-seg";
+      seg.style.width = Math.round(item.share * 100) + "%";
+      seg.style.background = item.id === "calm" ? "#CBD5E1" : shades[idx % shades.length];
+      blendBar.appendChild(seg);
+      var leg = document.createElement("span");
+      leg.textContent = item.en + " " + Math.round(item.share * 100) + "%";
+      blendLegend.appendChild(leg);
+    });
+
+    var grid = document.getElementById("mood-grid");
+    clear(grid);
+    MOODS.filter(function (m) { return state.layer === "all" || m.layer === state.layer; }).forEach(function (m) {
+      var score = state.scores[m.id] || 0;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mood-tile" + (m.id === info.dominant && info.dominant !== "calm" ? " dom" : "");
+      var top = document.createElement("div");
+      top.className = "mood-top";
+      var nm = document.createElement("span");
+      nm.textContent = m.en + " · " + m.zh;
+      var sc = document.createElement("span");
+      sc.className = "mood-score";
+      sc.textContent = score.toFixed(1);
+      top.appendChild(nm);
+      top.appendChild(sc);
+      var lay = document.createElement("div");
+      lay.className = "mood-layer";
+      lay.textContent = m.layer;
+      var bar = document.createElement("div");
+      bar.className = "bar";
+      var fill = document.createElement("div");
+      fill.className = "bar-fill";
+      fill.style.width = Math.min(100, score * 4) + "%";
+      bar.appendChild(fill);
+      btn.appendChild(top);
+      btn.appendChild(lay);
+      btn.appendChild(bar);
+      btn.addEventListener("click", function () {
+        if (m.id === "calm") return;
+        state.scores[m.id] = Math.min(100, +(score + 3.0).toFixed(1));
+        renderMoods();
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderTaste() {
+    var list = document.getElementById("taste-list");
+    clear(list);
+    document.getElementById("taste-count").textContent = state.taste.length + " principles";
+    state.taste.forEach(function (p) {
+      var box = document.createElement("div");
+      box.className = "taste-item";
+      var t = document.createElement("div");
+      t.className = "taste-text";
+      t.textContent = p.text;
+      var meta = document.createElement("div");
+      meta.className = "taste-meta";
+      meta.textContent = p.origin.toUpperCase() + " · " + p.status + (p.unless ? " · Unless: " + p.unless : "");
+      box.appendChild(t);
+      box.appendChild(meta);
+      list.appendChild(box);
+    });
+  }
+
+  function renderProactive() {
+    var enabled = document.getElementById("chk-enabled").checked;
+    var activeTurn = document.getElementById("chk-active-turn").checked;
+    var awaiting = document.getElementById("chk-awaiting").checked;
+    var pendingRestart = document.getElementById("chk-pending-restart").checked;
+    var hour = parseInt(document.getElementById("rng-hour").value, 10);
+    var idle = parseInt(document.getElementById("rng-idle").value, 10);
+    document.getElementById("lbl-hour").textContent = (hour < 10 ? "0" : "") + hour + ":00";
+    document.getElementById("lbl-idle").textContent = idle + "m";
+
+    var notQuiet = !(hour >= 1 && hour < 7);
+    var checks = [
+      ["Master Enabled", enabled],
+      ["Outside Quiet", notQuiet],
+      ["Idle >= 25m", idle >= 25],
+      ["No Active Turn", !activeTurn],
+      ["Not Awaiting", !awaiting],
+      ["Daily Cap < 6", true]
+    ];
+    var allOk = checks.every(function (c) { return c[1]; });
+    document.getElementById("hdr-checkin").textContent = allOk ? "ALLOW" : "OFF";
+    var verdict = document.getElementById("proactive-verdict");
+    verdict.textContent = allOk ? "ALLOW" : "BLOCKED";
+    verdict.className = "badge" + (allOk ? " accent" : "");
+
+    var slotsBar = document.getElementById("slots-bar");
+    clear(slotsBar);
+    SLOTS.forEach(function (s) {
+      var cell = document.createElement("div");
+      cell.className = "slot-cell" + (hour >= s.from && hour < s.to ? " active" : "");
+      cell.textContent = s.label;
+      slotsBar.appendChild(cell);
+    });
+
+    var vg = document.getElementById("valve-grid");
+    clear(vg);
+    checks.forEach(function (c) {
+      var row = document.createElement("div");
+      row.className = "valve " + (c[1] ? "pass" : "fail");
+      var nm = document.createElement("span");
+      nm.textContent = c[0];
+      var dot = document.createElement("span");
+      dot.className = "valve-dot";
+      dot.textContent = c[1] ? "PASS" : "HOLD";
+      row.appendChild(nm);
+      row.appendChild(dot);
+      vg.appendChild(row);
+    });
+
+    var restartOk = pendingRestart && !activeTurn;
+    document.getElementById("restart-status").textContent =
+      "Restart notice (decoupled from master switch): " + (restartOk ? "ALLOWED" : "HELD");
+  }
+
+  // Event bindings
+  document.querySelectorAll("#layer-tabs .pill").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.layer = btn.getAttribute("data-layer");
+      document.querySelectorAll("#layer-tabs .pill").forEach(function (p) { p.classList.remove("on"); });
+      btn.classList.add("on");
+      renderMoods();
+    });
+  });
+
+  document.getElementById("btn-reset-moods").addEventListener("click", function () {
+    MOODS.forEach(function (m) { state.scores[m.id] = 0; });
+    state.dominant = "calm";
+    renderMoods();
+  });
+
+  document.getElementById("btn-decay").addEventListener("click", function () {
+    MOODS.forEach(function (m) {
+      if (m.id === "calm") return;
+      var v = state.scores[m.id] * 0.5;
+      state.scores[m.id] = v < RESET_BELOW ? 0 : +v.toFixed(2);
+    });
+    renderMoods();
+  });
+
+  document.getElementById("btn-apply-signal").addEventListener("click", function () {
+    var msg = document.getElementById("signal-input").value.toLowerCase();
+    if (/thank|awesome|great|happy|love|谢谢|开心|太棒/.test(msg)) { state.scores.happy += 4.5; state.scores.proud += 2; }
+    if (/curious|wonder|interesting|why|好奇|有意思/.test(msg)) { state.scores.curious += 4; }
+    if (/tired|exhausted|drained|好累|内耗/.test(msg)) { state.scores.tired += 4; state.scores.drained += 3; }
+    if (/frustrat|annoy|ugh|烦/.test(msg)) { state.scores.irritable += 4.5; }
+    if (/anxious|worry|nervous|焦虑|担心/.test(msg)) { state.scores.anxious += 4; }
+    renderMoods();
+  });
+
+  document.getElementById("btn-add-taste").addEventListener("click", function () {
+    var inp = document.getElementById("taste-new");
+    var txt = inp.value.trim();
+    if (!txt) return;
+    state.taste.unshift({ text: txt, origin: "owner", status: "draft", unless: "" });
+    inp.value = "";
+    renderTaste();
+  });
+
+  function bytesToB64(bytes) {
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64ToBytes(b64) {
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  document.getElementById("btn-seal").addEventListener("click", function () {
+    var text = document.getElementById("journal-text").value;
+    var pass = document.getElementById("vault-pass").value;
+    var out = document.getElementById("vault-out");
+    if (pass.length < 6) { out.textContent = "Passphrase must be at least 6 characters."; return; }
+    if (!window.crypto || !window.crypto.subtle) {
+      out.textContent = "Local subtle crypto unavailable in this context. Use Python tool mind_vault_seal for SAMV1 encryption.";
+      return;
+    }
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var enc = new TextEncoder();
+    crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveKey"]).then(function (baseKey) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" }, baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+    }).then(function (key) {
+      return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, enc.encode(text));
+    }).then(function (ct) {
+      state.lastVault = JSON.stringify({ s: bytesToB64(salt), i: bytesToB64(iv), c: bytesToB64(new Uint8Array(ct)) });
+      out.textContent = "SEALED: " + state.lastVault;
+    }).catch(function (err) {
+      out.textContent = "Seal error: " + err.message;
+    });
+  });
+
+  document.getElementById("btn-open").addEventListener("click", function () {
+    var pass = document.getElementById("vault-pass").value;
+    var out = document.getElementById("vault-out");
+    if (!state.lastVault) { out.textContent = "Seal a journal entry first."; return; }
+    var env = JSON.parse(state.lastVault);
+    var enc = new TextEncoder();
+    crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveKey"]).then(function (baseKey) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64ToBytes(env.s), iterations: 100000, hash: "SHA-256" }, baseKey, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    }).then(function (key) {
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(env.i) }, key, b64ToBytes(env.c));
+    }).then(function (pt) {
+      out.textContent = "OPENED: " + new TextDecoder().decode(pt);
+    }).catch(function () {
+      out.textContent = "Authentication failed: wrong passphrase or tampered payload.";
+    });
+  });
+
+  ["chk-enabled", "chk-active-turn", "chk-awaiting", "chk-pending-restart", "rng-hour", "rng-idle"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", renderProactive);
+    document.getElementById(id).addEventListener("change", renderProactive);
+  });
+
+  renderMoods();
+  renderTaste();
+  renderProactive();
+})();
+</script>
+</body>
+</html>

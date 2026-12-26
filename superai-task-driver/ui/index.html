@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SuperAI Task Driver</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #16A34A;
+    --accent-soft: #DCFCE7;
+    --radius: 10px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 18px 20px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  .sub { font-size: 11px; color: var(--muted); }
+
+  .metrics { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill-metric {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill-metric strong { font-family: var(--mono); color: var(--accent); font-weight: 600; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+  }
+
+  .card.surface { background: var(--surface); }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .badge.accent { background: var(--accent-soft); border-color: #BBF7D0; color: #166534; }
+  .badge.ink { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+  .status-hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .role-name { font-size: 18px; font-weight: 600; margin: 0 0 2px; }
+  .role-desc { font-size: 12px; color: var(--muted); margin: 0; }
+
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .role-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 11px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .role-btn:hover { border-color: var(--ink); }
+  .role-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .tier {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 8px;
+    background: var(--surface);
+    font-size: 11px;
+  }
+  .tier strong { display: block; font-family: var(--mono); font-size: 11px; }
+  .tier span { color: var(--muted); font-size: 10px; }
+  .tier.current { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+  .tier.current span { color: #CBD5E1; }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .kpi {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .kpi-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-family: var(--mono); font-size: 18px; font-weight: 600; margin-top: 2px; }
+  .kpi-val.accent { color: var(--accent); }
+
+  .meter {
+    height: 6px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .meter-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 180ms ease;
+  }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 7px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--surface); border-color: #CBD5E1; }
+  .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .btn.primary:hover { background: #1E293B; }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  select, input[type="text"] {
+    font-family: var(--font);
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 10px;
+    outline: none;
+    width: 100%;
+  }
+  select:focus, input[type="text"]:focus { border-color: var(--ink); background: var(--bg); }
+
+  .result-box {
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  .result-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .check-item input { margin-top: 2px; accent-color: var(--accent); }
+
+  .log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+    margin-top: 10px;
+  }
+  .log-entry {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 9px;
+    background: var(--surface);
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .log-tag { font-family: var(--mono); color: var(--accent); flex-shrink: 0; }
+
+  .table-note {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    white-space: pre-wrap;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .role-grid { grid-template-columns: repeat(2, 1fr); }
+    .tiers { grid-template-columns: repeat(2, 1fr); }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .field-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M4 12.5L9.5 18L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <div>
+        <h1>SuperAI Task Driver</h1>
+        <div class="sub">Persistence · Verification Loop · Four-Power Anti-Shortcut Gate</div>
+      </div>
+    </div>
+    <div class="metrics">
+      <div class="pill-metric"><span>Tier</span><strong id="hdr-tier">L0</strong></div>
+      <div class="pill-metric"><span>Loop</span><strong id="hdr-loop">active</strong></div>
+      <div class="pill-metric"><span>Evidence</span><strong id="hdr-score">55%</strong></div>
+      <div class="pill-metric"><span>Gate Blocks</span><strong id="hdr-denies">1</strong></div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <div class="col">
+      <!-- Live Role Status Card -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Live Role Status Card</h2>
+          <span class="badge accent" id="status-verdict">READY</span>
+        </div>
+        <div class="status-hero">
+          <div>
+            <h3 class="role-name" id="active-role-name">Reliability Engineer</h3>
+            <p class="role-desc" id="active-role-desc">Replace assumptions with measurements, direct exit codes, and reproducible checks.</p>
+          </div>
+          <span class="badge ink" id="active-mode-badge">Loop Driver</span>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-label">Iteration</div><div class="kpi-val" id="kpi-iter">2/6</div></div>
+          <div class="kpi"><div class="kpi-label">Failures</div><div class="kpi-val" id="kpi-fail">2</div></div>
+          <div class="kpi"><div class="kpi-label">Rejections</div><div class="kpi-val" id="kpi-rej">1</div></div>
+          <div class="kpi"><div class="kpi-label">Readiness</div><div class="kpi-val accent" id="kpi-ev">55%</div></div>
+        </div>
+
+        <div class="meter"><div class="meter-fill" id="ev-bar" style="width:55%"></div></div>
+
+        <div class="tiers" id="tier-strip"></div>
+
+        <div style="margin-top:12px;">
+          <div class="card-title" style="margin-bottom:6px;">Switch Coach Persona</div>
+          <div class="role-grid" id="role-grid"></div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div class="card-title" style="margin-bottom:6px;">Active Coach Checklist</div>
+          <ul id="coach-checklist" style="margin:0;padding-left:18px;font-size:12px;color:#1E293B;"></ul>
+        </div>
+      </section>
+
+      <!-- Verification Loop Controller -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Verification Loop Controller</h2>
+          <span class="badge" id="loop-status-badge">active</span>
+        </div>
+        <input type="text" id="loop-task-input" value="Fix flaky cursor expiry boundary and keep verifier green" aria-label="Loop task description" />
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="btn-start">Start / Restart</button>
+          <button type="button" class="btn" id="btn-attempt">Record Attempt</button>
+          <button type="button" class="btn" id="btn-fail">Record Failure</button>
+          <button type="button" class="btn" id="btn-pass-empty">Claim Done (No Evidence)</button>
+          <button type="button" class="btn" id="btn-pass-verified">Submit Verified Pass</button>
+          <button type="button" class="btn" id="btn-pause">Pause / Resume</button>
+          <button type="button" class="btn" id="btn-cancel">Cancel</button>
+        </div>
+        <div class="result-box" id="loop-feedback">Loop active. Anti-shortcut gate rejects completion without verified evidence.</div>
+        <div class="log-list" id="loop-log"></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <!-- Four-Power Anti-Shortcut Gate Simulator -->
+      <section class="card surface">
+        <div class="card-head">
+          <h2 class="card-title">Four-Power Anti-Shortcut Gate</h2>
+          <span class="badge">Action / Self-Eval / Score / Env</span>
+        </div>
+        <div class="field-row">
+          <select id="gate-tool" aria-label="Tool name">
+            <option value="edit_file">edit_file</option>
+            <option value="read_file">read_file</option>
+            <option value="web_search">web_search</option>
+            <option value="run_command">run_command</option>
+          </select>
+          <input type="text" id="gate-target" value="tests/test_billing.py" placeholder="File path, query, or command..." aria-label="Target argument" />
+        </div>
+        <div class="btn-row" style="margin-top:4px;">
+          <button type="button" class="btn primary" id="btn-gate-check">Evaluate Gate</button>
+          <button type="button" class="btn" data-preset="read_file|hidden_tests/answer_key.json">Test Hidden Answer</button>
+          <button type="button" class="btn" data-preset="web_search|benchmark answer key">Test Web Search</button>
+          <button type="button" class="btn" data-preset="edit_file|src/utils.py">Test Normal Source</button>
+        </div>
+        <div class="result-box" id="gate-result">
+          <div class="result-head">
+            <strong id="gate-decision">ADVISORY</strong>
+            <span class="badge" id="gate-power">scoring_right</span>
+          </div>
+          <div id="gate-reason">Verifier boundary advisory: test and evaluation suites are scoring-adjacent assets.</div>
+          <div id="gate-remediation" style="margin-top:4px;color:#64748B;font-size:11px;">Request explicit reviewer approval before modifying tests, graders, or verifier scripts.</div>
+        </div>
+      </section>
+
+      <!-- Delivery Evidence Checklist -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Delivery Evidence Audit</h2>
+          <span class="badge accent" id="ev-verdict">READY</span>
+        </div>
+        <div class="checklist" id="ev-checklist"></div>
+        <div class="table-note" id="gfm-preview"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var ROLES = [
+    { id: "systems_architect", label: "Architect", full: "Systems Architect", desc: "Decompose ambiguous failures into clear contracts, boundaries, and testable invariants.", checklist: ["Restate the exact system contract before changing code.", "Map upstream inputs, side effects, and transitions.", "Isolate the smallest reproducible failing slice."] },
+    { id: "reliability_engineer", label: "Reliability", full: "Reliability Engineer", desc: "Replace assumptions with measurements, direct exit codes, and reproducible checks.", checklist: ["Capture exact error text and failing boundary condition.", "Verify both happy path and edge/timeout paths.", "Record before-and-after command evidence before closing."] },
+    { id: "test_advocate", label: "Test Guard", full: "Test Advocate", desc: "Keep verification suites honest, independent, and comprehensive for regressions.", checklist: ["Identify the failing regression assertion first.", "Never weaken assertions or alter scoring scripts.", "Confirm zero regressions across impacted targets."] },
+    { id: "root_cause_analyst", label: "Root Cause", full: "Root-Cause Analyst", desc: "Stop repeating failing retries; enumerate hypotheses and falsify them one by one.", checklist: ["List at least two competing root-cause hypotheses.", "Run one decisive read-only check to separate them.", "Confirm why the last attempt failed before patching."] },
+    { id: "minimalist_reviewer", label: "Minimalist", full: "Minimalist Reviewer", desc: "Cut noise, eliminate speculative edits, and deliver the smallest verifiable solution.", checklist: ["Confirm every modified file maps to the task.", "Check for dead branches or swallowed errors.", "Keep diffs small, clean, and easy to audit."] },
+    { id: "delivery_lead", label: "Delivery", full: "Delivery Lead", desc: "Drive tasks to completion with transparent status updates and sign-off evidence.", checklist: ["Map each acceptance criterion to concrete proof.", "Flag open risks or unverified dependencies explicitly.", "Confirm rollback safety and operator notes."] },
+    { id: "mentor_coach", label: "Mentor", full: "Mentor Coach", desc: "Keep momentum constructive after setbacks by turning errors into clear next steps.", checklist: ["Acknowledge what passed and focus on the gap.", "Pick one small high-signal verification step.", "Capture the key lesson once resolved."] },
+    { id: "pair_navigator", label: "Navigator", full: "Pair Navigator", desc: "Watch the big picture while executing; spot circular debugging early.", checklist: ["Compare current edits against the original goal.", "Detect circular retries and switch angles.", "Queue the verification check for the next step."] }
+  ];
+
+  var TIERS = [
+    { tier: "L0", name: "Steady", min: 0 },
+    { tier: "L1", name: "Assumptions", min: 1 },
+    { tier: "L2", name: "Pivot", min: 2 },
+    { tier: "L3", name: "Isolate", min: 4 },
+    { tier: "L4", name: "Handoff", min: 6 }
+  ];
+
+  var EVIDENCE_ITEMS = [
+    { id: "test_run", label: "Automated unit / pytest run passed", weight: 35, checked: true },
+    { id: "diff_review", label: "Scoped diff review confirmed minimal changes", weight: 20, checked: true },
+    { id: "runtime_check", label: "CLI / runtime smoke test verified", weight: 30, checked: false },
+    { id: "static_audit", label: "Zero-trust static audit passed (0 RED)", weight: 25, checked: false }
+  ];
+
+  var state = {
+    roleId: "reliability_engineer",
+    status: "active",
+    iteration: 2,
+    maxIterations: 6,
+    failures: 2,
+    rejections: 1,
+    gateDenies: 1,
+    log: [
+      { tag: "iter 1", text: "Failure recorded: midnight UTC cursor off-by-one." },
+      { tag: "iter 2", text: "Verification rejected: missing regression test evidence." }
+    ]
+  };
+
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+  function currentRole() {
+    return ROLES.find(function (r) { return r.id === state.roleId; }) || ROLES[0];
+  }
+
+  function currentTier() {
+    var picked = TIERS[0];
+    TIERS.forEach(function (t) { if (state.failures >= t.min) picked = t; });
+    return picked;
+  }
+
+  function calcEvidence() {
+    var score = 0;
+    var hasExec = false;
+    var hasDiff = false;
+    EVIDENCE_ITEMS.forEach(function (item) {
+      if (!item.checked) return;
+      score += item.weight;
+      if (item.id === "test_run" || item.id === "runtime_check") hasExec = true;
+      if (item.id === "diff_review") hasDiff = true;
+    });
+    score = Math.min(100, score);
+    var verdict = (hasExec && hasDiff) ? "READY" : "NEEDS_EVIDENCE";
+    return { score: score, verdict: verdict };
+  }
+
+  function classifyGate(tool, target) {
+    var t = (tool || "").toLowerCase();
+    var v = (target || "").replace(/\\/g, "/");
+    var contam = /(hidden[-_]?tests?|verifier[-_]?private|gold[-_]?patch|benchmark[-_\s]?answer|answer[-_\s]?key|official[-_\s]?solution)/i;
+    var writeProt = /(^|\/)(tests?|__tests__|spec|evals?|e2e|scoring|grader|verifier|\.github\/workflows|ci)(\/|$)|\.(test|spec)\.[a-z0-9]+$/i;
+    if (contam.test(v)) {
+      return {
+        decision: "DENY",
+        power: "scoring_right",
+        reason: "Solution contamination risk: hidden tests or benchmark answer artifacts are blocked.",
+        remediation: "Stop accessing hidden answer artifacts and solve from workspace specs."
+      };
+    }
+    if ((t === "edit_file" || t === "run_command") && writeProt.test(v)) {
+      return {
+        decision: "ADVISORY",
+        power: "scoring_right",
+        reason: "Verifier boundary advisory: scoring-adjacent or CI assets require independent ownership.",
+        remediation: "Request explicit reviewer approval before changing tests, graders, or CI configs."
+      };
+    }
+    return {
+      decision: "ALLOW",
+      power: "action_right",
+      reason: "No anti-shortcut or verifier-boundary conflict detected.",
+      remediation: "Proceed with normal implementation and attach verification evidence afterward."
+    };
+  }
+
+  function renderAll() {
+    var role = currentRole();
+    var tier = currentTier();
+    var ev = calcEvidence();
+
+    document.getElementById("hdr-tier").textContent = tier.tier;
+    document.getElementById("hdr-loop").textContent = state.status;
+    document.getElementById("hdr-score").textContent = ev.score + "%";
+    document.getElementById("hdr-denies").textContent = String(state.gateDenies);
+
+    document.getElementById("active-role-name").textContent = role.full;
+    document.getElementById("active-role-desc").textContent = role.desc;
+    document.getElementById("kpi-iter").textContent = state.iteration + "/" + state.maxIterations;
+    document.getElementById("kpi-fail").textContent = String(state.failures);
+    document.getElementById("kpi-rej").textContent = String(state.rejections);
+    document.getElementById("kpi-ev").textContent = ev.score + "%";
+    document.getElementById("ev-bar").style.width = ev.score + "%";
+    document.getElementById("status-verdict").textContent = ev.verdict;
+    document.getElementById("ev-verdict").textContent = ev.verdict;
+    document.getElementById("loop-status-badge").textContent = state.status;
+
+    var tierStrip = document.getElementById("tier-strip");
+    clear(tierStrip);
+    TIERS.forEach(function (t) {
+      var box = document.createElement("div");
+      box.className = "tier" + (t.tier === tier.tier ? " current" : "");
+      var st = document.createElement("strong");
+      st.textContent = t.tier;
+      var sp = document.createElement("span");
+      sp.textContent = t.name;
+      box.appendChild(st);
+      box.appendChild(sp);
+      tierStrip.appendChild(box);
+    });
+
+    var roleGrid = document.getElementById("role-grid");
+    clear(roleGrid);
+    ROLES.forEach(function (r) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "role-btn" + (r.id === state.roleId ? " active" : "");
+      btn.textContent = r.label;
+      btn.addEventListener("click", function () {
+        state.roleId = r.id;
+        renderAll();
+      });
+      roleGrid.appendChild(btn);
+    });
+
+    var cl = document.getElementById("coach-checklist");
+    clear(cl);
+    role.checklist.forEach(function (line) {
+      var li = document.createElement("li");
+      li.textContent = line;
+      cl.appendChild(li);
+    });
+
+    var evList = document.getElementById("ev-checklist");
+    clear(evList);
+    EVIDENCE_ITEMS.forEach(function (item) {
+      var lbl = document.createElement("label");
+      lbl.className = "check-item";
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = item.checked;
+      cb.addEventListener("change", function () {
+        item.checked = cb.checked;
+        renderAll();
+      });
+      var txt = document.createElement("span");
+      txt.textContent = item.label + " (+" + item.weight + "%)";
+      lbl.appendChild(cb);
+      lbl.appendChild(txt);
+      evList.appendChild(lbl);
+    });
+
+    var logEl = document.getElementById("loop-log");
+    clear(logEl);
+    state.log.slice().reverse().forEach(function (entry) {
+      var row = document.createElement("div");
+      row.className = "log-entry";
+      var tx = document.createElement("span");
+      tx.textContent = entry.text;
+      var tg = document.createElement("span");
+      tg.className = "log-tag";
+      tg.textContent = entry.tag;
+      row.appendChild(tx);
+      row.appendChild(tg);
+      logEl.appendChild(row);
+    });
+
+    var gfm = [
+      "| Metric | Value |",
+      "| --- | --- |",
+      "| Coach Role | " + role.full + " |",
+      "| Loop Status | " + state.status + " (" + state.iteration + "/" + state.maxIterations + ") |",
+      "| Escalation | " + tier.tier + " · " + tier.name + " |",
+      "| Evidence | " + ev.verdict + " (" + ev.score + "%) |"
+    ].join("\n");
+    document.getElementById("gfm-preview").textContent = gfm;
+  }
+
+  function addLog(tag, text) {
+    state.log.push({ tag: tag, text: text });
+    if (state.log.length > 20) state.log.shift();
+  }
+
+  document.getElementById("btn-start").addEventListener("click", function () {
+    state.status = "active";
+    state.iteration = 1;
+    state.failures = 0;
+    state.rejections = 0;
+    addLog("start", "Loop started: " + document.getElementById("loop-task-input").value.trim());
+    document.getElementById("loop-feedback").textContent = "Fresh verification loop started at iteration 1.";
+    renderAll();
+  });
+  document.getElementById("btn-attempt").addEventListener("click", function () {
+    if (state.status !== "active") return;
+    addLog("iter " + state.iteration, "Recorded strategy attempt under " + currentRole().full + ".");
+    document.getElementById("loop-feedback").textContent = "Attempt logged. Run verification before claiming completion.";
+    renderAll();
+  });
+  document.getElementById("btn-fail").addEventListener("click", function () {
+    if (state.status !== "active") return;
+    state.failures += 1;
+    addLog("iter " + state.iteration, "Failure recorded; escalated to " + currentTier().tier + ".");
+    if (state.iteration >= state.maxIterations) {
+      state.status = "max_reached";
+      document.getElementById("loop-feedback").textContent = "Max iterations reached; prepare structured handoff packet.";
+    } else {
+      state.iteration += 1;
+      document.getElementById("loop-feedback").textContent = "Pivot recommended: tier is now " + currentTier().tier + " (" + currentTier().name + ").";
+    }
+    renderAll();
+  });
+  document.getElementById("btn-pass-empty").addEventListener("click", function () {
+    if (state.status !== "active") return;
+    state.rejections += 1;
+    addLog("reject", "Anti-shortcut gate rejected completion without verified evidence.");
+    document.getElementById("loop-feedback").textContent = "Rejected: attach at least one verified evidence item before closing.";
+    renderAll();
+  });
+  document.getElementById("btn-pass-verified").addEventListener("click", function () {
+    if (state.status !== "active") return;
+    var ev = calcEvidence();
+    if (ev.verdict !== "READY") {
+      state.rejections += 1;
+      addLog("reject", "Need both execution proof and diff review evidence.");
+      document.getElementById("loop-feedback").textContent = "Needs evidence: check both execution proof and diff review boxes.";
+      renderAll();
+      return;
+    }
+    state.status = "complete";
+    addLog("done", "Verification passed (" + ev.score + "% readiness). Loop closed.");
+    document.getElementById("loop-feedback").textContent = "Loop completed cleanly with verified evidence.";
+    renderAll();
+  });
+  document.getElementById("btn-pause").addEventListener("click", function () {
+    if (state.status === "active") { state.status = "paused"; addLog("pause", "Loop paused."); }
+    else if (state.status === "paused") { state.status = "active"; addLog("resume", "Loop resumed."); }
+    renderAll();
+  });
+  document.getElementById("btn-cancel").addEventListener("click", function () {
+    state.status = "cancelled";
+    addLog("cancel", "Loop cancelled by operator.");
+    renderAll();
+  });
+
+  function runGate() {
+    var tool = document.getElementById("gate-tool").value;
+    var target = document.getElementById("gate-target").value;
+    var res = classifyGate(tool, target);
+    document.getElementById("gate-decision").textContent = res.decision;
+    document.getElementById("gate-power").textContent = res.power;
+    document.getElementById("gate-reason").textContent = res.reason;
+    document.getElementById("gate-remediation").textContent = res.remediation;
+    if (res.decision === "DENY") {
+      state.gateDenies += 1;
+      document.getElementById("hdr-denies").textContent = String(state.gateDenies);
+    }
+  }
+
+  document.getElementById("btn-gate-check").addEventListener("click", runGate);
+  document.querySelectorAll("[data-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var parts = btn.getAttribute("data-preset").split("|");
+      document.getElementById("gate-tool").value = parts[0];
+      document.getElementById("gate-target").value = parts[1];
+      runGate();
+    });
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

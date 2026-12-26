@@ -1,0 +1,32 @@
+{
+  "id": "superai-forge-orchestrator",
+  "slug": "superai-forge-orchestrator",
+  "name_en": "SuperAI Forge Orchestrator",
+  "name_zh": "SuperAI 编队调度器",
+  "version": "1.0.0",
+  "category": "agi-architecture",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "multi-agent",
+    "orchestrator",
+    "concurrency-pool",
+    "auto-compaction",
+    "relay-handoff",
+    "session-gc",
+    "多智能体编队",
+    "并发限流",
+    "上下文水位",
+    "自动压缩"
+  ],
+  "summary_en": "Lead and member multi-agent orchestrator with bounded concurrency up to 30 slots, relay handoff epochs, review-gated workboard, context watermark auto-compaction, session GC planning, incident deduplication, and lessons retrieval.",
+  "summary_zh": "主控/执行器多智能体编队调度引擎，提供最高 30 路并发限流、交接轮次日志、核验门禁任务板、上下文水位与自动压缩、会话回收规划、故障去重台账与经验教训检索。",
+  "homepage": "https://superai.fan/plugins/superai-forge-orchestrator",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-forge-orchestrator",
+  "zero_trust_verified": true
+}

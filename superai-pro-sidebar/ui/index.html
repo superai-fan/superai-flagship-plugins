@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SuperAI Pro Sidebar</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #16A34A;
+    --danger: #DC2626;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    gap: 12px;
+  }
+  .brand { font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .conv-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  button, select, input, textarea {
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  button { padding: 4px 10px; cursor: pointer; }
+  button:hover { background: var(--surface); }
+  button.primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+  button.primary:hover { opacity: 0.9; }
+  button.accent { border-color: var(--accent); color: var(--accent); }
+  select, input { padding: 4px 8px; }
+  .workspace { display: flex; flex: 1; min-height: 0; }
+  .tab-rail {
+    width: 112px;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .tab-btn {
+    text-align: left;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 6px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .tab-btn.active {
+    background: var(--bg);
+    color: var(--ink);
+    border-color: var(--border);
+  }
+  .panel { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+  .panel-header {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg);
+  }
+  .panel-body { flex: 1; overflow: auto; padding: 12px 14px; }
+  .badge {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .badge.ok { border-color: var(--accent); color: var(--accent); }
+  .badge.mod { border-color: var(--ink); font-weight: 600; }
+  .tree-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .tree-row:hover { background: var(--surface); }
+  .tree-meta { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
+  .editor-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .pill.active { background: var(--bg); border-color: var(--ink); font-weight: 600; }
+  textarea.code-buf {
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px;
+    border-radius: 6px;
+    resize: none;
+    line-height: 1.5;
+  }
+  .diff-block {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .diff-head {
+    background: var(--surface);
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .diff-line { font-family: var(--mono); font-size: 12px; padding: 1px 10px; white-space: pre-wrap; }
+  .diff-add { background: #F0FDF4; color: #14532D; }
+  .diff-del { background: #FEF2F2; color: #7F1D1D; }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg);
+  }
+  .row-form { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .row-form input { flex: 1; min-width: 160px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+  th { color: var(--muted); font-weight: 600; background: var(--surface); }
+  footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+  .bottom-row { display: flex; justify-content: space-between; align-items: center; }
+  .bottom-drawer {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot"></span> SuperAI Pro Sidebar <span class="badge">Isolated</span></div>
+  <div class="conv-bar">
+    <label for="convSelect" style="color:var(--muted);font-size:12px;">Session:</label>
+    <select id="convSelect"></select>
+    <button id="newConvBtn">+ New Session</button>
+    <span id="dirtyBadge" class="badge ok">0 dirty</span>
+  </div>
+</header>
+
+<div class="workspace">
+  <nav class="tab-rail" id="tabRail"></nav>
+  <main class="panel">
+    <div class="panel-header">
+      <div id="panelTitle" style="font-weight:600;">Files</div>
+      <div id="panelActions" class="editor-pills"></div>
+    </div>
+    <div class="panel-body" id="panelBody"></div>
+  </main>
+</div>
+
+<footer>
+  <div class="bottom-row">
+    <span id="statusText" style="color:var(--muted);">Ready · Zero-dependency local workbench</span>
+    <button id="toggleBottomBtn">Toggle Bottom Workbench</button>
+  </div>
+  <div id="bottomDrawer" class="bottom-drawer" style="display:none;"></div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  const BASE_FILES = {
+    "README.md": "# Project Workspace\n\nPer-conversation isolated sidebar state.\n",
+    "src/app.py": "def greet(name: str) -> str:\n    return f\"Hello, {name}!\"\n",
+    "src/config.json": "{\n  \"mode\": \"safe\",\n  \"sidebar\": \"enabled\"\n}\n",
+    "docs/notes.md": "## Notes\n\n- Review diffs before saving.\n- Keep side chats scoped.\n"
+  };
+
+  const registry = {
+    tabs: [
+      { id: "files", title: "Files", order: 10, builtin: true },
+      { id: "editor", title: "Editor", order: 20, builtin: true },
+      { id: "changes", title: "Changes", order: 30, builtin: true },
+      { id: "tasks", title: "Tasks", order: 40, builtin: true },
+      { id: "sidechat", title: "Side Chat", order: 50, builtin: true },
+      { id: "registry", title: "Registry", order: 60, builtin: true }
+    ],
+    viewers: [
+      { id: "markdown-preview", ext: ".md", priority: 20 },
+      { id: "html-sandbox", ext: ".html", priority: 20 },
+      { id: "jsonl-cards", ext: ".jsonl", priority: 20 },
+      { id: "text-editor", ext: "*", priority: 1 }
+    ]
+  };
+
+  function makeConv(id) {
+    const buffers = {};
+    Object.keys(BASE_FILES).forEach(function (p) {
+      buffers[p] = { content: BASE_FILES[p], base: BASE_FILES[p], dirty: false };
+    });
+    return {
+      id: id,
+      activeTab: "files",
+      openFiles: ["src/app.py"],
+      activeFile: "src/app.py",
+      search: "",
+      buffers: buffers,
+      tasks: [
+        { id: "t-1", title: "Review changed buffers", status: "pending" },
+        { id: "t-2", title: "Verify sidebar isolation", status: "done" }
+      ],
+      sideChat: [
+        { id: "m-1", text: "What viewer handles notes.md?", model: "session-default", status: "queued" }
+      ],
+      bottomOpen: false,
+      seq: 3
+    };
+  }
+
+  const sessions = {
+    "conv-alpha": makeConv("conv-alpha"),
+    "conv-beta": makeConv("conv-beta")
+  };
+  let currentId = "conv-alpha";
+  let convCounter = 1;
+
+  function cur() { return sessions[currentId]; }
+
+  function viewerFor(path) {
+    const idx = path.lastIndexOf(".");
+    const ext = idx >= 0 ? path.slice(idx).toLowerCase() : "";
+    const hit = registry.viewers.find(function (v) { return v.ext === ext; });
+    return hit ? hit.id : "text-editor";
+  }
+
+  function el(tag, attrs, text) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (k === "class") node.className = attrs[k];
+        else if (k === "style") node.setAttribute("style", attrs[k]);
+        else node.setAttribute(k, attrs[k]);
+      });
+    }
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function setStatus(msg) {
+    document.getElementById("statusText").textContent = msg;
+  }
+
+  function renderHeader() {
+    const sel = document.getElementById("convSelect");
+    sel.textContent = "";
+    Object.keys(sessions).forEach(function (id) {
+      const opt = el("option", { value: id }, id);
+      if (id === currentId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    const dirtyCount = Object.values(cur().buffers).filter(function (b) { return b.dirty; }).length;
+    const badge = document.getElementById("dirtyBadge");
+    badge.textContent = dirtyCount + " dirty";
+    badge.className = dirtyCount > 0 ? "badge mod" : "badge ok";
+  }
+
+  function renderTabs() {
+    const rail = document.getElementById("tabRail");
+    rail.textContent = "";
+    registry.tabs.sort(function (a, b) { return a.order - b.order; }).forEach(function (tab) {
+      const btn = el("button", { class: "tab-btn" + (cur().activeTab === tab.id ? " active" : "") }, tab.title);
+      btn.addEventListener("click", function () {
+        cur().activeTab = tab.id;
+        render();
+      });
+      rail.appendChild(btn);
+    });
+  }
+
+  function renderFiles(body, actions) {
+    const search = el("input", { placeholder: "Filter files...", value: cur().search });
+    search.addEventListener("input", function () {
+      cur().search = search.value;
+      renderPanelBodyOnly();
+    });
+    actions.appendChild(search);
+
+    const q = cur().search.trim().toLowerCase();
+    Object.keys(cur().buffers).sort().forEach(function (path) {
+      const buf = cur().buffers[path];
+      if (q && path.toLowerCase().indexOf(q) === -1 && buf.content.toLowerCase().indexOf(q) === -1) return;
+      const row = el("div", { class: "tree-row" });
+      const left = el("span", { style: "font-family:var(--mono);" }, path);
+      const right = el("div", { class: "tree-meta" });
+      right.appendChild(el("span", null, viewerFor(path)));
+      right.appendChild(el("span", { class: buf.dirty ? "badge mod" : "badge ok" }, buf.dirty ? "M" : "clean"));
+      row.appendChild(left);
+      row.appendChild(right);
+      row.addEventListener("click", function () {
+        if (cur().openFiles.indexOf(path) === -1) cur().openFiles.push(path);
+        cur().activeFile = path;
+        cur().activeTab = "editor";
+        render();
+      });
+      body.appendChild(row);
+    });
+  }
+
+  function renderEditor(body, actions) {
+    cur().openFiles.forEach(function (p) {
+      const b = cur().buffers[p];
+      const label = p.split("/").pop() + (b && b.dirty ? " •" : "");
+      const pill = el("span", { class: "pill" + (cur().activeFile === p ? " active" : "") }, label);
+      pill.addEventListener("click", function () { cur().activeFile = p; render(); });
+      actions.appendChild(pill);
+    });
+
+    const active = cur().activeFile;
+    if (!active || !cur().buffers[active]) {
+      body.appendChild(el("div", { style: "color:var(--muted);" }, "Select a file from Files tab."));
+      return;
+    }
+    const buf = cur().buffers[active];
+    const bar = el("div", { class: "row-form", style: "align-items:center;" });
+    bar.appendChild(el("span", { class: "badge" }, active));
+    bar.appendChild(el("span", { class: "badge" }, "viewer: " + viewerFor(active)));
+    const saveBtn = el("button", { class: "accent" }, "Save");
+    saveBtn.addEventListener("click", function () {
+      buf.base = buf.content;
+      buf.dirty = false;
+      setStatus("Saved " + active + " in " + currentId);
+      render();
+    });
+    const revBtn = el("button", null, "Revert");
+    revBtn.addEventListener("click", function () {
+      buf.content = buf.base;
+      buf.dirty = false;
+      setStatus("Reverted " + active + " in " + currentId);
+      render();
+    });
+    bar.appendChild(saveBtn);
+    bar.appendChild(revBtn);
+    body.appendChild(bar);
+
+    const ta = el("textarea", { class: "code-buf" });
+    ta.value = buf.content;
+    ta.addEventListener("input", function () {
+      buf.content = ta.value;
+      buf.dirty = buf.content !== buf.base;
+      renderHeader();
+    });
+    body.appendChild(ta);
+  }
+
+  function renderChanges(body) {
+    const dirtyPaths = Object.keys(cur().buffers).filter(function (p) { return cur().buffers[p].dirty; });
+    if (!dirtyPaths.length) {
+      body.appendChild(el("div", { class: "badge ok" }, "Working tree clean in " + currentId));
+      return;
+    }
+    dirtyPaths.forEach(function (path) {
+      const buf = cur().buffers[path];
+      const baseLines = buf.base.split("\n");
+      const curLines = buf.content.split("\n");
+      const block = el("div", { class: "diff-block" });
+      const maxLen = Math.max(baseLines.length, curLines.length);
+      let added = 0, removed = 0;
+      const linesFrag = document.createDocumentFragment();
+      for (let i = 0; i < maxLen; i++) {
+        if (baseLines[i] === curLines[i]) {
+          linesFrag.appendChild(el("div", { class: "diff-line" }, "  " + (baseLines[i] || "")));
+        } else {
+          if (baseLines[i] !== undefined) {
+            removed++;
+            linesFrag.appendChild(el("div", { class: "diff-line diff-del" }, "- " + baseLines[i]));
+          }
+          if (curLines[i] !== undefined) {
+            added++;
+            linesFrag.appendChild(el("div", { class: "diff-line diff-add" }, "+ " + curLines[i]));
+          }
+        }
+      }
+      const head = el("div", { class: "diff-head" });
+      head.appendChild(el("span", null, path));
+      head.appendChild(el("span", null, "+" + added + " / -" + removed));
+      block.appendChild(head);
+      block.appendChild(linesFrag);
+      body.appendChild(block);
+    });
+  }
+
+  function renderTasks(body) {
+    const form = el("div", { class: "row-form" });
+    const inp = el("input", { placeholder: "Add checklist task..." });
+    const addBtn = el("button", { class: "primary" }, "Add");
+    addBtn.addEventListener("click", function () {
+      const v = inp.value.trim();
+      if (!v) return;
+      cur().tasks.push({ id: "t-" + cur().seq++, title: v, status: "pending" });
+      render();
+    });
+    form.appendChild(inp);
+    form.appendChild(addBtn);
+    body.appendChild(form);
+
+    const cycle = { pending: "running", running: "done", done: "pending" };
+    cur().tasks.forEach(function (task) {
+      const card = el("div", { class: "card" });
+      card.appendChild(el("span", null, task.title));
+      const statusBtn = el("button", { class: task.status === "done" ? "accent" : "" }, task.status);
+      statusBtn.addEventListener("click", function () {
+        task.status = cycle[task.status] || "pending";
+        render();
+      });
+      card.appendChild(statusBtn);
+      body.appendChild(card);
+    });
+  }
+
+  function renderSideChat(body) {
+    const form = el("div", { class: "row-form" });
+    const inp = el("input", { placeholder: "Ask an isolated side question..." });
+    const sendBtn = el("button", { class: "primary" }, "Queue");
+    sendBtn.addEventListener("click", function () {
+      const v = inp.value.trim();
+      if (!v) return;
+      cur().sideChat.push({ id: "m-" + cur().seq++, text: v, model: "session-default", status: "queued" });
+      render();
+    });
+    form.appendChild(inp);
+    form.appendChild(sendBtn);
+    body.appendChild(form);
+
+    cur().sideChat.forEach(function (m) {
+      const card = el("div", { class: "card" });
+      const left = el("div");
+      left.appendChild(el("div", null, m.text));
+      left.appendChild(el("div", { style: "color:var(--muted);font-size:11px;" }, m.model + " · " + m.status));
+      card.appendChild(left);
+      if (m.status === "queued") {
+        const rev = el("button", null, "Revoke");
+        rev.addEventListener("click", function () { m.status = "revoked"; render(); });
+        card.appendChild(rev);
+      }
+      body.appendChild(card);
+    });
+  }
+
+  function renderRegistry(body) {
+    const form = el("div", { class: "row-form" });
+    const idInp = el("input", { placeholder: "plugin:custom-tab" });
+    const titleInp = el("input", { placeholder: "Tab title" });
+    const regBtn = el("button", { class: "primary" }, "Register Tab");
+    regBtn.addEventListener("click", function () {
+      const id = idInp.value.trim().toLowerCase();
+      const title = titleInp.value.trim();
+      if (!id || !title) return;
+      if (registry.tabs.some(function (t) { return t.id === id; })) {
+        setStatus("Tab already exists: " + id);
+        return;
+      }
+      registry.tabs.push({ id: id, title: title, order: 100, builtin: false });
+      setStatus("Registered tab: " + id);
+      render();
+    });
+    form.appendChild(idInp);
+    form.appendChild(titleInp);
+    form.appendChild(regBtn);
+    body.appendChild(form);
+
+    const tbl = el("table");
+    const head = el("tr");
+    ["ID", "Title", "Order", "Kind"].forEach(function (h) { head.appendChild(el("th", null, h)); });
+    tbl.appendChild(head);
+    registry.tabs.forEach(function (t) {
+      const tr = el("tr");
+      tr.appendChild(el("td", { style: "font-family:var(--mono);" }, t.id));
+      tr.appendChild(el("td", null, t.title));
+      tr.appendChild(el("td", null, String(t.order)));
+      tr.appendChild(el("td", null, t.builtin ? "builtin" : "extension"));
+      tbl.appendChild(tr);
+    });
+    body.appendChild(tbl);
+  }
+
+  function renderPanelBodyOnly() {
+    const body = document.getElementById("panelBody");
+    const actions = document.getElementById("panelActions");
+    body.textContent = "";
+    actions.textContent = "";
+    const tab = cur().activeTab;
+    if (tab === "files") renderFiles(body, actions);
+    else if (tab === "editor") renderEditor(body, actions);
+    else if (tab === "changes") renderChanges(body);
+    else if (tab === "tasks") renderTasks(body);
+    else if (tab === "sidechat") renderSideChat(body);
+    else if (tab === "registry") renderRegistry(body);
+    else body.appendChild(el("div", { style: "color:var(--muted);" }, "Custom extension tab mounted: " + tab));
+  }
+
+  function renderBottom() {
+    const drawer = document.getElementById("bottomDrawer");
+    drawer.style.display = cur().bottomOpen ? "block" : "none";
+    drawer.textContent = "[session=" + currentId + "] bottom workbench active · open_files=" + cur().openFiles.length + " · tasks=" + cur().tasks.length;
+  }
+
+  function render() {
+    renderHeader();
+    renderTabs();
+    const tabObj = registry.tabs.find(function (t) { return t.id === cur().activeTab; });
+    document.getElementById("panelTitle").textContent = (tabObj ? tabObj.title : cur().activeTab) + " · " + currentId;
+    renderPanelBodyOnly();
+    renderBottom();
+  }
+
+  document.getElementById("convSelect").addEventListener("change", function (e) {
+    currentId = e.target.value;
+    setStatus("Switched to isolated session " + currentId);
+    render();
+  });
+
+  document.getElementById("newConvBtn").addEventListener("click", function () {
+    const newId = "conv-ws-" + (convCounter++);
+    sessions[newId] = makeConv(newId);
+    currentId = newId;
+    setStatus("Created isolated session " + newId);
+    render();
+  });
+
+  document.getElementById("toggleBottomBtn").addEventListener("click", function () {
+    cur().bottomOpen = !cur().bottomOpen;
+    renderBottom();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

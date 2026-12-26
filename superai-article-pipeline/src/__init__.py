@@ -1,0 +1,41 @@
+"""SuperAI Article Pipeline — clean-room T0-T9 long-form writing engine."""
+
+from .superai_article_pipeline import (
+    FAILURE_MODES,
+    GENRE_PROFILES,
+    M_GATES,
+    PLUGIN_ID,
+    PLUGIN_VERSION,
+    ROLES,
+    STAGES,
+    TOOL_SPEC,
+    advance_stage,
+    check_anti_ai_style,
+    check_triangulation,
+    count_han_chars,
+    handle_tool,
+    main,
+    plan_pipeline,
+    run_mechanical_gates,
+    select_genre_profile,
+)
+
+__all__ = [
+    "PLUGIN_ID",
+    "PLUGIN_VERSION",
+    "ROLES",
+    "STAGES",
+    "GENRE_PROFILES",
+    "FAILURE_MODES",
+    "M_GATES",
+    "TOOL_SPEC",
+    "count_han_chars",
+    "select_genre_profile",
+    "plan_pipeline",
+    "advance_stage",
+    "check_triangulation",
+    "run_mechanical_gates",
+    "check_anti_ai_style",
+    "handle_tool",
+    "main",
+]

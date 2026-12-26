@@ -1,0 +1,32 @@
+{
+  "id": "superai-code-subagent",
+  "slug": "superai-code-subagent",
+  "name_en": "SuperAI Code Subagent",
+  "name_zh": "SuperAI 一次性编程子智能体",
+  "version": "1.0.0",
+  "category": "dev-runtime",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "coding-subagent",
+    "编程子智能体",
+    "one-shot-runner",
+    "单次运行器",
+    "permission-policy",
+    "权限策略",
+    "tool-allowlist",
+    "工具白名单",
+    "budget-guard",
+    "预算守护"
+  ],
+  "summary_en": "One-shot unattended coding subagent protocol with task framing, non-interactive permission modes, tool allowlists, turn and token budget caps, safe diagnostic envelopes, and mockable runner.",
+  "summary_zh": "一次性无人值守编程子智能体协议，支持任务封装、非交互权限策略、工具白名单、轮次与令牌预算守护、安全诊断信封及可模拟运行器。",
+  "homepage": "https://superai.fan/plugins/superai-code-subagent",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-code-subagent",
+  "zero_trust_verified": true
+}

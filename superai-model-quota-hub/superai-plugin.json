@@ -1,0 +1,32 @@
+{
+  "id": "superai-model-quota-hub",
+  "slug": "superai-model-quota-hub",
+  "name_en": "SuperAI Model Quota Hub",
+  "name_zh": "SuperAI 模型配额接入中心",
+  "version": "1.0.0",
+  "category": "models-accounts",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "model-connector",
+    "quota-tracker",
+    "token-plan",
+    "rate-limit-backoff",
+    "multimodal-models",
+    "capability-autofill",
+    "模型接入",
+    "配额监控",
+    "限流退避",
+    "多模态配额"
+  ],
+  "summary_en": "Multi-modal token-plan connector and quota dashboard with default-off text/image/video toggles, automatic vision and thinking-level capability fill, 4 sliding quota windows, exponential backoff rate-limit protection, and compact composer quota pill formatting.",
+  "summary_zh": "多模态模型配额接入中心：默认关闭的文本/图像/视频开关、视觉与思考等级自动补全、5 小时/周/日图/日视频四窗口滑动配额追踪、指数退避限流保护及紧凑型输入框配额胶囊。",
+  "homepage": "https://superai.fan/plugins/superai-model-quota-hub",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-model-quota-hub",
+  "zero_trust_verified": true
+}

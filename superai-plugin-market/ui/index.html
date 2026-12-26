@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SuperAI Plugin Market · 23大分类可视化插件市场</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F9FAFB;
+      --border: #E5E7EB;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --accent: #16A34A;
+      --accent-soft: #DCFCE7;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --warn: #B45309;
+      --warn-soft: #FEF3C7;
+      --radius: 10px;
+      --font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+    .shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-accent {
+      background: var(--accent-soft);
+      border-color: #BBF7D0;
+      color: #15803D;
+    }
+    .badge-warn {
+      background: var(--warn-soft);
+      border-color: #FDE68A;
+      color: var(--warn);
+    }
+    .badge-danger {
+      background: var(--danger-soft);
+      border-color: #FECACA;
+      color: var(--danger);
+    }
+    .badge-dark {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+    .env-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .env-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+    }
+    .env-label select {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-top: 2px;
+    }
+    .kpi-value.metric-green {
+      color: var(--accent);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1 1 280px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 9px 12px 9px 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--ink);
+    }
+    .sort-select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .chip:hover {
+      background: var(--surface);
+      border-color: #CBD5E1;
+    }
+    .chip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+    .cat-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .cat-pill:hover {
+      border-color: var(--ink);
+    }
+    .cat-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+    .cat-count {
+      font-size: 11px;
+      opacity: 0.72;
+      font-variant-numeric: tabular-nums;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.14s, transform 0.14s;
+    }
+    .card:hover {
+      border-color: var(--ink);
+      transform: translateY(-1px);
+    }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin: 0;
+    }
+    .card-id {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 1px;
+    }
+    .card-desc {
+      margin: 0;
+      color: #334155;
+      font-size: 13px;
+      min-height: 38px;
+    }
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+    }
+    .card-stats {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--ink);
+      background: var(--surface);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #1E293B;
+      border-color: #1E293B;
+    }
+    .btn-green {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-green:hover:not(:disabled) {
+      background: #15803D;
+      border-color: #15803D;
+    }
+    .btn-danger {
+      border-color: #FCA5A5;
+      color: var(--danger);
+      background: #FFFFFF;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 16px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+      background: var(--surface);
+    }
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.36);
+      display: none;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+    .backdrop.open {
+      display: flex;
+    }
+    .drawer {
+      width: min(460px, 100vw);
+      height: 100vh;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .drawer-head {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .drawer-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .drawer-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 6px 10px;
+      font-size: 12px;
+    }
+    .kv-key { color: var(--muted); }
+    .kv-val { font-weight: 600; word-break: break-word; }
+    .step-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .drawer-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+      z-index: 60;
+    }
+    .toast.show { display: block; }
+    .footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .footer a { color: var(--ink); text-decoration: none; font-weight: 600; }
+    @media (max-width: 1024px) {
+      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .shell { padding: 14px 14px 48px; }
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </div>
+        <div>
+          <h1>SuperAI Plugin Market</h1>
+          <div class="brand-sub">
+            <span>23 大分类零信任可视化插件市场</span>
+            <span class="badge">v1.0.0</span>
+            <span class="badge badge-accent">Zero-Trust Verified</span>
+          </div>
+        </div>
+      </div>
+      <div class="env-controls">
+        <label class="env-label">
+          <span>Host 版本</span>
+          <select id="hostVersion">
+            <option value="0.9.0">0.9.0</option>
+            <option value="1.0.0" selected>1.0.0</option>
+            <option value="1.2.0">1.2.0</option>
+            <option value="2.0.0">2.0.0</option>
+          </select>
+        </label>
+        <label class="env-label">
+          <span>更新通道</span>
+          <select id="channelSelect">
+            <option value="stable" selected>stable</option>
+            <option value="beta">beta</option>
+            <option value="dev">dev</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="市场指标">
+      <div class="kpi">
+        <div class="kpi-label">收录插件总数</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">官方中文分类</div>
+        <div class="kpi-value" id="kpiCategories">23</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">当前已安装</div>
+        <div class="kpi-value" id="kpiInstalled">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">可升级更新 (SemVer)</div>
+        <div class="kpi-value metric-green" id="kpiUpdates">0</div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+        </svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="搜索插件名称、中文/英文简介、意图标签或 ID...">
+      </div>
+      <select id="sortSelect" class="sort-select" aria-label="排序方式">
+        <option value="stars">按星标排序</option>
+        <option value="downloads">按 30 天下载排序</option>
+        <option value="updated">按最近更新排序</option>
+        <option value="name">按插件 ID 排序</option>
+      </select>
+    </section>
+
+    <section class="filter-row">
+      <div class="chip-group" id="modeChips" aria-label="执行模式筛选">
+        <button class="chip active" data-mode="">全部模式</button>
+        <button class="chip" data-mode="hybrid">hybrid</button>
+        <button class="chip" data-mode="cloud_mcp">cloud_mcp</button>
+        <button class="chip" data-mode="local_bridge">local_bridge</button>
+        <button class="chip" data-mode="skill_md">skill_md</button>
+      </div>
+      <div class="chip-group" aria-label="状态筛选">
+        <button class="chip" id="toggleInstalled">仅已安装</button>
+        <button class="chip" id="toggleUpdates">仅可更新</button>
+        <button class="chip" id="toggleCompat">隐藏不兼容</button>
+      </div>
+    </section>
+
+    <section class="cat-section" aria-label="23 大官方中文分类">
+      <div class="cat-header">
+        <span>官方 23 大中文分类</span>
+        <span id="resultSummary">显示全部插件</span>
+      </div>
+      <div class="cat-pills" id="categoryPills"></div>
+    </section>
+
+    <main class="cards-grid" id="cardsGrid"></main>
+
+    <footer class="footer">
+      <span>MIT License · Copyright (c) 2026 SuperAI Open-Source Community · 本地零依赖运行</span>
+      <span>
+        <a href="https://superai.fan" target="_blank" rel="noopener noreferrer">superai.fan</a>
+        ·
+        <a href="https://superai.fan/plugins/superai-plugin-market" target="_blank" rel="noopener noreferrer">插件主页</a>
+        ·
+        <a href="https://github.com/superai-fan" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </span>
+    </footer>
+  </div>
+
+  <div class="backdrop" id="drawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <div>
+          <h2 id="drawerTitle">插件预览</h2>
+          <div class="card-id" id="drawerId"></div>
+        </div>
+        <button class="btn" id="drawerClose" type="button">关闭</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+      <div class="drawer-foot" id="drawerFoot"></div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var OFFICIAL_CATEGORIES = [
+        "安全与权限",
+        "插件市场与管理",
+        "工具与能力",
+        "工作流与自动化",
+        "会话与消息",
+        "记忆",
+        "技能包",
+        "开发与运行时",
+        "浏览器与网页",
+        "模型与账号接入",
+        "身份与通信",
+        "视觉与多模态",
+        "通知与集成",
+        "文档与渲染",
+        "用量与计费",
+        "娱乐",
+        "语音与音频",
+        "远程与移动端",
+        "主题与外观",
+        "AGI 架构探索",
+        "Git 与代码评审",
+        "UI 增强",
+        "WSL 与 Windows 互操作"
+      ];
+
+      var PLUGINS = [
+        { id: "superai-zero-trust-guard", name_en: "Zero-Trust Guard", name_zh: "零信任守卫", category: "安全与权限", execution_mode: "local_bridge", version: "1.0.0", latest: "1.1.0", channels: { latest: "1.1.0" }, host_range: ">=0.8.0 <3.0.0", tags: ["security", "安全", "zero-trust", "零信任"], summary_zh: "插件清单静态策略门禁与权限边界校验。", installed: true, enabled: true, protected: false, stars: 420, downloads: 9100, updated_at: "2026-12-25", conflicts: [] },
+        { id: "superai-plugin-market", name_en: "SuperAI Plugin Market", name_zh: "SuperAI 插件市场", category: "插件市场与管理", execution_mode: "hybrid", version: "1.0.0", latest: "1.0.0", channels: { latest: "1.0.0", beta: "1.1.0-beta.2", dev: "1.2.0-dev.1" }, host_range: ">=0.8.0 <3.0.0", tags: ["marketplace", "插件市场", "semver", "管理"], summary_zh: "覆盖 23 大分类的可视化插件市场与演练装卸引擎。", installed: true, enabled: true, protected: true, stars: 680, downloads: 15400, updated_at: "2026-12-26", conflicts: [] },
+        { id: "superai-media-toolkit", name_en: "Media Toolkit", name_zh: "多媒体工具箱", category: "工具与能力", execution_mode: "local_bridge", version: "1.2.0", latest: "1.3.1", channels: { latest: "1.3.1" }, host_range: ">=0.8.0 <3.0.0", tags: ["media", "工具", "video", "audio"], summary_zh: "媒体元数据检查、转码计划与抽帧辅助工具。", installed: true, enabled: true, protected: false, stars: 310, downloads: 6200, updated_at: "2026-12-22", conflicts: [] },
+        { id: "superai-flow-orchestrator", name_en: "Flow Orchestrator", name_zh: "工作流编排器", category: "工作流与自动化", execution_mode: "hybrid", version: "2.0.0", latest: "2.0.0", channels: { latest: "2.0.0" }, host_range: ">=1.0.0 <3.0.0", tags: ["workflow", "工作流", "automation", "自动化"], summary_zh: "支持演练检查点的确定性多步工作流编排引擎。", installed: false, enabled: false, protected: false, stars: 510, downloads: 11200, updated_at: "2026-12-24", conflicts: [] },
+        { id: "superai-story-pipeline", name_en: "Story Pipeline", name_zh: "剧作流水线", category: "工作流与自动化", execution_mode: "cloud_mcp", version: "0.9.2", latest: "1.0.0", channels: { latest: "1.0.0" }, host_range: "^0.9.0", tags: ["story", "剧作", "pipeline", "工作流"], summary_zh: "分阶段剧本大纲、场次连贯性检查与分镜导出。", installed: false, enabled: false, protected: false, stars: 190, downloads: 2900, updated_at: "2026-12-18", conflicts: [] },
+        { id: "superai-session-compass", name_en: "Session Compass", name_zh: "会话罗盘", category: "会话与消息", execution_mode: "hybrid", version: "1.0.0", latest: "1.2.0", channels: { latest: "1.2.0" }, host_range: ">=0.8.0 <3.0.0", tags: ["session", "会话", "context", "消息"], summary_zh: "长上下文窗口压缩、主题线索整理与会话索引。", installed: true, enabled: true, protected: false, stars: 395, downloads: 8700, updated_at: "2026-12-23", conflicts: [] },
+        { id: "superai-cognitive-memory", name_en: "Cognitive Memory", name_zh: "认知记忆图谱", category: "记忆", execution_mode: "hybrid", version: "1.0.0", latest: "1.0.0", channels: { latest: "1.0.0" }, host_range: ">=0.8.0 <3.0.0", tags: ["memory", "记忆", "knowledge-graph", "认知"], summary_zh: "长期认知图谱节点、反思边与知识飞轮引擎。", installed: true, enabled: true, protected: false, stars: 590, downloads: 13100, updated_at: "2026-12-26", conflicts: [] },
+        { id: "superai-layered-memory", name_en: "Layered Memory", name_zh: "分层上下文记忆", category: "记忆", execution_mode: "hybrid", version: "1.0.0", latest: "1.0.0", channels: { latest: "1.0.0", beta: "1.1.0-beta.1" }, host_range: ">=0.8.0 <3.0.0", tags: ["memory", "记忆", "layered", "context-view"], summary_zh: "支持工作/情景/语义/程序四层的可组合上下文视图。", installed: false, enabled: false, protected: false, stars: 460, downloads: 9800, updated_at: "2026-12-25", conflicts: [] },
+        { id: "superai-skill-atlas", name_en: "Skill Atlas", name_zh: "技能图鉴", category: "技能包", execution_mode: "skill_md", version: "1.0.0", latest: "1.0.1", channels: { latest: "1.0.1" }, host_range: ">=0.8.0 <3.0.0", tags: ["skill", "技能包", "markdown", "routing"], summary_zh: "附带意图路由元数据的声明式 Markdown 技能包集合。", installed: false, enabled: false, protected: false, stars: 275, downloads: 5600, updated_at: "2026-12-21", conflicts: [] },
+        { id: "superai-runtime-doctor", name_en: "Runtime Doctor", name_zh: "运行时诊断", category: "开发与运行时", execution_mode: "local_bridge", version: "1.4.0", latest: "1.5.0", channels: { latest: "1.5.0" }, host_range: ">=1.0.0 <2.0.0", tags: ["runtime", "运行时", "diagnostics", "诊断"], summary_zh: "依赖图检查、加载冲突检测与安全恢复建议。", installed: false, enabled: false, protected: false, stars: 340, downloads: 7300, updated_at: "2026-12-22", conflicts: [] },
+        { id: "superai-web-inspector", name_en: "Web Inspector", name_zh: "网页巡检器", category: "浏览器与网页", execution_mode: "cloud_mcp", version: "1.1.0", latest: "1.1.0", channels: { latest: "1.1.0" }, host_range: ">=0.8.0 <3.0.0", tags: ["browser", "浏览器", "web", "网页"], summary_zh: "结构化页面快照、无障碍树摘要与变更对比。", installed: false, enabled: false, protected: false, stars: 290, downloads: 6100, updated_at: "2026-12-19", conflicts: [] },
+        { id: "superai-model-router", name_en: "Model Router", name_zh: "模型路由网关", category: "模型与账号接入", execution_mode: "cloud_mcp", version: "1.3.0", latest: "1.4.2", channels: { latest: "1.4.2" }, host_range: ">=0.8.0 <3.0.0", tags: ["models", "模型", "routing", "账号"], summary_zh: "策略驱动的模型选择、延迟预算与配额回退规则。", installed: true, enabled: true, protected: false, stars: 540, downloads: 12300, updated_at: "2026-12-25", conflicts: [] },
+        { id: "superai-identity-relay", name_en: "Identity Relay", name_zh: "身份通信中继", category: "身份与通信", execution_mode: "hybrid", version: "1.0.0", latest: "1.0.0", channels: { latest: "1.0.0" }, host_range: ">=0.8.0 <3.0.0", tags: ["identity", "身份", "comms", "通信"], summary_zh: "签名智能体身份信封与主题域消息路由。", installed: false, enabled: false, protected: false, stars: 165, downloads: 2400, updated_at: "2026-12-17", conflicts: [] },
+        { id: "superai-vision-lens", name_en: "Vision Lens", name_zh: "视觉解析透镜", category: "视觉与多模态", execution_mode: "cloud_mcp", version: "1.5.0", latest: "1.6.0", channels: { latest: "1.6.0" }, host_range: ">=0.8.0 <3.0.0", tags: ["vision", "视觉", "multimodal", "多模态"], summary_zh: "版面提取、OCR 块结构化与图表语义报告。", installed: false, enabled: false, protected: false, stars: 480, downloads: 10600, updated_at: "2026-12-24", conflicts: [] },
+        { id: "superai-notify-hub", name_en: "Notify Hub", name_zh: "通知集成中心", category: "通知与集成", execution_mode: "cloud_mcp", version: "1.0.0", latest: "1.1.0", channels: { latest: "1.1.0" }, host_range: ">=0.8.0 <3.0.0", tags: ["notify", "通知", "integration", "集成"], summary_zh: "规则化事件摘要、免打扰时段与多渠道投递模板。", installed: false, enabled: false, protected: false, stars: 230, downloads: 4100, updated_at: "2026-12-20", conflicts: [] },
+        { id: "superai-doc-renderer", name_en: "Doc Renderer", name_zh: "文档渲染工坊", category: "文档与渲染", execution_mode: "local_bridge", version: "1.2.1", latest: "1.2.1", channels: { latest: "1.2.1" }, host_range: ">=0.8.0 <3.0.0", tags: ["docs", "文档", "render", "渲染"], summary_zh: "清晰的 Markdown、演示文稿与结构化报告渲染。", installed: false, enabled: false, protected: false, stars: 305, downloads: 6700, updated_at: "2026-12-21", conflicts: [] },
+        { id: "superai-usage-ledger", name_en: "Usage Ledger", name_zh: "用量账本", category: "用量与计费", execution_mode: "hybrid", version: "1.0.0", latest: "1.2.0", channels: { latest: "1.2.0" }, host_range: ">=0.8.0 <3.0.0", tags: ["usage", "用量", "billing", "计费"], summary_zh: "Token 核算、预算告警与按插件成本归因报表。", installed: true, enabled: false, protected: false, stars: 360, downloads: 7900, updated_at: "2026-12-23", conflicts: [] },
+        { id: "superai-arcade-mini", name_en: "Arcade Mini", name_zh: "轻量游乐场", category: "娱乐", execution_mode: "skill_md", version: "0.8.0", latest: "0.8.1", channels: { latest: "0.8.1" }, host_range: ">=0.8.0 <3.0.0", tags: ["entertainment", "娱乐", "puzzle", "game"], summary_zh: "文字谜题、逻辑推理与轻松互动小游戏。", installed: false, enabled: false, protected: false, stars: 145, downloads: 2100, updated_at: "2026-12-15", conflicts: [] },
+        { id: "superai-voice-studio", name_en: "Voice Studio", name_zh: "语音工作台", category: "语音与音频", execution_mode: "hybrid", version: "1.1.0", latest: "1.1.0", channels: { latest: "1.1.0" }, host_range: ">=0.8.0 <3.0.0", tags: ["voice", "语音", "audio", "音频"], summary_zh: "转写对齐、说话人分段模式与音频质检指标。", installed: false, enabled: false, protected: false, stars: 265, downloads: 4800, updated_at: "2026-12-22", conflicts: [] },
+        { id: "superai-mobile-bridge", name_en: "Mobile Bridge", name_zh: "远程移动桥接", category: "远程与移动端", execution_mode: "hybrid", version: "1.0.0", latest: "1.0.2", channels: { latest: "1.0.2" }, host_range: ">=1.0.0 <2.0.0", tags: ["remote", "远程", "mobile", "移动端"], summary_zh: "需审批的移动端状态卡片与精简远程指令摘要。", installed: false, enabled: false, protected: false, stars: 220, downloads: 3900, updated_at: "2026-12-20", conflicts: [] },
+        { id: "superai-theme-mono", name_en: "Mono Daylight Theme", name_zh: "极简黑白主题", category: "主题与外观", execution_mode: "hybrid", version: "1.0.0", latest: "1.0.0", channels: { latest: "1.0.0" }, host_range: ">=0.8.0 <3.0.0", tags: ["theme", "主题", "appearance", "外观"], summary_zh: "高对比极简黑白表面主题与翠绿指标强调色。", installed: true, enabled: true, protected: false, stars: 410, downloads: 9300, updated_at: "2026-12-24", conflicts: ["superai-theme-slate"] },
+        { id: "superai-theme-slate", name_en: "Slate Night Theme", name_zh: "深岩夜幕主题", category: "主题与外观", execution_mode: "hybrid", version: "1.0.0", latest: "1.1.0", channels: { latest: "1.1.0" }, host_range: ">=0.8.0 <3.0.0", tags: ["theme", "主题", "dark", "外观"], summary_zh: "适合长时间代码评审的低眩光深岩护眼主题。", installed: false, enabled: false, protected: false, stars: 330, downloads: 7100, updated_at: "2026-12-23", conflicts: ["superai-theme-mono"] },
+        { id: "superai-agi-sandbox", name_en: "AGI Planner Lab", name_zh: "AGI 规划实验室", category: "AGI 架构探索", execution_mode: "cloud_mcp", version: "0.9.0", latest: "1.0.0", channels: { latest: "1.0.0" }, host_range: ">=1.0.0", tags: ["agi", "架构", "planning", "探索"], summary_zh: "实验性分层规划树、反思循环与评审图谱。", installed: false, enabled: false, protected: false, stars: 445, downloads: 8200, updated_at: "2026-12-24", conflicts: [] },
+        { id: "superai-git-reviewer", name_en: "Git Code Reviewer", name_zh: "Git 代码评审官", category: "Git 与代码评审", execution_mode: "local_bridge", version: "1.3.0", latest: "1.3.0", channels: { latest: "1.3.0" }, host_range: ">=0.8.0 <3.0.0", tags: ["git", "code-review", "代码评审", "diff"], summary_zh: "变更风险分诊、评审清单模板与提交规范报告。", installed: false, enabled: false, protected: false, stars: 380, downloads: 8400, updated_at: "2026-12-22", conflicts: [] },
+        { id: "superai-ui-commandbar", name_en: "UI Command Bar", name_zh: "UI 增强命令栏", category: "UI 增强", execution_mode: "hybrid", version: "1.0.0", latest: "1.1.0", channels: { latest: "1.1.0" }, host_range: ">=0.8.0 <3.0.0", tags: ["ui", "界面增强", "command", "shortcut"], summary_zh: "键盘优先的快速切换器、面板布局预设与专注模式。", installed: false, enabled: false, protected: false, stars: 295, downloads: 6300, updated_at: "2026-12-21", conflicts: [] },
+        { id: "superai-wsl-interop", name_en: "WSL Path Bridge", name_zh: "WSL 路径互操作桥", category: "WSL 与 Windows 互操作", execution_mode: "local_bridge", version: "1.0.0", latest: "1.0.3", channels: { latest: "1.0.3" }, host_range: ">=0.8.0 <3.0.0", tags: ["wsl", "windows", "interop", "互操作"], summary_zh: "纯逻辑 Windows/POSIX 路径转换与换行符规范化工具。", installed: false, enabled: false, protected: false, stars: 215, downloads: 3600, updated_at: "2026-12-19", conflicts: [] }
+      ];
+
+      var state = {
+        query: "",
+        category: "",
+        mode: "",
+        installedOnly: false,
+        updatesOnly: false,
+        hideIncompatible: false,
+        sortBy: "stars",
+        hostVersion: "1.0.0",
+        channel: "stable",
+        activeId: null
+      };
+
+      function el(tag, attrs, children) {
+        var node = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (key) {
+            var val = attrs[key];
+            if (key === "class") node.className = val;
+            else if (key === "text") node.textContent = val;
+            else if (key.indexOf("on") === 0 && typeof val === "function") {
+              node.addEventListener(key.slice(2).toLowerCase(), val);
+            } else {
+              node.setAttribute(key, String(val));
+            }
+          });
+        }
+        (children || []).forEach(function (child) {
+          if (child == null) return;
+          node.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+        });
+        return node;
+      }
+
+      function parseSemver(ver) {
+        var m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(String(ver || "").trim());
+        if (!m) return null;
+        return {
+          major: Number(m[1]),
+          minor: Number(m[2]),
+          patch: Number(m[3]),
+          pre: m[4] ? m[4].split(".") : []
+        };
+      }
+
+      function cmpSemver(aStr, bStr) {
+        var a = parseSemver(aStr);
+        var b = parseSemver(bStr);
+        if (!a || !b) return null;
+        var ca = [a.major, a.minor, a.patch];
+        var cb = [b.major, b.minor, b.patch];
+        for (var i = 0; i < 3; i++) {
+          if (ca[i] !== cb[i]) return ca[i] < cb[i] ? -1 : 1;
+        }
+        if (a.pre.length === 0 && b.pre.length === 0) return 0;
+        if (a.pre.length === 0) return 1;
+        if (b.pre.length === 0) return -1;
+        var len = Math.min(a.pre.length, b.pre.length);
+        for (var j = 0; j < len; j++) {
+          var pa = a.pre[j], pb = b.pre[j];
+          var na = /^\d+$/.test(pa), nb = /^\d+$/.test(pb);
+          if (na && nb) {
+            if (Number(pa) !== Number(pb)) return Number(pa) < Number(pb) ? -1 : 1;
+          } else if (na !== nb) {
+            return na ? -1 : 1;
+          } else if (pa !== pb) {
+            return pa < pb ? -1 : 1;
+          }
+        }
+        return a.pre.length === b.pre.length ? 0 : (a.pre.length < b.pre.length ? -1 : 1);
+      }
+
+      function satisfiesRange(verStr, rangeExpr) {
+        var ver = parseSemver(verStr);
+        if (!ver || !rangeExpr) return null;
+        var tokens = String(rangeExpr).trim().split(/\s+/);
+        for (var i = 0; i < tokens.length; i++) {
+          var tok = tokens[i];
+          if (tok === "*") continue;
+          var m = /^(>=|<=|>|<|=|\^|~)?(.+)$/.exec(tok);
+          if (!m) return null;
+          var op = m[1] || "=";
+          var tgt = parseSemver(m[2]);
+          if (!tgt) return null;
+          var c = cmpSemver(verStr, m[2]);
+          if (c === null) return null;
+          if (op === "=" && c !== 0) return false;
+          if (op === ">" && c <= 0) return false;
+          if (op === ">=" && c < 0) return false;
+          if (op === "<" && c >= 0) return false;
+          if (op === "<=" && c > 0) return false;
+          if (op === "^") {
+            if (c < 0) return false;
+            var upMajor = tgt.major > 0 ? [tgt.major + 1, 0, 0] : tgt.minor > 0 ? [0, tgt.minor + 1, 0] : [0, 0, tgt.patch + 1];
+            if (cmpSemver(verStr, upMajor.join(".")) >= 0) return false;
+          }
+          if (op === "~") {
+            if (c < 0) return false;
+            if (cmpSemver(verStr, [tgt.major, tgt.minor + 1, 0].join(".")) >= 0) return false;
+          }
+        }
+        return true;
+      }
+
+      function resolveTarget(plugin) {
+        var tags = state.channel === "dev" ? ["latest", "beta", "dev"] : state.channel === "beta" ? ["latest", "beta"] : ["latest"];
+        var best = plugin.latest;
+        tags.forEach(function (t) {
+          var cand = plugin.channels && plugin.channels[t];
+          if (cand && cmpSemver(best, cand) < 0) best = cand;
+        });
+        return best;
+      }
+
+      function hasUpdate(plugin) {
+        if (!plugin.installed) return false;
+        var target = resolveTarget(plugin);
+        var c = cmpSemver(plugin.version, target);
+        return c !== null && c < 0;
+      }
+
+      function compatStatus(plugin) {
+        var ok = satisfiesRange(state.hostVersion, plugin.host_range);
+        if (ok === true) return "compatible";
+        if (ok === false) return "incompatible";
+        return "unknown";
+      }
+
+      function showToast(msg) {
+        var node = document.getElementById("toast");
+        node.textContent = msg;
+        node.classList.add("show");
+        window.clearTimeout(showToast._timer);
+        showToast._timer = window.setTimeout(function () { node.classList.remove("show"); }, 2200);
+      }
+
+      function renderKPIs() {
+        document.getElementById("kpiTotal").textContent = String(PLUGINS.length);
+        document.getElementById("kpiCategories").textContent = String(OFFICIAL_CATEGORIES.length);
+        document.getElementById("kpiInstalled").textContent = String(PLUGINS.filter(function (p) { return p.installed; }).length);
+        document.getElementById("kpiUpdates").textContent = String(PLUGINS.filter(hasUpdate).length);
+      }
+
+      function renderCategories() {
+        var box = document.getElementById("categoryPills");
+        box.textContent = "";
+        var allBtn = el("button", {
+          type: "button",
+          class: "cat-pill" + (state.category === "" ? " active" : ""),
+          onClick: function () { state.category = ""; render(); }
+        }, ["全部", el("span", { class: "cat-count", text: String(PLUGINS.length) })]);
+        box.appendChild(allBtn);
+
+        OFFICIAL_CATEGORIES.forEach(function (cat) {
+          var count = PLUGINS.filter(function (p) { return p.category === cat; }).length;
+          var btn = el("button", {
+            type: "button",
+            class: "cat-pill" + (state.category === cat ? " active" : ""),
+            onClick: function () { state.category = state.category === cat ? "" : cat; render(); }
+          }, [cat, el("span", { class: "cat-count", text: String(count) })]);
+          box.appendChild(btn);
+        });
+      }
+
+      function getFiltered() {
+        var q = state.query.trim().toLowerCase();
+        var list = PLUGINS.filter(function (p) {
+          if (state.category && p.category !== state.category) return false;
+          if (state.mode && p.execution_mode !== state.mode) return false;
+          if (state.installedOnly && !p.installed) return false;
+          if (state.updatesOnly && !hasUpdate(p)) return false;
+          if (state.hideIncompatible && compatStatus(p) === "incompatible") return false;
+          if (q) {
+            var hay = [p.id, p.name_en, p.name_zh, p.summary_zh, p.category].concat(p.tags).join(" ").toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+        list.sort(function (a, b) {
+          if (state.sortBy === "downloads") return b.downloads - a.downloads;
+          if (state.sortBy === "updated") return b.updated_at.localeCompare(a.updated_at);
+          if (state.sortBy === "name") return a.id.localeCompare(b.id);
+          return b.stars - a.stars;
+        });
+        return list;
+      }
+
+      function renderCards() {
+        var grid = document.getElementById("cardsGrid");
+        grid.textContent = "";
+        var items = getFiltered();
+        document.getElementById("resultSummary").textContent = "匹配 " + items.length + " / " + PLUGINS.length + " 个插件";
+        if (items.length === 0) {
+          grid.appendChild(el("div", { class: "empty", text: "没有符合当前筛选条件的插件，请调整关键词或分类筛选。" }));
+          return;
+        }
+        items.forEach(function (p) {
+          var compat = compatStatus(p);
+          var upd = hasUpdate(p);
+          var targetVer = resolveTarget(p);
+          var statusBadge = p.installed
+            ? (p.enabled ? el("span", { class: "badge badge-dark", text: "已启用" }) : el("span", { class: "badge badge-warn", text: "已禁用" }))
+            : el("span", { class: "badge", text: "未安装" });
+          var compatBadge = compat === "compatible"
+            ? el("span", { class: "badge badge-accent", text: "兼容 " + state.hostVersion })
+            : compat === "incompatible"
+              ? el("span", { class: "badge badge-danger", text: "不兼容" })
+              : el("span", { class: "badge", text: "待验证" });
+
+          var ctaText = upd ? "预览升级" : p.installed ? "管理 / 预览" : "演练安装";
+          var ctaClass = upd ? "btn btn-green" : p.installed ? "btn" : "btn btn-primary";
+
+          var metaChildren = [
+            el("span", { class: "badge", text: p.category }),
+            el("span", { class: "badge", text: p.execution_mode }),
+            el("span", { class: "badge", text: "v" + p.version }),
+            compatBadge
+          ];
+          if (upd) {
+            metaChildren.push(el("span", { class: "badge badge-accent", text: "↑ " + targetVer }));
+          }
+
+          var card = el("article", { class: "card" }, [
+            el("div", { class: "card-top" }, [
+              el("div", null, [
+                el("h3", { class: "card-title", text: p.name_zh }),
+                el("div", { class: "card-id", text: p.id })
+              ]),
+              statusBadge
+            ]),
+            el("p", { class: "card-desc", text: p.summary_zh }),
+            el("div", { class: "card-meta" }, metaChildren),
+            el("div", { class: "card-foot" }, [
+              el("span", { class: "card-stats", text: "★ " + p.stars + " · ↓ " + p.downloads }),
+              el("button", { type: "button", class: ctaClass, text: ctaText, onClick: function () { openDrawer(p.id); } })
+            ])
+          ]);
+          grid.appendChild(card);
+        });
+      }
+
+      function buildPlanSteps(plugin, action, targetVer) {
+        var cur = plugin.installed ? (plugin.enabled ? "installed_enabled" : "installed_disabled") : "available";
+        if (action === "install") {
+          return [
+            "verify_zero_trust_manifest(" + plugin.id + "@" + targetVer + ")",
+            "check_host_contract(" + state.hostVersion + " satisfies " + plugin.host_range + ")",
+            "stage_bundle(" + plugin.id + "@" + targetVer + ")",
+            "transition_state(" + cur + " -> installed_enabled)"
+          ];
+        }
+        if (action === "update") {
+          return [
+            "snapshot_rollback(" + plugin.id + "@" + plugin.version + ")",
+            "verify_zero_trust_manifest(" + plugin.id + "@" + targetVer + ")",
+            "swap_bundle(" + plugin.version + " -> " + targetVer + ")",
+            "invalidate_update_cache()"
+          ];
+        }
+        if (action === "uninstall") {
+          return [
+            "snapshot_rollback(" + plugin.id + "@" + plugin.version + ")",
+            "detach_from_groups(" + plugin.id + ")",
+            "remove_bundle(" + plugin.id + ")",
+            "transition_state(" + cur + " -> available)"
+          ];
+        }
+        return ["toggle_patch(" + plugin.id + ", disabled=" + String(action === "disable") + ")"];
+      }
+
+      function openDrawer(pid) {
+        var plugin = PLUGINS.find(function (p) { return p.id === pid; });
+        if (!plugin) return;
+        state.activeId = pid;
+        var compat = compatStatus(plugin);
+        var upd = hasUpdate(plugin);
+        var targetVer = resolveTarget(plugin);
+        var action = upd ? "update" : plugin.installed ? (plugin.enabled ? "disable" : "enable") : "install";
+        var activeConflicts = (plugin.conflicts || []).filter(function (cid) {
+          var other = PLUGINS.find(function (x) { return x.id === cid; });
+          return other && other.installed && other.enabled;
+        });
+
+        document.getElementById("drawerTitle").textContent = plugin.name_zh + " · " + plugin.name_en;
+        document.getElementById("drawerId").textContent = plugin.id + " · " + plugin.category;
+
+        var body = document.getElementById("drawerBody");
+        body.textContent = "";
+        body.appendChild(el("div", { class: "panel" }, [
+          el("h3", { text: "插件摘要" }),
+          el("p", { style: "margin:0;font-size:13px;", text: plugin.summary_zh }),
+          el("div", { class: "card-meta", style: "margin-top:10px;" }, plugin.tags.map(function (t) {
+            return el("span", { class: "badge", text: t });
+          }))
+        ]));
+
+        body.appendChild(el("div", { class: "panel" }, [
+          el("h3", { text: "兼容性与版本状态" }),
+          el("div", { class: "kv-grid" }, [
+            el("span", { class: "kv-key", text: "当前版本" }), el("span", { class: "kv-val", text: "v" + plugin.version }),
+            el("span", { class: "kv-key", text: "通道目标" }), el("span", { class: "kv-val", text: "v" + targetVer + " (" + state.channel + ")" }),
+            el("span", { class: "kv-key", text: "宿主范围" }), el("span", { class: "kv-val", text: plugin.host_range }),
+            el("span", { class: "kv-key", text: "宿主检查" }), el("span", { class: "kv-val", text: compat + " (host " + state.hostVersion + ")" }),
+            el("span", { class: "kv-key", text: "执行模式" }), el("span", { class: "kv-val", text: plugin.execution_mode }),
+            el("span", { class: "kv-key", text: "零信任校验" }), el("span", { class: "kv-val", text: "已通过 (Zero-Trust Verified)" }),
+            el("span", { class: "kv-key", text: "冲突检测" }), el("span", { class: "kv-val", text: activeConflicts.length ? activeConflicts.join(", ") : "无冲突" })
+          ])
+        ]));
+
+        var steps = buildPlanSteps(plugin, action, targetVer);
+        body.appendChild(el("div", { class: "panel" }, [
+          el("h3", { text: "Dry-Run 演练计划 (" + action + ")" }),
+          el("ol", { class: "step-list" }, steps.map(function (s) {
+            return el("li", { text: s });
+          }))
+        ]));
+
+        var foot = document.getElementById("drawerFoot");
+        foot.textContent = "";
+        if (!plugin.installed) {
+          foot.appendChild(el("button", {
+            type: "button",
+            class: "btn btn-primary",
+            disabled: compat === "incompatible" ? "disabled" : null,
+            text: compat === "incompatible" ? "宿主不兼容，已阻断" : "执行安装 (模拟)",
+            onClick: function () {
+              plugin.installed = true;
+              plugin.enabled = true;
+              plugin.version = targetVer;
+              showToast("已安装 " + plugin.name_zh + " v" + targetVer);
+              openDrawer(pid);
+              render();
+            }
+          }));
+        } else {
+          if (upd) {
+            foot.appendChild(el("button", {
+              type: "button",
+              class: "btn btn-green",
+              disabled: compat === "incompatible" ? "disabled" : null,
+              text: "升级至 v" + targetVer,
+              onClick: function () {
+                plugin.version = targetVer;
+                showToast("已升级 " + plugin.name_zh + " 至 v" + targetVer);
+                openDrawer(pid);
+                render();
+              }
+            }));
+          }
+          foot.appendChild(el("button", {
+            type: "button",
+            class: "btn",
+            text: plugin.enabled ? "禁用插件" : "启用插件",
+            onClick: function () {
+              plugin.enabled = !plugin.enabled;
+              showToast((plugin.enabled ? "已启用 " : "已禁用 ") + plugin.name_zh);
+              openDrawer(pid);
+              render();
+            }
+          }));
+          foot.appendChild(el("button", {
+            type: "button",
+            class: "btn btn-danger",
+            disabled: plugin.protected ? "disabled" : null,
+            text: plugin.protected ? "核心保护插件" : "卸载插件",
+            onClick: function () {
+              plugin.installed = false;
+              plugin.enabled = false;
+              showToast("已卸载 " + plugin.name_zh);
+              closeDrawer();
+              render();
+            }
+          }));
+        }
+
+        document.getElementById("drawerBackdrop").classList.add("open");
+      }
+
+      function closeDrawer() {
+        state.activeId = null;
+        document.getElementById("drawerBackdrop").classList.remove("open");
+      }
+
+      function render() {
+        renderKPIs();
+        renderCategories();
+        renderCards();
+      }
+
+      document.getElementById("searchInput").addEventListener("input", function (e) {
+        state.query = e.target.value;
+        renderCards();
+      });
+      document.getElementById("sortSelect").addEventListener("change", function (e) {
+        state.sortBy = e.target.value;
+        renderCards();
+      });
+      document.getElementById("hostVersion").addEventListener("change", function (e) {
+        state.hostVersion = e.target.value;
+        render();
+        if (state.activeId) openDrawer(state.activeId);
+      });
+      document.getElementById("channelSelect").addEventListener("change", function (e) {
+        state.channel = e.target.value;
+        render();
+        if (state.activeId) openDrawer(state.activeId);
+      });
+
+      document.getElementById("modeChips").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-mode]");
+        if (!btn) return;
+        state.mode = btn.getAttribute("data-mode") || "";
+        Array.prototype.forEach.call(document.querySelectorAll("#modeChips .chip"), function (c) {
+          c.classList.toggle("active", c === btn);
+        });
+        renderCards();
+      });
+
+      function bindToggle(id, field) {
+        var node = document.getElementById(id);
+        node.addEventListener("click", function () {
+          state[field] = !state[field];
+          node.classList.toggle("active", state[field]);
+          renderCards();
+        });
+      }
+      bindToggle("toggleInstalled", "installedOnly");
+      bindToggle("toggleUpdates", "updatesOnly");
+      bindToggle("toggleCompat", "hideIncompatible");
+
+      document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+      document.getElementById("drawerBackdrop").addEventListener("click", function (e) {
+        if (e.target === e.currentTarget) closeDrawer();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeDrawer();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SuperAI Skills Manager</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F9FAFB;
+      --border: #E5E7EB;
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --accent: #16A34A;
+      --accent-soft: #F0FDF4;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --risk: #B91C1C;
+      --risk-soft: #FEF2F2;
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--surface); }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .btn-primary:hover { opacity: 0.92; background: var(--ink); }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    @media (max-width: 720px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      margin-top: 4px;
+      font-size: 24px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--ink);
+    }
+
+    .kpi-value.metric-accent { color: var(--accent); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .input, .select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .input {
+      flex: 1 1 240px;
+      min-width: 180px;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      background: var(--bg);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface);
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .skill-name {
+      font-weight: 600;
+      color: var(--ink);
+      font-family: var(--font-mono);
+    }
+
+    .skill-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-trusted {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #BBF7D0;
+    }
+
+    .badge-review {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: #FDE68A;
+    }
+
+    .badge-restricted {
+      background: var(--risk-soft);
+      color: var(--risk);
+      border-color: #FECACA;
+    }
+
+    .badge-cat {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .badge-conflict {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: #FDE68A;
+      margin-left: 6px;
+    }
+
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #CBD5E1;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      transition: transform 0.15s ease;
+    }
+
+    .toggle input:checked + .slider { background: var(--accent); }
+    .toggle input:checked + .slider::before { transform: translateX(18px); }
+
+    .detail-panel {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: none;
+    }
+
+    .detail-panel.open { display: block; }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .detail-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .finding-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--subtle);
+      font-size: 13px;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
+    .file-input { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>SuperAI Skills Manager</h1>
+        <p class="subtitle">Local Skills Registry &amp; Safety Toggle Panel · Zero-Trust Progressive Governance</p>
+      </div>
+      <div class="header-actions">
+        <input id="importFile" class="file-input" type="file" accept=".json,application/json">
+        <button id="importBtn" class="btn" type="button">Import Scan JSON</button>
+        <button id="exportBtn" class="btn btn-primary" type="button">Export State JSON</button>
+      </div>
+    </header>
+
+    <section class="kpis" aria-label="Registry Summary">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Skills</div>
+        <div id="kpiTotal" class="kpi-value">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Enabled</div>
+        <div id="kpiEnabled" class="kpi-value metric-accent">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Conflicts</div>
+        <div id="kpiConflicts" class="kpi-value">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Trust Score</div>
+        <div id="kpiTrust" class="kpi-value metric-accent">100</div>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Filters">
+      <input id="searchInput" class="input" type="search" placeholder="Search skill name, description, or source...">
+      <select id="categoryFilter" class="select" aria-label="Filter by category">
+        <option value="all">All Categories</option>
+      </select>
+      <select id="statusFilter" class="select" aria-label="Filter by status">
+        <option value="all">All Status</option>
+        <option value="enabled">Enabled</option>
+        <option value="disabled">Disabled</option>
+        <option value="conflict">Conflicts</option>
+        <option value="review">Review / Restricted</option>
+      </select>
+    </section>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Skill</th>
+            <th>Category</th>
+            <th>Source</th>
+            <th>Safety</th>
+            <th>Score</th>
+            <th>Active</th>
+            <th>Inspect</th>
+          </tr>
+        </thead>
+        <tbody id="skillsBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty" hidden>No skills match the active filters.</div>
+    </div>
+
+    <section id="detailPanel" class="detail-panel" aria-live="polite">
+      <div class="detail-header">
+        <strong id="detailTitle">Skill Details</strong>
+        <button id="closeDetailBtn" class="btn" type="button">Close</button>
+      </div>
+      <div id="detailMeta" class="detail-meta"></div>
+      <div id="detailFindings"></div>
+    </section>
+
+    <p class="footer-note">
+      Non-destructive governance: toggles update local registry state only and never alter source SKILL.md files.
+      <span id="statusBanner"></span>
+    </p>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "superai-skills-manager-ui-state";
+      var defaultSkills = [
+        {
+          skill_key: "workspace:doc-formatter",
+          skill_id: "doc-formatter",
+          name: "doc-formatter",
+          description: "Formats release notes and structured Markdown tables cleanly.",
+          category: "docs",
+          source: "workspace",
+          rank: 100,
+          version: "1.2.0",
+          license: "MIT",
+          enabled: true,
+          trust_score: 100,
+          trust_tier: "trusted",
+          shadowed_by: null,
+          policy_findings: []
+        },
+        {
+          skill_key: "workspace:code-review-helper",
+          skill_id: "code-review-helper",
+          name: "code-review-helper",
+          description: "Checklist-driven static code review prompts for pull requests.",
+          category: "engineering",
+          source: "workspace",
+          rank: 100,
+          version: "1.0.4",
+          license: "MIT",
+          enabled: true,
+          trust_score: 95,
+          trust_tier: "trusted",
+          shadowed_by: null,
+          policy_findings: [
+            { severity: "low", rule_id: "code_block_heavy", message: "Skill contains 4 fenced code blocks; review before enabling." }
+          ]
+        },
+        {
+          skill_key: "user:code-review-helper",
+          skill_id: "code-review-helper",
+          name: "code-review-helper",
+          description: "Global fallback checklist overridden by workspace rank.",
+          category: "engineering",
+          source: "user",
+          rank: 200,
+          version: "0.9.0",
+          license: "MIT",
+          enabled: false,
+          trust_score: 90,
+          trust_tier: "trusted",
+          shadowed_by: "workspace:code-review-helper",
+          policy_findings: []
+        },
+        {
+          skill_key: "community:schema-linter",
+          skill_id: "schema-linter",
+          name: "schema-linter",
+          description: "Validates JSON manifests against strict schema rules.",
+          category: "security",
+          source: "community",
+          rank: 300,
+          version: "1.1.0",
+          license: "",
+          enabled: true,
+          trust_score: 80,
+          trust_tier: "review",
+          shadowed_by: null,
+          policy_findings: [
+            { severity: "low", rule_id: "missing_license", message: "License metadata is not declared." },
+            { severity: "medium", rule_id: "insecure_http_reference", message: "Plaintext HTTP reference found in skill document." }
+          ]
+        },
+        {
+          skill_key: "external:legacy-ops",
+          skill_id: "legacy-ops",
+          name: "legacy-ops",
+          description: "Unverified legacy automation template requesting elevated scope.",
+          category: "ops",
+          source: "external",
+          rank: 400,
+          version: "0.3.0",
+          license: "",
+          enabled: false,
+          trust_score: 45,
+          trust_tier: "restricted",
+          shadowed_by: null,
+          policy_findings: [
+            { severity: "high", rule_id: "declared_high_privilege", message: "High-privilege permissions requested: admin, network." },
+            { severity: "medium", rule_id: "frontmatter_missing", message: "Missing YAML frontmatter block." }
+          ]
+        }
+      ];
+
+      var skills = defaultSkills.slice();
+      var disabledOverrides = {};
+
+      function loadLocalOverrides() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            disabledOverrides = parsed;
+            skills.forEach(function (item) {
+              if (Object.prototype.hasOwnProperty.call(disabledOverrides, item.skill_key)) {
+                item.enabled = !disabledOverrides[item.skill_key];
+              }
+            });
+          }
+        } catch (_err) {
+          disabledOverrides = {};
+        }
+      }
+
+      function persistLocalOverrides() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(disabledOverrides));
+        } catch (_err) {
+          return;
+        }
+      }
+
+      function clearEl(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function makeEl(tag, className, text) {
+        var el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text !== undefined && text !== null) el.textContent = String(text);
+        return el;
+      }
+
+      function refreshCategories() {
+        var select = document.getElementById("categoryFilter");
+        var current = select.value;
+        var seen = {};
+        skills.forEach(function (item) {
+          if (item.category) seen[item.category] = true;
+        });
+        clearEl(select);
+        var allOpt = document.createElement("option");
+        allOpt.value = "all";
+        allOpt.textContent = "All Categories";
+        select.appendChild(allOpt);
+        Object.keys(seen).sort().forEach(function (cat) {
+          var opt = document.createElement("option");
+          opt.value = cat;
+          opt.textContent = cat;
+          select.appendChild(opt);
+        });
+        select.value = seen[current] ? current : "all";
+      }
+
+      function updateKpis() {
+        var total = skills.length;
+        var enabled = skills.filter(function (s) { return s.enabled; }).length;
+        var conflicts = skills.filter(function (s) { return Boolean(s.shadowed_by); }).length;
+        var avgTrust = total ? Math.round(skills.reduce(function (acc, s) { return acc + Number(s.trust_score || 0); }, 0) / total) : 100;
+        document.getElementById("kpiTotal").textContent = String(total);
+        document.getElementById("kpiEnabled").textContent = String(enabled);
+        document.getElementById("kpiConflicts").textContent = String(conflicts);
+        document.getElementById("kpiTrust").textContent = String(avgTrust);
+      }
+
+      function badgeClass(tier) {
+        if (tier === "trusted") return "badge badge-trusted";
+        if (tier === "restricted") return "badge badge-restricted";
+        return "badge badge-review";
+      }
+
+      function showDetail(skill) {
+        var panel = document.getElementById("detailPanel");
+        document.getElementById("detailTitle").textContent = skill.name + " (" + skill.source + ")";
+        var meta = document.getElementById("detailMeta");
+        clearEl(meta);
+        var pairs = [
+          ["Skill Key", skill.skill_key],
+          ["Version", skill.version || "0.1.0"],
+          ["License", skill.license || "undeclared"],
+          ["Rank", String(skill.rank)],
+          ["Trust Tier", skill.trust_tier],
+          ["Shadowed By", skill.shadowed_by || "None"]
+        ];
+        pairs.forEach(function (pair) {
+          var cell = makeEl("div", "");
+          cell.appendChild(makeEl("strong", "", pair[0] + ": "));
+          cell.appendChild(document.createTextNode(pair[1]));
+          meta.appendChild(cell);
+        });
+
+        var findingsBox = document.getElementById("detailFindings");
+        clearEl(findingsBox);
+        var findings = Array.isArray(skill.policy_findings) ? skill.policy_findings : [];
+        if (findings.length === 0) {
+          findingsBox.appendChild(makeEl("div", "skill-desc", "No policy findings detected."));
+        } else {
+          findingsBox.appendChild(makeEl("strong", "", "Policy Findings:"));
+          var list = makeEl("ul", "finding-list");
+          findings.forEach(function (f) {
+            list.appendChild(makeEl("li", "", "[" + String(f.severity || "low").toUpperCase() + "] " + f.rule_id + " — " + f.message));
+          });
+          findingsBox.appendChild(list);
+        }
+        panel.classList.add("open");
+      }
+
+      function render() {
+        var query = document.getElementById("searchInput").value.trim().toLowerCase();
+        var cat = document.getElementById("categoryFilter").value;
+        var status = document.getElementById("statusFilter").value;
+
+        var filtered = skills.filter(function (item) {
+          if (cat !== "all" && item.category !== cat) return false;
+          if (status === "enabled" && !item.enabled) return false;
+          if (status === "disabled" && item.enabled) return false;
+          if (status === "conflict" && !item.shadowed_by) return false;
+          if (status === "review" && item.trust_tier === "trusted") return false;
+          if (query) {
+            var hay = (item.name + " " + item.description + " " + item.source + " " + item.category).toLowerCase();
+            if (hay.indexOf(query) === -1) return false;
+          }
+          return true;
+        });
+
+        var tbody = document.getElementById("skillsBody");
+        clearEl(tbody);
+        document.getElementById("emptyState").hidden = filtered.length > 0;
+
+        filtered.forEach(function (item) {
+          var tr = document.createElement("tr");
+
+          var tdName = document.createElement("td");
+          var nameRow = makeEl("div", "");
+          nameRow.appendChild(makeEl("span", "skill-name", item.name));
+          if (item.shadowed_by) {
+            nameRow.appendChild(makeEl("span", "badge badge-conflict", "shadowed"));
+          }
+          tdName.appendChild(nameRow);
+          tdName.appendChild(makeEl("div", "skill-desc", item.description || "No description provided."));
+          tr.appendChild(tdName);
+
+          var tdCat = document.createElement("td");
+          tdCat.appendChild(makeEl("span", "badge badge-cat", item.category || "general"));
+          tr.appendChild(tdCat);
+
+          var tdSource = makeEl("td", "", item.source + " (r" + item.rank + ")");
+          tr.appendChild(tdSource);
+
+          var tdSafety = document.createElement("td");
+          tdSafety.appendChild(makeEl("span", badgeClass(item.trust_tier), item.trust_tier));
+          tr.appendChild(tdSafety);
+
+          var tdScore = makeEl("td", "", String(item.trust_score));
+          tdScore.style.fontFamily = "var(--font-mono)";
+          tr.appendChild(tdScore);
+
+          var tdToggle = document.createElement("td");
+          var label = makeEl("label", "toggle");
+          var checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = Boolean(item.enabled);
+          checkbox.setAttribute("aria-label", "Toggle " + item.name);
+          checkbox.addEventListener("change", function () {
+            item.enabled = checkbox.checked;
+            disabledOverrides[item.skill_key] = !item.enabled;
+            persistLocalOverrides();
+            updateKpis();
+          });
+          label.appendChild(checkbox);
+          label.appendChild(makeEl("span", "slider"));
+          tdToggle.appendChild(label);
+          tr.appendChild(tdToggle);
+
+          var tdInspect = document.createElement("td");
+          var btn = makeEl("button", "btn", "Details");
+          btn.type = "button";
+          btn.addEventListener("click", function () { showDetail(item); });
+          tdInspect.appendChild(btn);
+          tr.appendChild(tdInspect);
+
+          tbody.appendChild(tr);
+        });
+
+        updateKpis();
+      }
+
+      document.getElementById("searchInput").addEventListener("input", render);
+      document.getElementById("categoryFilter").addEventListener("change", render);
+      document.getElementById("statusFilter").addEventListener("change", render);
+      document.getElementById("closeDetailBtn").addEventListener("click", function () {
+        document.getElementById("detailPanel").classList.remove("open");
+      });
+
+      document.getElementById("importBtn").addEventListener("click", function () {
+        document.getElementById("importFile").click();
+      });
+
+      document.getElementById("importFile").addEventListener("change", function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var data = JSON.parse(String(reader.result || "{}"));
+            var incoming = Array.isArray(data) ? data : data.skills;
+            if (!Array.isArray(incoming)) throw new Error("Missing skills array");
+            skills = incoming;
+            disabledOverrides = {};
+            refreshCategories();
+            render();
+            document.getElementById("statusBanner").textContent = " · Loaded " + skills.length + " skills from file.";
+          } catch (_err) {
+            document.getElementById("statusBanner").textContent = " · Invalid JSON format.";
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("exportBtn").addEventListener("click", function () {
+        var disabled = skills.filter(function (s) { return !s.enabled; }).map(function (s) { return s.skill_key; }).sort();
+        var state = {
+          schema_version: "1.0",
+          disabled: disabled,
+          categories: {},
+          notes: {},
+          trust_overrides: {}
+        };
+        var blob = new Blob([JSON.stringify(state, null, 2) + "\n"], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = "skills-registry-state.json";
+        link.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("statusBanner").textContent = " · Exported skills-registry-state.json (" + disabled.length + " disabled).";
+      });
+
+      loadLocalOverrides();
+      refreshCategories();
+      render();
+    })();
+  </script>
+</body>
+</html>

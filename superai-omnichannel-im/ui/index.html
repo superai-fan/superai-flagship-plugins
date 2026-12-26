@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuperAI Omnichannel IM — 10-Platform Gateway &amp; Delivery Console</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #16A34A;
+    --accent-soft: #DCFCE7;
+    --warn-bg: #FEF9C3;
+    --warn-ink: #854D0E;
+    --err-bg: #FEE2E2;
+    --err-ink: #991B1B;
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 28px 24px 48px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+
+  .card-white {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+
+  .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 5px; display: flex; justify-content: space-between; }
+  .kpi-value { font-size: 24px; font-weight: 600; font-family: var(--font-mono); letter-spacing: -0.02em; }
+  .kpi-value.accent { color: var(--accent); }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .card-title { margin: 0; font-size: 15px; font-weight: 600; }
+  .card-desc { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+  .platform-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .plat-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 12px;
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .plat-card:hover { border-color: var(--ink); }
+  .plat-card.selected { border-color: var(--accent); background: #FFFFFF; box-shadow: 0 0 0 1px var(--accent); }
+
+  .plat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .plat-name { font-weight: 600; font-size: 13px; }
+  .plat-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .plat-meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .caps { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  .cap-tag {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+
+  input, select, textarea, button {
+    font-family: inherit;
+    font-size: 13px;
+  }
+
+  input[type="text"], select, textarea {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 10px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  textarea { resize: vertical; min-height: 68px; }
+
+  button {
+    height: 35px;
+    padding: 0 13px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    font-weight: 500;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  td { font-family: var(--font-mono); }
+  th { color: var(--muted); font-weight: 500; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .badge-sent { background: var(--accent-soft); color: var(--accent); }
+  .badge-quiet { background: var(--warn-bg); color: var(--warn-ink); }
+  .badge-blocked { background: var(--err-bg); color: var(--err-ink); }
+  .badge-dedupe { background: var(--border); color: var(--ink); }
+
+  .svg-shell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  #volume-svg { width: 100%; height: 210px; display: block; }
+
+  .route-result {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-family: var(--font-mono);
+  }
+
+  footer {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  @media (max-width: 980px) {
+    .platform-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>SuperAI Omnichannel IM</h1>
+      <p>10-Platform Messaging Gateway, Routing Rules, Proactive Push Scheduler &amp; Delivery Monitor</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button id="clear-filter-btn" type="button">Show All Platforms</button>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="card">
+      <div class="kpi-label"><span>Connected Adapters</span><span>10 total</span></div>
+      <div class="kpi-value accent">10</div>
+      <div class="kpi-sub">All normalized schemas ready</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label"><span>Deliveries Sent</span><span id="kpi-filter-lbl">all</span></div>
+      <div class="kpi-value accent" id="kpi-sent">0</div>
+      <div class="kpi-sub" id="kpi-chunks">0 total chunks</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label"><span>Quiet-Hours Queued</span><span>held</span></div>
+      <div class="kpi-value" id="kpi-quiet">0</div>
+      <div class="kpi-sub">23:00–07:00 default window</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label"><span>Deduped / Blocked</span><span>safety</span></div>
+      <div class="kpi-value" id="kpi-guard">0</div>
+      <div class="kpi-sub">Zero duplicate retries</div>
+    </div>
+  </section>
+
+  <section class="card-white">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Platform Adapters (10)</h2>
+        <p class="card-desc">Click a platform card to filter delivery logs and pre-fill the proactive push composer.</p>
+      </div>
+    </div>
+    <div class="platform-grid" id="platform-grid"></div>
+  </section>
+
+  <section class="two-col">
+    <div class="card-white" style="margin-bottom:0;">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Proactive Push Scheduler</h2>
+          <p class="card-desc">Test chunking, quiet-hours holding, and idempotency before dispatching.</p>
+        </div>
+      </div>
+      <div class="form-grid">
+        <label class="field">Platform
+          <select id="push-platform"></select>
+        </label>
+        <label class="field">Target ID
+          <input id="push-target" type="text" value="release-alerts">
+        </label>
+        <label class="field">Simulated Clock (HH:MM)
+          <input id="push-clock" type="text" value="14:30">
+        </label>
+        <label class="field">Idempotency Key (optional)
+          <input id="push-key" type="text" placeholder="build-2026-12">
+        </label>
+      </div>
+      <label class="field" style="margin-bottom:10px;">Message Text
+        <textarea id="push-text">Deployment completed cleanly across all regional clusters.</textarea>
+      </label>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+          <input id="push-quiet" type="checkbox" checked> Enforce quiet hours (23:00–07:00)
+        </label>
+        <button id="send-push-btn" class="btn-primary" type="button">Dispatch Simulated Push</button>
+      </div>
+    </div>
+
+    <div class="card-white" style="margin-bottom:0;">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Routing Rules Tester</h2>
+          <p class="card-desc">Priority-ordered rules evaluated against normalized inbound envelopes.</p>
+        </div>
+      </div>
+      <table style="margin-bottom:10px;">
+        <thead>
+          <tr><th>Prio</th><th>Rule</th><th>Match</th><th>Target</th></tr>
+        </thead>
+        <tbody id="rules-tbody"></tbody>
+      </table>
+      <div style="display:flex;gap:8px;">
+        <input id="route-sample" type="text" style="flex:1;" value="/review check deployment diff" placeholder="Enter sample message text">
+        <button id="test-route-btn" type="button">Test Route</button>
+      </div>
+      <div class="route-result" id="route-result">Click "Test Route" to evaluate matching priority rule.</div>
+    </div>
+  </section>
+
+  <section class="two-col">
+    <div class="card-white" style="margin-bottom:0;">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Delivery Volume by Platform</h2>
+          <p class="card-desc">Live distribution of outbound &amp; proactive messages.</p>
+        </div>
+      </div>
+      <div class="svg-shell">
+        <svg id="volume-svg" viewBox="0 0 600 210" preserveAspectRatio="none" role="img" aria-label="Platform delivery volume chart"></svg>
+      </div>
+    </div>
+
+    <div class="card-white" style="margin-bottom:0;">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Delivery Monitor Log</h2>
+          <p class="card-desc">Recent normalized push &amp; safety events.</p>
+        </div>
+      </div>
+      <div style="max-height:225px;overflow-y:auto;">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Platform</th><th>Target</th><th>Chunks</th><th>Status</th></tr>
+          </thead>
+          <tbody id="log-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>SuperAI Omnichannel IM v1.0.0 — Zero-dependency local console</span>
+    <span>MIT License · SuperAI Open-Source Community</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  const PLATFORMS = [
+    { id: "wechat", name: "WeChat", transport: "long_poll", chunk: 1800, caps: ["file"] },
+    { id: "feishu", name: "Feishu", transport: "ws", chunk: 4000, caps: ["stream", "thread", "file", "voice"] },
+    { id: "wecom", name: "WeCom", transport: "ws", chunk: 2048, caps: ["stream", "file"] },
+    { id: "dingtalk", name: "DingTalk", transport: "stream_card", chunk: 4000, caps: ["stream", "file"] },
+    { id: "qq", name: "QQ", transport: "ws", chunk: 2000, caps: ["file"] },
+    { id: "telegram", name: "Telegram", transport: "long_poll", chunk: 4096, caps: ["stream", "thread", "file"] },
+    { id: "whatsapp", name: "WhatsApp", transport: "linked", chunk: 4096, caps: ["stream", "file"] },
+    { id: "slack", name: "Slack", transport: "socket", chunk: 4000, caps: ["stream", "thread", "file"] },
+    { id: "discord", name: "Discord", transport: "gateway", chunk: 2000, caps: ["stream", "thread", "file"] },
+    { id: "matrix", name: "Matrix", transport: "cs_poll", chunk: 8000, caps: ["stream", "thread", "file"] }
+  ];
+
+  const RULES = [
+    { prio: 10, id: "cmd_review", match: "prefix: /review", test: function (txt) { return txt.startsWith("/review"); }, target: "code-review-agent" },
+    { prio: 20, id: "incident_kw", match: "keyword: alert|outage", test: function (txt) { return /alert|outage/i.test(txt); }, target: "oncall-triage" },
+    { prio: 50, id: "daily_brief", match: "keyword: summary", test: function (txt) { return /summary/i.test(txt); }, target: "digest-worker" },
+    { prio: 100, id: "fallback", match: "any", test: function () { return true; }, target: "default-agent" }
+  ];
+
+  const state = {
+    selectedPlatform: null,
+    seenKeys: {},
+    logs: [
+      { id: "dlv_0001", platform: "feishu", target: "release-alerts", chunks: 1, status: "sent" },
+      { id: "dlv_0002", platform: "slack", target: "eng-builds", chunks: 1, status: "sent" },
+      { id: "dlv_0003", platform: "wechat", target: "ops-duty", chunks: 2, status: "sent" },
+      { id: "dlv_0004", platform: "telegram", target: "digest-topic", chunks: 1, status: "quiet" },
+      { id: "dlv_0005", platform: "discord", target: "ci-feed", chunks: 1, status: "sent" },
+      { id: "dlv_0006", platform: "dingtalk", target: "release-alerts", chunks: 1, status: "dedupe" }
+    ]
+  };
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+    return el;
+  }
+
+  function inQuietHours(hhmm) {
+    const parts = hhmm.trim().split(":");
+    if (parts.length !== 2) return false;
+    const h = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10);
+    if (isNaN(h) || isNaN(m)) return false;
+    const mins = h * 60 + m;
+    return mins >= 23 * 60 || mins < 7 * 60;
+  }
+
+  function renderPlatforms() {
+    const grid = document.getElementById("platform-grid");
+    const sel = document.getElementById("push-platform");
+    grid.replaceChildren();
+    if (!sel.options.length) {
+      PLATFORMS.forEach(function (p) {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.name + " (" + p.chunk + "ch)";
+        sel.appendChild(opt);
+      });
+    }
+
+    PLATFORMS.forEach(function (p) {
+      const card = document.createElement("div");
+      card.className = "plat-card" + (state.selectedPlatform === p.id ? " selected" : "");
+      const top = document.createElement("div");
+      top.className = "plat-top";
+      const name = document.createElement("span");
+      name.className = "plat-name";
+      name.textContent = p.name;
+      const dot = document.createElement("span");
+      dot.className = "plat-dot";
+      top.appendChild(name);
+      top.appendChild(dot);
+
+      const meta = document.createElement("div");
+      meta.className = "plat-meta";
+      meta.textContent = p.transport + " · " + p.chunk + "ch";
+
+      const caps = document.createElement("div");
+      caps.className = "caps";
+      p.caps.forEach(function (c) {
+        const sp = document.createElement("span");
+        sp.className = "cap-tag";
+        sp.textContent = c;
+        caps.appendChild(sp);
+      });
+
+      card.appendChild(top);
+      card.appendChild(meta);
+      card.appendChild(caps);
+      card.addEventListener("click", function () {
+        state.selectedPlatform = (state.selectedPlatform === p.id) ? null : p.id;
+        document.getElementById("push-platform").value = p.id;
+        render();
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function renderRules() {
+    const tbody = document.getElementById("rules-tbody");
+    tbody.replaceChildren();
+    RULES.forEach(function (r) {
+      const tr = document.createElement("tr");
+      [String(r.prio), r.id, r.match, r.target].forEach(function (txt) {
+        const td = document.createElement("td");
+        td.textContent = txt;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderKpisAndLogs() {
+    const filtered = state.selectedPlatform
+      ? state.logs.filter(function (l) { return l.platform === state.selectedPlatform; })
+      : state.logs;
+
+    const sent = filtered.filter(function (l) { return l.status === "sent"; }).length;
+    const quiet = filtered.filter(function (l) { return l.status === "quiet"; }).length;
+    const guard = filtered.filter(function (l) { return l.status === "dedupe" || l.status === "blocked"; }).length;
+    const chunks = filtered.reduce(function (acc, l) { return acc + l.chunks; }, 0);
+
+    document.getElementById("kpi-filter-lbl").textContent = state.selectedPlatform || "all";
+    document.getElementById("kpi-sent").textContent = String(sent);
+    document.getElementById("kpi-chunks").textContent = chunks + " total chunks";
+    document.getElementById("kpi-quiet").textContent = String(quiet);
+    document.getElementById("kpi-guard").textContent = String(guard);
+
+    const tbody = document.getElementById("log-tbody");
+    tbody.replaceChildren();
+    filtered.slice().reverse().forEach(function (l) {
+      const tr = document.createElement("tr");
+      const td1 = document.createElement("td"); td1.textContent = l.id;
+      const td2 = document.createElement("td"); td2.textContent = l.platform;
+      const td3 = document.createElement("td"); td3.textContent = l.target;
+      const td4 = document.createElement("td"); td4.textContent = String(l.chunks);
+      const td5 = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "badge badge-" + l.status;
+      badge.textContent = l.status;
+      td5.appendChild(badge);
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderChart() {
+    const svg = document.getElementById("volume-svg");
+    svg.replaceChildren();
+    const counts = {};
+    PLATFORMS.forEach(function (p) { counts[p.id] = 0; });
+    state.logs.forEach(function (l) { counts[l.platform] = (counts[l.platform] || 0) + 1; });
+
+    const W = 600, H = 210, padL = 32, padR = 14, padT = 18, padB = 38;
+    const iW = W - padL - padR, iH = H - padT - padB;
+    const maxV = Math.max(2, Math.max.apply(null, PLATFORMS.map(function (p) { return counts[p.id]; })));
+
+    [0, 0.5, 1].forEach(function (f) {
+      const y = padT + iH - iH * f;
+      svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "#E5E7EB" }));
+      const t = svgEl("text", { x: padL - 6, y: y + 4, "text-anchor": "end", fill: "#64748B", "font-size": 10, "font-family": "ui-monospace, monospace" });
+      t.textContent = String(Math.round(maxV * f));
+      svg.appendChild(t);
+    });
+
+    const gap = 8;
+    const bw = (iW - gap * (PLATFORMS.length + 1)) / PLATFORMS.length;
+    PLATFORMS.forEach(function (p, i) {
+      const val = counts[p.id];
+      const x = padL + gap + i * (bw + gap);
+      const h = val > 0 ? Math.max(4, (val / maxV) * iH) : 2;
+      const y = padT + iH - h;
+      const active = state.selectedPlatform === p.id;
+      svg.appendChild(svgEl("rect", {
+        x: x, y: y, width: bw, height: h, rx: 3,
+        fill: val === 0 ? "#E5E7EB" : (active ? "#16A34A" : "#0F172A")
+      }));
+      const lbl = svgEl("text", {
+        x: x + bw / 2, y: H - 14, "text-anchor": "middle", fill: "#64748B",
+        "font-size": 9, "font-family": "ui-monospace, monospace"
+      });
+      lbl.textContent = p.id.slice(0, 6);
+      svg.appendChild(lbl);
+    });
+  }
+
+  function render() {
+    renderPlatforms();
+    renderRules();
+    renderKpisAndLogs();
+    renderChart();
+  }
+
+  document.getElementById("clear-filter-btn").addEventListener("click", function () {
+    state.selectedPlatform = null;
+    render();
+  });
+
+  document.getElementById("send-push-btn").addEventListener("click", function () {
+    const pid = document.getElementById("push-platform").value;
+    const target = document.getElementById("push-target").value.trim() || "default";
+    const clock = document.getElementById("push-clock").value.trim();
+    const key = document.getElementById("push-key").value.trim();
+    const text = document.getElementById("push-text").value.trim();
+    const enforceQuiet = document.getElementById("push-quiet").checked;
+    const plat = PLATFORMS.find(function (p) { return p.id === pid; }) || PLATFORMS[0];
+    const chunks = Math.max(1, Math.ceil(text.length / plat.chunk));
+
+    let status = "sent";
+    const dkey = key ? pid + "|" + target + "|" + key : "";
+    if (dkey && state.seenKeys[dkey]) status = "dedupe";
+    else if (enforceQuiet && inQuietHours(clock)) status = "quiet";
+    else if (dkey) state.seenKeys[dkey] = true;
+
+    state.logs.push({
+      id: "dlv_" + String(state.logs.length + 1).padStart(4, "0"),
+      platform: pid,
+      target: target,
+      chunks: chunks,
+      status: status
+    });
+    render();
+  });
+
+  document.getElementById("test-route-btn").addEventListener("click", function () {
+    const txt = document.getElementById("route-sample").value;
+    const hit = RULES.find(function (r) { return r.test(txt); }) || RULES[RULES.length - 1];
+    document.getElementById("route-result").textContent =
+      "Matched rule [" + hit.id + "] (prio " + hit.prio + ") -> target: " + hit.target;
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

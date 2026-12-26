@@ -1,0 +1,32 @@
+{
+  "id": "superai-mobile-sync-bridge",
+  "slug": "superai-mobile-sync-bridge",
+  "name_en": "SuperAI Mobile Sync Bridge",
+  "name_zh": "SuperAI 移动端实时同步桥接",
+  "version": "1.0.0",
+  "category": "remote-mobile",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "mobile-sync",
+    "移动同步",
+    "reverse-proxy",
+    "反向代理",
+    "pairing-token",
+    "配对令牌",
+    "sse-replay",
+    "事件回放",
+    "device-heartbeat",
+    "设备心跳"
+  ],
+  "summary_en": "LAN and mesh live-sync stream bridge engine with pairing token rotation, constant-time verification, frame codecs, cursor replay buffer, origin allowlist, and rate limiter.",
+  "summary_zh": "局域网与组网实时同步桥接引擎，支持配对令牌轮换、恒定时间校验、事件流帧编解码、游标回放缓存、来源白名单与设备心跳限流。",
+  "homepage": "https://superai.fan/plugins/superai-mobile-sync-bridge",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-mobile-sync-bridge",
+  "zero_trust_verified": true
+}

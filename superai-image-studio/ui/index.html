@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SuperAI Image Studio</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #475569;
+    --accent: #16A34A;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .topbar {
+    height: 52px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .badge-metric {
+    color: var(--accent);
+    border-color: #BBF7D0;
+    background: #F0FDF4;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 6px 10px;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  button:hover { background: var(--surface); border-color: #CBD5E1; }
+  button.primary {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    font-weight: 600;
+  }
+  button.primary:hover { background: #1E293B; }
+  button.tab-active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr) 320px;
+    height: calc(100% - 52px);
+  }
+  .pane {
+    overflow-y: auto;
+    padding: 14px;
+    background: var(--bg);
+  }
+  .pane-left {
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .pane-right {
+    border-left: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .section {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .section h2 {
+    margin: 0 0 8px 0;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin: 8px 0 4px 0;
+    font-weight: 600;
+  }
+  select, input[type="text"], textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font: inherit;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .template-item {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+    margin-top: 6px;
+    background: var(--surface);
+    cursor: pointer;
+  }
+  .template-item:hover { border-color: var(--ink); background: var(--bg); }
+  .template-title { font-weight: 600; font-size: 12px; }
+  .template-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .canvas-shell {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  .canvas-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .canvas-stage {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    background-image: radial-gradient(#E5E7EB 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .canvas-viewport {
+    position: relative;
+    width: 1400px;
+    height: 900px;
+    transform-origin: 0 0;
+  }
+  svg.edges-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .node-card {
+    position: absolute;
+    width: 210px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    user-select: none;
+    cursor: grab;
+  }
+  .node-card.selected {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.12);
+  }
+  .node-card.annotation {
+    background: var(--surface);
+    border-style: dashed;
+  }
+  .node-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .node-type {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .node-body {
+    padding: 8px 9px;
+    font-size: 11px;
+    color: var(--muted);
+    word-break: break-word;
+  }
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .metric-box {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 6px;
+    text-align: center;
+  }
+  .metric-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .metric-lbl {
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .skill-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  pre.payload-box {
+    margin: 0;
+    padding: 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .shot-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 9px;
+    margin-top: 6px;
+    background: var(--surface);
+    font-size: 11px;
+  }
+  .shot-head {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>SuperAI Image Studio · 多渠道图像工作台</span>
+      <span class="badge">v1.0.0</span>
+      <span class="badge badge-metric" id="sizeBadge">2560 × 1440 (2K)</span>
+    </div>
+    <div class="tabs">
+      <button id="tabCanvas" class="tab-active" type="button">无限画布 Canvas</button>
+      <button id="tabEcommerce" type="button">电商套图 Set Mode</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Multi-Channel Controls & Prompt Template Library -->
+    <aside class="pane pane-left">
+      <section class="section">
+        <h2><span>Channel &amp; Sizing</span><span class="badge">Adapter</span></h2>
+        <label for="adapterSelect">渠道协议 / Adapter</label>
+        <select id="adapterSelect">
+          <option value="standard-image-v1">standard-image-v1 · 标准图像协议</option>
+          <option value="unified-edit-v1">unified-edit-v1 · 生成编辑一体</option>
+          <option value="aspect-catalog-v1">aspect-catalog-v1 · 比例档位原生</option>
+          <option value="multimodal-native-v1">multimodal-native-v1 · 多模态消息块</option>
+          <option value="chat-bridge-v1">chat-bridge-v1 · 网关对话桥接</option>
+        </select>
+
+        <div class="row">
+          <div>
+            <label for="modeSelect">模式 / Mode</label>
+            <select id="modeSelect">
+              <option value="txt2img">txt2img</option>
+              <option value="img2img">img2img</option>
+              <option value="mask_edit">mask_edit</option>
+            </select>
+          </div>
+          <div>
+            <label for="tierSelect">清晰度 / Tier</label>
+            <select id="tierSelect">
+              <option value="1K">1K</option>
+              <option value="2K" selected>2K</option>
+              <option value="4K">4K</option>
+              <option value="auto">auto</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="aspectSelect">画面比例 / Aspect Ratio</label>
+        <select id="aspectSelect">
+          <option value="1:1">1:1 (方图)</option>
+          <option value="16:9" selected>16:9 (宽屏)</option>
+          <option value="9:16">9:16 (竖屏)</option>
+          <option value="4:3">4:3</option>
+          <option value="3:4">3:4</option>
+          <option value="3:2">3:2</option>
+          <option value="2:3">2:3</option>
+        </select>
+
+        <label for="promptInput">提示词 / Prompt</label>
+        <textarea id="promptInput">Matte ceramic pour-over kettle on travertine counter, soft directional daylight, 50mm lens depth.</textarea>
+        <button id="btnShape" class="primary" style="width:100%;margin-top:8px;" type="button">塑形请求预览 · Shape Payload</button>
+      </section>
+
+      <section class="section">
+        <h2><span>Prompt Templates</span><span class="badge" id="tplCount">4</span></h2>
+        <input id="tplSearch" type="text" placeholder="搜索模板 / Search templates..." />
+        <div id="templateList"></div>
+      </section>
+    </aside>
+
+    <!-- Center Column: Infinite Node-Graph Canvas / Ecommerce Set Planner -->
+    <section class="canvas-shell">
+      <div id="canvasView" style="display:flex;flex-direction:column;height:100%;">
+        <div class="canvas-toolbar">
+          <button id="btnAddPrompt" type="button">+ Prompt</button>
+          <button id="btnAddImage" type="button">+ Image</button>
+          <button id="btnAddAnnotation" type="button">+ Annotation</button>
+          <button id="btnSplitLayers" type="button">Split Layers</button>
+          <span style="flex:1;"></span>
+          <button id="btnZoomOut" type="button">−</button>
+          <span class="badge" id="zoomLabel">100%</span>
+          <button id="btnZoomIn" type="button">+</button>
+          <button id="btnResetView" type="button">Reset</button>
+        </div>
+        <div class="canvas-stage" id="canvasStage">
+          <div class="canvas-viewport" id="canvasViewport">
+            <svg class="edges-layer" id="edgesLayer"></svg>
+            <div id="nodesLayer"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ecommerceView" class="pane hidden" style="height:100%;">
+        <div class="section">
+          <h2><span>Ecommerce Product-Set Planner · 电商套图规划</span><span class="badge badge-metric">Hero-Anchored</span></h2>
+          <div class="row">
+            <div>
+              <label for="prodName">商品名称 / Product Name</label>
+              <input id="prodName" type="text" value="Ceramic Pour-Over Kettle" />
+            </div>
+            <div>
+              <label for="prodStyle">视觉风格 / Style</label>
+              <input id="prodStyle" type="text" value="minimalist studio daylight" />
+            </div>
+          </div>
+          <label for="prodPoints">核心卖点（逗号分隔）/ Selling Points</label>
+          <input id="prodPoints" type="text" value="precision gooseneck spout, matte heat-retention glaze, balanced walnut handle" />
+          <button id="btnGenSet" class="primary" style="margin-top:10px;" type="button">生成 6 张套图计划 · Plan 6 Shots</button>
+        </div>
+        <div id="shotPlanList"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Metrics, Skill Pipeline & Payload Inspector -->
+    <aside class="pane pane-right">
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-val" id="metricNodes">4</div>
+          <div class="metric-lbl">Nodes</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="metricEdges">3</div>
+          <div class="metric-lbl">Edges</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="metricShaped">0</div>
+          <div class="metric-lbl">Shaped</div>
+        </div>
+      </div>
+
+      <section class="section">
+        <h2><span>Selected Node</span><span class="badge" id="selType">image</span></h2>
+        <div id="selTitle" style="font-weight:700;font-size:13px;">Output Preview</div>
+        <div id="selDetail" style="font-size:11px;color:#475569;margin-top:4px;">2560 × 1440 · txt2img · drag nodes directly on canvas.</div>
+      </section>
+
+      <section class="section">
+        <h2><span>Canvas Skill Pipeline</span><span class="badge">Stdlib</span></h2>
+        <div class="skill-btns">
+          <button id="btnSkillPolish" type="button">润色 Prompt Polish</button>
+          <button id="btnSkillReverse" type="button">反推 Reverse</button>
+          <button id="btnSkillLayers" type="button">拆分 Layer Split</button>
+          <button id="btnSkillExtract" type="button">抽取 Extract</button>
+        </div>
+        <pre class="payload-box" id="skillOutput" style="margin-top:8px;">Ready. Click any skill action above.</pre>
+      </section>
+
+      <section class="section">
+        <h2><span>Shaped Request Preview</span><span class="badge badge-metric" id="capBadge">mask: yes</span></h2>
+        <pre class="payload-box" id="payloadPreview"></pre>
+      </section>
+    </aside>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var PIXEL_MATRIX = {
+    "1:1":  { "1K": [1024, 1024], "2K": [2048, 2048], "4K": [2880, 2880] },
+    "16:9": { "1K": [1280, 720],  "2K": [2560, 1440], "4K": [3840, 2160] },
+    "9:16": { "1K": [720, 1280],  "2K": [1440, 2560], "4K": [2160, 3840] },
+    "4:3":  { "1K": [1152, 864],  "2K": [2304, 1728], "4K": [3200, 2400] },
+    "3:4":  { "1K": [864, 1152],  "2K": [1728, 2304], "4K": [2400, 3200] },
+    "3:2":  { "1K": [1248, 832],  "2K": [2496, 1664], "4K": [3456, 2304] },
+    "2:3":  { "1K": [832, 1248],  "2K": [1664, 2496], "4K": [2304, 3456] }
+  };
+
+  var ADAPTERS = {
+    "standard-image-v1":    { endpoint: "images/generations", mask: true,  vocab: "pixel_cross", model: "studio-image-2.5" },
+    "unified-edit-v1":      { endpoint: "images/generations", mask: false, vocab: "pixel_cross", model: "fusion-draw-5-pro" },
+    "aspect-catalog-v1":    { endpoint: "aspect/generate",    mask: false, vocab: "aspect_tier", model: "chroma-pro-v2" },
+    "multimodal-native-v1": { endpoint: "multimodal/generate",mask: false, vocab: "pixel_star",  model: "vision-artisan-3" },
+    "chat-bridge-v1":       { endpoint: "chat/completions",   mask: false, vocab: "pixel_cross", model: "gateway-image-fast" }
+  };
+
+  var TEMPLATES = [
+    { id: "tpl-product-hero", title: "极简影棚主图 · Studio Hero", cat: "product", ar: "1:1",
+      prompt: "Commercial studio photograph of ceramic kettle, matte off-white pedestal, 45-degree soft key light, crisp rim separation, 85mm lens." },
+    { id: "tpl-editorial-poster", title: "瑞士网格海报 · Swiss Poster", cat: "poster", ar: "3:4",
+      prompt: "Minimalist Swiss-grid poster with asymmetric top title space, charcoal and stone flat inks, uncoated paper grain." },
+    { id: "tpl-handdrawn-story", title: "钢笔淡彩概念 · Ink & Wash", cat: "illustration", ar: "4:3",
+      prompt: "Architectural ink-and-wash illustration, fine technical pen linework, translucent warm grey watercolor wash, cold-press texture." },
+    { id: "tpl-macro-texture", title: "材质微距特写 · Macro Texture", cat: "editorial", ar: "1:1",
+      prompt: "Extreme macro studio photograph revealing matte glaze micro-grain, raking side light, 100mm macro lens, soft falloff." }
+  ];
+
+  var nodes = [
+    { id: "node-0001", type: "prompt",     title: "Hero Concept",    x: 40,  y: 70,  text: "Matte ceramic pour-over kettle, soft morning rim light." },
+    { id: "node-0002", type: "config",     title: "Channel 16:9 2K", x: 300, y: 70,  text: "standard-image-v1 · 2560x1440 · studio-image-2.5" },
+    { id: "node-0003", type: "image",      title: "Output Preview",  x: 560, y: 70,  text: "txt2img render slot · 2 base layers attached" },
+    { id: "node-0004", type: "annotation", title: "Lighting Note",   x: 560, y: 220, text: "Keep spout reflection crisp; soften backdrop falloff." }
+  ];
+  var edges = [
+    { source: "node-0001", target: "node-0002", rel: "prompts" },
+    { source: "node-0002", target: "node-0003", rel: "renders" },
+    { source: "node-0003", target: "node-0004", rel: "annotates" }
+  ];
+
+  var nextSeq = 5;
+  var selectedId = "node-0003";
+  var shapedCount = 0;
+  var zoom = 1.0;
+
+  var nodesLayer = document.getElementById("nodesLayer");
+  var edgesLayer = document.getElementById("edgesLayer");
+  var viewport = document.getElementById("canvasViewport");
+  var adapterSelect = document.getElementById("adapterSelect");
+  var modeSelect = document.getElementById("modeSelect");
+  var aspectSelect = document.getElementById("aspectSelect");
+  var tierSelect = document.getElementById("tierSelect");
+  var promptInput = document.getElementById("promptInput");
+
+  function clearEl(el) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  function resolveSize() {
+    var ar = aspectSelect.value;
+    var tier = tierSelect.value;
+    if (tier === "auto") return { w: null, h: null, token: "auto" };
+    var pair = PIXEL_MATRIX[ar][tier];
+    return { w: pair[0], h: pair[1], token: pair[0] + "x" + pair[1] };
+  }
+
+  function updatePayloadPreview(incrementCount) {
+    var adapterId = adapterSelect.value;
+    var info = ADAPTERS[adapterId];
+    var mode = modeSelect.value;
+    var sz = resolveSize();
+    document.getElementById("sizeBadge").textContent = sz.w ? (sz.w + " × " + sz.h + " (" + tierSelect.value + ")") : "auto";
+    document.getElementById("capBadge").textContent = "mask: " + (info.mask ? "yes" : "no");
+
+    var payload = {
+      adapter: adapterId,
+      model: info.model,
+      mode: mode,
+      endpoint: (mode !== "txt2img" && adapterId === "standard-image-v1") ? "images/edits" : info.endpoint,
+      prompt: promptInput.value.trim()
+    };
+    if (mode === "mask_edit" && !info.mask) {
+      payload.error = "Selected adapter does not support native mask editing.";
+    } else if (info.vocab === "aspect_tier") {
+      payload.aspect_ratio = aspectSelect.value;
+      payload.image_size = tierSelect.value;
+    } else if (info.vocab === "pixel_star") {
+      payload.parameters = { size: sz.w ? (sz.w + "*" + sz.h) : "auto" };
+    } else {
+      payload.size = sz.token;
+    }
+    document.getElementById("payloadPreview").textContent = JSON.stringify(payload, null, 2);
+    if (incrementCount) {
+      shapedCount += 1;
+      document.getElementById("metricShaped").textContent = String(shapedCount);
+    }
+  }
+
+  function renderTemplates(filterText) {
+    var listEl = document.getElementById("templateList");
+    clearEl(listEl);
+    var q = (filterText || "").toLowerCase();
+    var shown = 0;
+    TEMPLATES.forEach(function (tpl) {
+      if (q && (tpl.title + " " + tpl.cat + " " + tpl.prompt).toLowerCase().indexOf(q) === -1) return;
+      shown += 1;
+      var card = document.createElement("div");
+      card.className = "template-item";
+      var t = document.createElement("div");
+      t.className = "template-title";
+      t.textContent = tpl.title;
+      var m = document.createElement("div");
+      m.className = "template-meta";
+      m.textContent = tpl.cat + " · " + tpl.ar;
+      card.appendChild(t);
+      card.appendChild(m);
+      card.addEventListener("click", function () {
+        promptInput.value = tpl.prompt;
+        aspectSelect.value = tpl.ar;
+        updatePayloadPreview(false);
+      });
+      listEl.appendChild(card);
+    });
+    document.getElementById("tplCount").textContent = String(shown);
+  }
+
+  function updateInspector() {
+    var n = nodes.find(function (item) { return item.id === selectedId; });
+    if (!n) return;
+    document.getElementById("selType").textContent = n.type;
+    document.getElementById("selTitle").textContent = n.title;
+    document.getElementById("selDetail").textContent = n.id + " · (" + Math.round(n.x) + ", " + Math.round(n.y) + ") — " + n.text;
+    document.getElementById("metricNodes").textContent = String(nodes.length);
+    document.getElementById("metricEdges").textContent = String(edges.length);
+  }
+
+  function renderEdges() {
+    clearEl(edgesLayer);
+    var ns = "http://www.w3.org/2000/svg";
+    edges.forEach(function (edge) {
+      var a = nodes.find(function (n) { return n.id === edge.source; });
+      var b = nodes.find(function (n) { return n.id === edge.target; });
+      if (!a || !b) return;
+      var x1 = a.x + 210, y1 = a.y + 42;
+      var x2 = b.x, y2 = b.y + 42;
+      if (Math.abs(a.x - b.x) < 40) {
+        x1 = a.x + 105; y1 = a.y + 84;
+        x2 = b.x + 105; y2 = b.y;
+      }
+      var cx1 = x1 + (x2 - x1) * 0.5;
+      var path = document.createElementNS(ns, "path");
+      path.setAttribute("d", "M " + x1 + " " + y1 + " C " + cx1 + " " + y1 + ", " + cx1 + " " + y2 + ", " + x2 + " " + y2);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", edge.rel === "annotates" ? "#94A3B8" : "#0F172A");
+      path.setAttribute("stroke-width", edge.rel === "annotates" ? "1.2" : "1.6");
+      if (edge.rel === "annotates") path.setAttribute("stroke-dasharray", "4 4");
+      edgesLayer.appendChild(path);
+    });
+  }
+
+  function renderCanvas() {
+    clearEl(nodesLayer);
+    nodes.forEach(function (node) {
+      var el = document.createElement("div");
+      el.className = "node-card" + (node.type === "annotation" ? " annotation" : "") + (node.id === selectedId ? " selected" : "");
+      el.style.left = node.x + "px";
+      el.style.top = node.y + "px";
+
+      var head = document.createElement("div");
+      head.className = "node-head";
+      var title = document.createElement("span");
+      title.textContent = node.title;
+      var badge = document.createElement("span");
+      badge.className = "node-type";
+      badge.textContent = node.type;
+      head.appendChild(title);
+      head.appendChild(badge);
+
+      var body = document.createElement("div");
+      body.className = "node-body";
+      body.textContent = node.text;
+
+      el.appendChild(head);
+      el.appendChild(body);
+
+      el.addEventListener("pointerdown", function (ev) {
+        selectedId = node.id;
+        updateInspector();
+        var startX = ev.clientX, startY = ev.clientY;
+        var origX = node.x, origY = node.y;
+        el.setPointerCapture(ev.pointerId);
+        function onMove(moveEv) {
+          node.x = Math.max(0, origX + (moveEv.clientX - startX) / zoom);
+          node.y = Math.max(0, origY + (moveEv.clientY - startY) / zoom);
+          el.style.left = node.x + "px";
+          el.style.top = node.y + "px";
+          renderEdges();
+        }
+        function onUp() {
+          el.removeEventListener("pointermove", onMove);
+          el.removeEventListener("pointerup", onUp);
+          renderCanvas();
+        }
+        el.addEventListener("pointermove", onMove);
+        el.addEventListener("pointerup", onUp);
+      });
+      nodesLayer.appendChild(el);
+    });
+    renderEdges();
+    updateInspector();
+  }
+
+  function addNode(type, title, text, rel) {
+    var id = "node-" + String(nextSeq++).padStart(4, "0");
+    var parent = nodes.find(function (n) { return n.id === selectedId; });
+    var x = parent ? parent.x + 250 : 120;
+    var y = parent ? parent.y + (type === "annotation" ? 130 : 20) : 120;
+    nodes.push({ id: id, type: type, title: title, x: x, y: y, text: text });
+    if (parent) edges.push({ source: parent.id, target: id, rel: rel || "feeds" });
+    selectedId = id;
+    renderCanvas();
+  }
+
+  function renderEcommercePlan() {
+    var name = document.getElementById("prodName").value.trim() || "Product";
+    var style = document.getElementById("prodStyle").value.trim() || "minimalist studio";
+    var points = document.getElementById("prodPoints").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    var p0 = points[0] || "clean ergonomic design";
+    var p1 = points[1] || "refined matte texture";
+    var shots = [
+      ["01", "Hero Main 主图", "Studio hero shot of " + name + ", " + style + ", centered pedestal.", "Anchor"],
+      ["02", "Feature Callout 卖点图", name + " highlighting " + p0 + ", neutral callout space.", "Refs #01"],
+      ["03", "Lifestyle Scene 场景图", name + " in sunlit interior setting, natural shadows.", "Refs #01"],
+      ["04", "Detail Macro 细节图", "Macro close-up of " + name + " surface & " + p1 + ".", "Refs #01"],
+      ["05", "Spec Layout 规格图", "Overhead scale grid presentation of " + name + ".", "Refs #01"],
+      ["06", "Packaging 开箱图", "Minimalist unboxing flat-lay for " + name + ".", "Refs #01"]
+    ];
+    var listEl = document.getElementById("shotPlanList");
+    clearEl(listEl);
+    shots.forEach(function (s) {
+      var card = document.createElement("div");
+      card.className = "shot-card";
+      var head = document.createElement("div");
+      head.className = "shot-head";
+      var left = document.createElement("span");
+      left.textContent = "#" + s[0] + " · " + s[1];
+      var right = document.createElement("span");
+      right.className = "badge" + (s[3] === "Anchor" ? " badge-metric" : "");
+      right.textContent = s[3];
+      head.appendChild(left);
+      head.appendChild(right);
+      var body = document.createElement("div");
+      body.style.color = "#475569";
+      body.style.marginTop = "4px";
+      body.textContent = s[2];
+      card.appendChild(head);
+      card.appendChild(body);
+      listEl.appendChild(card);
+    });
+  }
+
+  function applyZoom(val) {
+    zoom = Math.max(0.5, Math.min(1.8, val));
+    viewport.style.transform = "scale(" + zoom.toFixed(2) + ")";
+    document.getElementById("zoomLabel").textContent = Math.round(zoom * 100) + "%";
+  }
+
+  document.getElementById("tabCanvas").addEventListener("click", function () {
+    document.getElementById("canvasView").classList.remove("hidden");
+    document.getElementById("ecommerceView").classList.add("hidden");
+    document.getElementById("tabCanvas").classList.add("tab-active");
+    document.getElementById("tabEcommerce").classList.remove("tab-active");
+  });
+  document.getElementById("tabEcommerce").addEventListener("click", function () {
+    document.getElementById("canvasView").classList.add("hidden");
+    document.getElementById("ecommerceView").classList.remove("hidden");
+    document.getElementById("tabEcommerce").classList.add("tab-active");
+    document.getElementById("tabCanvas").classList.remove("tab-active");
+    renderEcommercePlan();
+  });
+
+  adapterSelect.addEventListener("change", function () { updatePayloadPreview(false); });
+  modeSelect.addEventListener("change", function () { updatePayloadPreview(false); });
+  aspectSelect.addEventListener("change", function () { updatePayloadPreview(false); });
+  tierSelect.addEventListener("change", function () { updatePayloadPreview(false); });
+  document.getElementById("btnShape").addEventListener("click", function () { updatePayloadPreview(true); });
+  document.getElementById("tplSearch").addEventListener("input", function (ev) { renderTemplates(ev.target.value); });
+
+  document.getElementById("btnAddPrompt").addEventListener("click", function () {
+    addNode("prompt", "Prompt Card", promptInput.value.slice(0, 72), "prompts");
+  });
+  document.getElementById("btnAddImage").addEventListener("click", function () {
+    addNode("image", "Image Node", aspectSelect.value + " · " + tierSelect.value + " render target", "renders");
+  });
+  document.getElementById("btnAddAnnotation").addEventListener("click", function () {
+    addNode("annotation", "Annotation", "Refine shadow edge and contrast balance.", "annotates");
+  });
+  document.getElementById("btnSplitLayers").addEventListener("click", function () {
+    addNode("layer", "Layer: subject", "Editable foreground layer (z-index: 1)", "splits_layer");
+  });
+  document.getElementById("btnZoomIn").addEventListener("click", function () { applyZoom(zoom + 0.15); });
+  document.getElementById("btnZoomOut").addEventListener("click", function () { applyZoom(zoom - 0.15); });
+  document.getElementById("btnResetView").addEventListener("click", function () { applyZoom(1.0); });
+  document.getElementById("btnGenSet").addEventListener("click", renderEcommercePlan);
+
+  document.getElementById("btnSkillPolish").addEventListener("click", function () {
+    var clean = promptInput.value.replace(/\b(8k|masterpiece|ultra hd)\b/gi, "").trim();
+    document.getElementById("skillOutput").textContent = JSON.stringify({
+      skill: "prompt_polish",
+      polished: clean + ", soft key light, tactile surface finish, balanced negative space."
+    }, null, 2);
+  });
+  document.getElementById("btnSkillReverse").addEventListener("click", function () {
+    document.getElementById("skillOutput").textContent = JSON.stringify({
+      skill: "reverse_prompt",
+      prompt: "editorial studio photograph of " + (nodes.find(function (n) { return n.id === selectedId; }).title) + ", soft side daylight, 50mm prime lens, warm stone palette."
+    }, null, 2);
+  });
+  document.getElementById("btnSkillLayers").addEventListener("click", function () {
+    addNode("layer", "Layer: typography", "Overlay title/logo layer (z-index: 2)", "splits_layer");
+    document.getElementById("skillOutput").textContent = JSON.stringify({
+      skill: "layer_split",
+      status: "added typography layer node"
+    }, null, 2);
+  });
+  document.getElementById("btnSkillExtract").addEventListener("click", function () {
+    var n = nodes.find(function (item) { return item.id === selectedId; });
+    document.getElementById("skillOutput").textContent = JSON.stringify({
+      skill: "content_extract",
+      node_id: n.id,
+      type: n.type,
+      title: n.title
+    }, null, 2);
+  });
+
+  renderTemplates("");
+  renderCanvas();
+  updatePayloadPreview(false);
+})();
+</script>
+</body>
+</html>

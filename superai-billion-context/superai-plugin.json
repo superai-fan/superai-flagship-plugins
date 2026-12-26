@@ -1,0 +1,32 @@
+{
+  "id": "superai-billion-context",
+  "slug": "superai-billion-context",
+  "name_en": "SuperAI Hierarchical Context Engine",
+  "name_zh": "SuperAI 分层增量上下文引擎",
+  "version": "1.0.0",
+  "category": "sessions-messaging",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "context-compression",
+    "上下文压缩",
+    "hierarchical-summary",
+    "分层摘要",
+    "token-budget",
+    "令牌预算",
+    "pinned-turns",
+    "固定轮次",
+    "context-replay",
+    "上下文回放"
+  ],
+  "summary_en": "Training-free hierarchical incremental context compression engine with rolling summary tiers, pinned turns, token budget enforcement, reversible block expansion, and replay metrics.",
+  "summary_zh": "免训练分层增量上下文压缩引擎，支持多级滚动摘要、固定轮次保护、令牌预算强制约束、摘要块按需展开及压缩比与回放指标统计。",
+  "homepage": "https://superai.fan/plugins/superai-billion-context",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-billion-context",
+  "zero_trust_verified": true
+}

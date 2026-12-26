@@ -1,0 +1,32 @@
+{
+  "id": "superai-pet-companion",
+  "slug": "superai-pet-companion",
+  "name_en": "SuperAI Pet Companion",
+  "name_zh": "SuperAI 桌面伴宠",
+  "version": "1.0.0",
+  "category": "entertainment",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "desktop pet",
+    "桌面宠物",
+    "companion",
+    "陪伴互动",
+    "svg mascot",
+    "entertainment",
+    "娱乐",
+    "state machine",
+    "mood tracker",
+    "virtual wallet"
+  ],
+  "summary_en": "Original minimalist floating desktop companion pet with animated inline SVG mascot, 8-state vitals simulation, snack/toy wallet ledger, agent work mirroring, drag clamping, and bilingual chatter bubbles.",
+  "summary_zh": "原创极简悬浮桌面伴宠，配备纯内联动画 SVG 吉祥物、八态生命值与衰减模拟、零食玩具虚拟钱包账本、智能体工作态镜像、拖拽边界钳制与双语互动气泡。",
+  "homepage": "https://superai.fan/plugins/superai-pet-companion",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-pet-companion",
+  "zero_trust_verified": true
+}

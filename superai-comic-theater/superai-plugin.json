@@ -1,0 +1,32 @@
+{
+  "id": "superai-comic-theater",
+  "slug": "superai-comic-theater",
+  "name_en": "SuperAI Comic Theater",
+  "name_zh": "SuperAI 漫剧剧场",
+  "version": "1.0.0",
+  "category": "workflow-automation",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "comic-theater",
+    "漫剧剧场",
+    "workflow-slots",
+    "工作流槽位",
+    "comfyui-compatible",
+    "storyboard-queue",
+    "分镜队列",
+    "prompt-compiler",
+    "提示词编译",
+    "media-manifest"
+  ],
+  "summary_en": "ComfyUI-compatible plug-and-play comic and video workflow theater engine in pure Python stdlib with DAG graph validation, semantic slot extraction, prompt preset compilation, deterministic job scheduling, and media manifest export.",
+  "summary_zh": "纯 Python 标准库实现的 ComfyUI 兼容漫剧与视频工作流剧场引擎，支持工作流 DAG 校验、语义槽位解析、提示词预设编译、确定性任务队列调度以及媒体清单导出。",
+  "homepage": "https://superai.fan/plugins/superai-comic-theater",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-comic-theater",
+  "zero_trust_verified": true
+}

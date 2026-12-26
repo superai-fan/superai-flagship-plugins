@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SuperAI Comic Theater · Workbench</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #16A34A;
+    --danger: #B91C1C;
+    --radius: 10px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 24px 20px 48px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+  h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .badge { display: inline-block; padding: 3px 9px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 11px; font-weight: 600; font-family: var(--mono); color: var(--ink); }
+  .badge.ok { color: var(--accent); border-color: #BBF7D0; background: #F0FDF4; }
+  .badge.err { color: var(--danger); border-color: #FECACA; background: #FEF2F2; }
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+  .metric { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .metric .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .metric .value { margin-top: 4px; font-size: 22px; font-weight: 700; font-family: var(--mono); }
+  .metric .value.accent { color: var(--accent); }
+  .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+  .tab { appearance: none; background: transparent; border: none; border-bottom: 2px solid transparent; padding: 10px 14px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .card-white { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .card h2 { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .wf-item { width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+  .wf-item.active { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--ink); }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip { appearance: none; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .chip.active { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+  label.field { display: block; font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--ink);
+    padding: 8px 10px; font-size: 13px; font-family: var(--sans);
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  .btn { appearance: none; border: 1px solid var(--ink); background: var(--ink); color: #FFFFFF; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn.secondary { background: var(--bg); color: var(--ink); border-color: var(--border); }
+  .btn.small { padding: 4px 10px; font-size: 12px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .meta { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .timeline-bar { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: var(--bg); margin: 10px 0; }
+  .clip-seg { display: flex; align-items: center; justify-content: center; font-size: 11px; font-family: var(--mono); border-right: 1px solid var(--border); color: var(--ink); background: #F1F5F9; padding: 0 6px; white-space: nowrap; overflow: hidden; }
+  .clip-seg.done { background: #F0FDF4; color: var(--accent); font-weight: 700; }
+  pre.code { margin: 8px 0 0; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font-family: var(--mono); font-size: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+  .shot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+  footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>SuperAI Comic Theater <span style="font-weight:400;color:#64748B;">· 漫剧剧场</span></h1>
+      <p class="subtitle">ComfyUI-Compatible Workflow Slot Registry · Queue Scheduler · Shot Preview &amp; Media Manifest (Local Zero-Dependency Demo)</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="badge">v1.0.0</span>
+      <span class="badge ok">ZERO-TRUST READY</span>
+    </div>
+  </header>
+
+  <section class="metrics">
+    <div class="metric"><div class="label">Workflow Slots</div><div class="value" id="m-wf">0</div></div>
+    <div class="metric"><div class="label">Queued / Running</div><div class="value" id="m-pending">0</div></div>
+    <div class="metric"><div class="label">Completed Shots</div><div class="value accent" id="m-done">0 / 0</div></div>
+    <div class="metric"><div class="label">Timeline Duration</div><div class="value accent" id="m-dur">0.0s</div></div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="slots">Workflow Slots</button>
+    <button class="tab" data-tab="queue">Run Queue &amp; Shots</button>
+    <button class="tab" data-tab="manifest">Media Manifest</button>
+  </nav>
+
+  <section id="panel-slots" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Plug-and-Play Registry</h2>
+        <input id="wf-search" type="text" placeholder="Search workflow title or tag..." style="margin-bottom:10px;" />
+        <div class="chip-row" id="cat-chips"></div>
+        <div class="stack" id="wf-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h2 id="wf-selected-title" style="margin:0;">Select Workflow</h2>
+          <span class="badge" id="wf-selected-badge">--</span>
+        </div>
+        <div class="meta" id="wf-selected-meta" style="margin:6px 0 10px;"></div>
+
+        <label class="field">Offline Prompt Preset Snippets (click to append)</label>
+        <div class="chip-row" id="preset-chips"></div>
+
+        <div id="slot-form"></div>
+
+        <label class="field" for="shot-select">Bind to Storyboard Shot</label>
+        <select id="shot-select"></select>
+
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+          <button class="btn" id="btn-enqueue">Enqueue Run</button>
+          <button class="btn secondary" id="btn-run-now">Submit &amp; Run Simulated</button>
+        </div>
+        <p class="meta" id="submit-msg" style="margin-top:8px;"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-queue" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="row-between">
+          <h2 style="margin:0;">Execution Queue</h2>
+          <button class="btn small" id="btn-run-next">Run Next</button>
+        </div>
+        <div class="stack" id="queue-list" style="margin-top:12px;"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin:0;">Storyboard Shot Preview</h2>
+        <div class="shot-grid" id="shot-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-manifest" class="panel">
+    <div class="card">
+      <div class="row-between">
+        <h2 style="margin:0;">Compiled Media Timeline Manifest</h2>
+        <span class="badge ok" id="manifest-digest">digest: --</span>
+      </div>
+      <div class="timeline-bar" id="timeline-bar"></div>
+      <div class="meta" id="manifest-meta"></div>
+      <pre class="code" id="manifest-json"></pre>
+    </div>
+  </section>
+
+  <footer>
+    <span>SuperAI Comic Theater · MIT License (Copyright 2026 SuperAI Open-Source Community)</span>
+    <span>Pure local client-side demo · Zero external requests</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var CATEGORIES = [
+    { id: "all", label: "all" },
+    { id: "t2i", label: "t2i" },
+    { id: "i2i", label: "i2i" },
+    { id: "t2v", label: "t2v" },
+    { id: "i2v", label: "i2v" },
+    { id: "lipsync", label: "lipsync" },
+    { id: "upscale", label: "upscale" }
+  ];
+
+  var PRESETS = [
+    { label: "Rim Light", text: "side backlight outlining hair and shoulders" },
+    { label: "Neon Night", text: "cyan and magenta neon reflection on wet pavement" },
+    { label: "85mm Lens", text: "85mm portrait lens, shallow depth of field" },
+    { label: "Slow Push-In", text: "slow steady push-in, stabilized rig" },
+    { label: "Cel Anime", text: "clean cel-shaded anime frame, crisp linework" }
+  ];
+
+  var state = {
+    seq: 2,
+    category: "all",
+    search: "",
+    selectedWf: "studio::i2v-first-frame",
+    workflows: [
+      {
+        key: "studio::t2i-character-portrait", title: "Character Portrait T2I", category: "t2i", outKind: "image", nodes: 7, refs: 0,
+        slots: [
+          { id: "2::text", label: "Positive Prompt", kind: "text", role: "positive", value: "front half-body portrait, clean studio light" },
+          { id: "4::width", label: "Width", kind: "number", value: 832 },
+          { id: "5::steps", label: "Steps", kind: "number", value: 24 }
+        ]
+      },
+      {
+        key: "studio::i2i-style-lock", title: "Character Consistency I2I", category: "i2i", outKind: "image", nodes: 9, refs: 1,
+        slots: [
+          { id: "1::image", label: "Reference Character", kind: "text", value: "hero_front.png" },
+          { id: "2::text", label: "Pose / Scene Prompt", kind: "text", role: "positive", value: "turning toward camera on rainy bridge" },
+          { id: "5::denoise", label: "Denoise", kind: "number", value: 0.55 }
+        ]
+      },
+      {
+        key: "studio::t2v-storyboard-motion", title: "Storyboard Motion T2V", category: "t2v", outKind: "video", nodes: 11, refs: 0,
+        slots: [
+          { id: "2::text", label: "Shot Motion Prompt", kind: "text", role: "positive", value: "wide alley view, drifting mist and lantern sway" },
+          { id: "6::seconds", label: "Duration (s)", kind: "number", value: 4 }
+        ]
+      },
+      {
+        key: "studio::i2v-first-frame", title: "First-Frame Animate I2V", category: "i2v", outKind: "video", nodes: 13, refs: 1,
+        slots: [
+          { id: "1::image", label: "First Frame", kind: "text", value: "shot_01_first.png" },
+          { id: "2::text", label: "Camera & Action", kind: "text", role: "positive", value: "slow steady push-in as hero opens glowing lantern" },
+          { id: "7::seconds", label: "Duration (s)", kind: "number", value: 5 },
+          { id: "8::motion_mode", label: "Motion Mode", kind: "option", value: "smooth", options: ["subtle", "smooth", "dynamic"] }
+        ]
+      },
+      {
+        key: "studio::lipsync-dub-shot", title: "Dialogue Lipsync Video", category: "lipsync", outKind: "video", nodes: 10, refs: 2,
+        slots: [
+          { id: "1::image", label: "Speaker Frame", kind: "text", value: "speaker_01.png" },
+          { id: "2::audio", label: "Dialogue Audio", kind: "text", value: "line_01.wav" },
+          { id: "3::text", label: "Expression Hint", kind: "text", role: "positive", value: "calm resolved expression" }
+        ]
+      },
+      {
+        key: "studio::upscale-restore-hd", title: "HD Frame Upscale", category: "upscale", outKind: "image", nodes: 6, refs: 1,
+        slots: [
+          { id: "1::image", label: "Source Frame", kind: "text", value: "frame_raw.png" },
+          { id: "2::scale", label: "Scale Factor", kind: "number", value: 2 }
+        ]
+      }
+    ],
+    shots: [
+      { id: "shot-01", index: 1, framing: "Wide", move: "Track", seconds: 4, action: "Mist rolls across the empty courtyard.", artifact: null },
+      { id: "shot-02", index: 2, framing: "Medium", move: "Push-In", seconds: 5, action: "Protagonist steps under the eaves and raises lantern.", artifact: "run-0001_i2v.mp4" },
+      { id: "shot-03", index: 3, framing: "Close-Up", move: "Lock", seconds: 3, action: "Eyes reflect warm flame as dialogue begins.", artifact: null }
+    ],
+    jobs: [
+      { id: "run-0001", wfKey: "studio::i2v-first-frame", title: "First-Frame Animate I2V", shotId: "shot-02", status: "success", outKind: "video", artifact: "run-0001_i2v.mp4" },
+      { id: "run-0002", wfKey: "studio::lipsync-dub-shot", title: "Dialogue Lipsync Video", shotId: "shot-03", status: "queued", outKind: "video", artifact: null }
+    ]
+  };
+
+  function el(tag, attrs, text) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (k === "className") { node.className = attrs[k]; }
+        else { node.setAttribute(k, attrs[k]); }
+      });
+    }
+    if (typeof text === "string") { node.textContent = text; }
+    return node;
+  }
+
+  function svgEl(tag, attrs) {
+    var node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    return node;
+  }
+
+  function clearNode(n) { while (n.firstChild) { n.removeChild(n.firstChild); } }
+
+  function shortHash(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i += 1) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return ("00000000" + (h >>> 0).toString(16)).slice(-8);
+  }
+
+  function currentWf() {
+    return state.workflows.find(function (w) { return w.key === state.selectedWf; }) || state.workflows[0];
+  }
+
+  function renderMetrics() {
+    var pending = state.jobs.filter(function (j) { return j.status === "queued" || j.status === "running"; }).length;
+    var done = state.shots.filter(function (s) { return Boolean(s.artifact); }).length;
+    var totalDur = state.shots.reduce(function (acc, s) { return acc + s.seconds; }, 0);
+    document.getElementById("m-wf").textContent = String(state.workflows.length);
+    document.getElementById("m-pending").textContent = String(pending);
+    document.getElementById("m-done").textContent = done + " / " + state.shots.length;
+    document.getElementById("m-dur").textContent = totalDur.toFixed(1) + "s";
+  }
+
+  function renderCategoryChips() {
+    var box = document.getElementById("cat-chips");
+    clearNode(box);
+    CATEGORIES.forEach(function (cat) {
+      var btn = el("button", { className: "chip" + (state.category === cat.id ? " active" : "") }, cat.label);
+      btn.addEventListener("click", function () { state.category = cat.id; renderCategoryChips(); renderWfList(); });
+      box.appendChild(btn);
+    });
+  }
+
+  function renderWfList() {
+    var box = document.getElementById("wf-list");
+    clearNode(box);
+    var q = state.search.trim().toLowerCase();
+    state.workflows.filter(function (wf) {
+      if (state.category !== "all" && wf.category !== state.category) { return false; }
+      if (q && (wf.title + " " + wf.key + " " + wf.category).toLowerCase().indexOf(q) < 0) { return false; }
+      return true;
+    }).forEach(function (wf) {
+      var item = el("button", { className: "wf-item" + (wf.key === state.selectedWf ? " active" : "") });
+      var row = el("div", { className: "row-between" });
+      row.appendChild(el("strong", { style: "font-size:13px;color:#0F172A;" }, wf.title));
+      row.appendChild(el("span", { className: "badge" }, wf.outKind));
+      item.appendChild(row);
+      item.appendChild(el("div", { className: "meta", style: "margin-top:4px;" }, wf.category + "  |  " + wf.nodes + " nodes  |  refs:" + wf.refs));
+      item.addEventListener("click", function () { state.selectedWf = wf.key; renderWfList(); renderSlotForm(); });
+      box.appendChild(item);
+    });
+  }
+
+  function renderSlotForm() {
+    var wf = currentWf();
+    document.getElementById("wf-selected-title").textContent = wf.title;
+    document.getElementById("wf-selected-badge").textContent = wf.category + " · " + wf.outKind;
+    document.getElementById("wf-selected-meta").textContent = wf.key + "  |  " + wf.nodes + " nodes  |  " + wf.slots.length + " editable slots";
+
+    var form = document.getElementById("slot-form");
+    clearNode(form);
+    wf.slots.forEach(function (slot) {
+      form.appendChild(el("label", { className: "field", for: "slot-" + slot.id }, slot.label + " (" + slot.kind + ")"));
+      var input;
+      if (slot.kind === "option" && slot.options) {
+        input = el("select", { id: "slot-" + slot.id });
+        slot.options.forEach(function (opt) {
+          var o = el("option", { value: opt }, opt);
+          if (opt === slot.value) { o.selected = true; }
+          input.appendChild(o);
+        });
+      } else if (slot.role === "positive") {
+        input = el("textarea", { id: "slot-" + slot.id, "data-role": "positive" });
+        input.value = String(slot.value);
+      } else if (slot.kind === "number") {
+        input = el("input", { id: "slot-" + slot.id, type: "number", step: "any" });
+        input.value = String(slot.value);
+      } else {
+        input = el("input", { id: "slot-" + slot.id, type: "text" });
+        input.value = String(slot.value);
+      }
+      input.addEventListener("input", function () { slot.value = input.value; });
+      form.appendChild(input);
+    });
+
+    var shotSel = document.getElementById("shot-select");
+    clearNode(shotSel);
+    state.shots.forEach(function (s) {
+      shotSel.appendChild(el("option", { value: s.id }, "Shot #" + s.index + " — " + s.framing + " (" + s.seconds + "s)"));
+    });
+  }
+
+  function renderPresets() {
+    var box = document.getElementById("preset-chips");
+    clearNode(box);
+    PRESETS.forEach(function (p) {
+      var btn = el("button", { className: "chip" }, "+ " + p.label);
+      btn.addEventListener("click", function () {
+        var pos = document.querySelector("#slot-form textarea[data-role='positive']");
+        if (!pos) { return; }
+        pos.value = pos.value.trim() ? pos.value.trim() + ", " + p.text : p.text;
+        pos.dispatchEvent(new Event("input"));
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function submitJob(executeNow) {
+    var wf = currentWf();
+    var shotId = document.getElementById("shot-select").value;
+    state.seq += 1;
+    var jid = "run-" + String(state.seq).padStart(4, "0");
+    var job = { id: jid, wfKey: wf.key, title: wf.title, shotId: shotId, status: "queued", outKind: wf.outKind, artifact: null };
+    state.jobs.unshift(job);
+    if (executeNow) { completeJob(job); }
+    document.getElementById("submit-msg").textContent = (executeNow ? "Completed simulated " : "Queued ") + jid + " for " + shotId + ".";
+    renderAll();
+  }
+
+  function completeJob(job) {
+    var ext = job.outKind === "video" ? "mp4" : "png";
+    job.status = "success";
+    job.artifact = job.id + "_" + job.wfKey.split("::")[1].split("-")[0] + "." + ext;
+    var shot = state.shots.find(function (s) { return s.id === job.shotId; });
+    if (shot) { shot.artifact = job.artifact; }
+  }
+
+  function renderQueue() {
+    var qbox = document.getElementById("queue-list");
+    clearNode(qbox);
+    state.jobs.forEach(function (job) {
+      var card = el("div", { className: "card-white" });
+      var top = el("div", { className: "row-between" });
+      top.appendChild(el("strong", { style: "font-size:13px;" }, job.id + " · " + job.title));
+      var cls = job.status === "success" ? "badge ok" : (job.status === "canceled" ? "badge err" : "badge");
+      top.appendChild(el("span", { className: cls }, job.status));
+      card.appendChild(top);
+      card.appendChild(el("div", { className: "meta", style: "margin:4px 0 8px;" }, "shot:" + job.shotId + (job.artifact ? "  |  output:" + job.artifact : "")));
+      if (job.status === "queued" || job.status === "running") {
+        var acts = el("div", { style: "display:flex;gap:6px;" });
+        var doneBtn = el("button", { className: "btn small" }, "Complete");
+        doneBtn.addEventListener("click", function () { completeJob(job); renderAll(); });
+        var cancelBtn = el("button", { className: "btn secondary small" }, "Cancel");
+        cancelBtn.addEventListener("click", function () { job.status = "canceled"; renderAll(); });
+        acts.appendChild(doneBtn);
+        acts.appendChild(cancelBtn);
+        card.appendChild(acts);
+      }
+      qbox.appendChild(card);
+    });
+
+    var sgrid = document.getElementById("shot-grid");
+    clearNode(sgrid);
+    state.shots.forEach(function (s) {
+      var card = el("div", { className: "card-white" });
+      var svg = svgEl("svg", { viewBox: "0 0 240 120", width: "100%", height: "110", style: "border:1px solid #E5E7EB;border-radius:6px;background:#F9FAFB;display:block;margin-bottom:8px;" });
+      svg.appendChild(svgEl("rect", { x: "18", y: "18", width: "204", height: "84", rx: "4", fill: s.artifact ? "#F0FDF4" : "#FFFFFF", stroke: s.artifact ? "#16A34A" : "#CBD5E1", "stroke-dasharray": s.artifact ? "none" : "4 3" }));
+      svg.appendChild(svgEl("line", { x1: "90", y1: "18", x2: "90", y2: "102", stroke: "#E5E7EB" }));
+      svg.appendChild(svgEl("line", { x1: "150", y1: "18", x2: "150", y2: "102", stroke: "#E5E7EB" }));
+      var txt = svgEl("text", { x: "120", y: "64", "text-anchor": "middle", fill: s.artifact ? "#16A34A" : "#64748B", "font-size": "12", "font-family": "ui-monospace, monospace" });
+      txt.textContent = s.artifact ? "READY · " + s.framing : "PENDING · " + s.framing;
+      svg.appendChild(txt);
+      card.appendChild(svg);
+      var row = el("div", { className: "row-between" });
+      row.appendChild(el("strong", { style: "font-size:13px;" }, "Shot #" + s.index));
+      row.appendChild(el("span", { className: s.artifact ? "badge ok" : "badge" }, s.seconds + "s · " + s.move));
+      card.appendChild(row);
+      card.appendChild(el("p", { style: "margin:4px 0;font-size:12px;" }, s.action));
+      card.appendChild(el("div", { className: "meta" }, s.artifact || "no artifact yet"));
+      sgrid.appendChild(card);
+    });
+  }
+
+  function renderManifest() {
+    var cursor = 0;
+    var total = state.shots.reduce(function (a, s) { return a + s.seconds; }, 0) || 1;
+    var bar = document.getElementById("timeline-bar");
+    clearNode(bar);
+    var clips = state.shots.map(function (s) {
+      var seg = el("div", { className: "clip-seg" + (s.artifact ? " done" : ""), style: "width:" + ((s.seconds / total) * 100).toFixed(2) + "%;" }, "#" + s.index + " (" + s.seconds + "s)");
+      bar.appendChild(seg);
+      var obj = { shot_id: s.id, start_sec: cursor, duration_sec: s.seconds, framing: s.framing, move: s.move, artifact: s.artifact };
+      cursor += s.seconds;
+      return obj;
+    });
+    var manifest = {
+      manifest_version: "1.0",
+      title: "Lantern Courtyard Pilot",
+      total_duration_sec: cursor,
+      completed_shots: state.shots.filter(function (s) { return Boolean(s.artifact); }).length,
+      timeline: clips
+    };
+    var digest = shortHash(JSON.stringify(manifest));
+    manifest.digest = digest;
+    document.getElementById("manifest-digest").textContent = "digest: " + digest;
+    document.getElementById("manifest-meta").textContent = "clips: " + clips.length + "  |  duration: " + cursor + "s  |  completed: " + manifest.completed_shots;
+    document.getElementById("manifest-json").textContent = JSON.stringify(manifest, null, 2);
+  }
+
+  function renderAll() {
+    renderMetrics();
+    renderWfList();
+    renderQueue();
+    renderManifest();
+  }
+
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+      document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
+      tab.classList.add("active");
+      document.getElementById("panel-" + tab.getAttribute("data-tab")).classList.add("active");
+    });
+  });
+
+  document.getElementById("wf-search").addEventListener("input", function (ev) { state.search = ev.target.value; renderWfList(); });
+  document.getElementById("btn-enqueue").addEventListener("click", function () { submitJob(false); });
+  document.getElementById("btn-run-now").addEventListener("click", function () { submitJob(true); });
+  document.getElementById("btn-run-next").addEventListener("click", function () {
+    var next = state.jobs.find(function (j) { return j.status === "queued"; });
+    if (next) { completeJob(next); renderAll(); }
+  });
+
+  renderCategoryChips();
+  renderPresets();
+  renderSlotForm();
+  renderAll();
+})();
+</script>
+</body>
+</html>

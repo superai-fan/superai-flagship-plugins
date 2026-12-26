@@ -1,0 +1,33 @@
+{
+  "id": "superai-article-pipeline",
+  "slug": "superai-article-pipeline",
+  "name_en": "SuperAI Article Pipeline",
+  "name_zh": "SuperAI 深度长文流水线",
+  "version": "1.0.0",
+  "category": "skill-packs",
+  "execution_mode": "skill_md",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh",
+    "skill_md"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "article-pipeline",
+    "multi-agent-writing",
+    "triangulation",
+    "mechanical-gates",
+    "anti-ai-style",
+    "genre-profiles",
+    "长文流水线",
+    "三角验证",
+    "学术写作",
+    "去AI腔"
+  ],
+  "summary_en": "Multi-role T0-T9 long-form article pipeline skill and stdlib engine featuring 12 genre profiles, triangular evidence verification, mechanical M-gates, F1-F9 failure-mode guards, and an 8-dimension Chinese anti-AI-style gate.",
+  "summary_zh": "多角色 T0–T9 深度长文写作流水线技能与纯标准库引擎，内置 12 类文类档案、三角证据验证、M 系列机械闸门、F1–F9 失败模式防护及 8 维中文去 AI 腔风格闸门。",
+  "homepage": "https://superai.fan/plugins/superai-article-pipeline",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-article-pipeline",
+  "zero_trust_verified": true
+}

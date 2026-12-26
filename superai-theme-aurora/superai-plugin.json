@@ -1,0 +1,32 @@
+{
+  "id": "superai-theme-aurora",
+  "slug": "superai-theme-aurora",
+  "name_en": "SuperAI Aurora Theme",
+  "name_zh": "SuperAI 极光霓虹主题",
+  "version": "1.0.0",
+  "category": "themes-appearance",
+  "execution_mode": "local_bridge",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "theme",
+    "aurora-emerald",
+    "design-tokens",
+    "wcag-contrast",
+    "css-variables",
+    "svg-wallpaper",
+    "主题皮肤",
+    "极光配色",
+    "对比度检测",
+    "动画预览"
+  ],
+  "summary_en": "Original Aurora Emerald theme engine with 3 curated presets, WCAG 2.1 contrast auditing, accent-hue harmonization, splash-timeline validation, CSS/JSON token export, and generative SVG preview UI.",
+  "summary_zh": "原创极光翠绿主题引擎，提供 3 套配色预设、WCAG 2.1 对比度审计、主色相协调算法、开屏动画时间线校验、CSS/JSON 令牌导出及纯矢量 SVG 极光预览界面。",
+  "homepage": "https://superai.fan/plugins/superai-theme-aurora",
+  "repository": "https://github.com/superai-fan/superai-flagship-plugins/tree/main/superai-theme-aurora",
+  "zero_trust_verified": true
+}
